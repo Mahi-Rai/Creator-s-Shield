@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator's Shield</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+      <h3 class="brand">
+        <svg class="brand-logo" viewBox="0 0 48 48" fill="none">
+          <path d="M24 3L42 10V22C42 33 34 41 24 46C14 41 6 33 6 22V10L24 3Z"
+            stroke="currentColor" stroke-width="3"/>
+          <path d="M15 23L21 29L33 17"
+            stroke="currentColor" stroke-width="3.5"
+            stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Creator's Shield</span>
+      </h3>
+
+      <nav>
+        <button class="active" data-page="Dashboard">⌂ Dashboard</button>
+        <button data-page="Analytics">▥ Analytics</button>
+        <button data-page="Community">◉ Community</button>
+        <button data-page="Protection">⬡ Protection</button>
+        <button data-page="Verification">◉ Verification</button>
+        <button data-page="Settings">⚙ Settings</button>
+      </nav>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+
+        <input id="search" placeholder="⌕ Search..." type="search">
+
+        <div class="profile">
+          <button id="notify" type="button">♧</button>
+          <span class="avatar">M</span>
+        </div>
+
+      </header>
+      
+<!-- ANALYTICS PAGE -->
+<section id="analyticsPage" hidden>
+
+  <div class="analytics-heading">
+    <div>
+      <h1>Analytics</h1>
+      <p>Upload your video to compare performance across platforms</p>
+    </div>
+  </div>
+
+  <!-- UPLOAD SCREEN -->
+  <div class="analytics-upload" id="uploadScreen">
+
+    <div class="upload-icon">
+      <svg viewBox="0 0 48 48" width="55" height="55" fill="none">
+        <path d="M24 32V8M14 18L24 8L34 18"
+          stroke="currentColor" stroke-width="3"
+          stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 30V40H40V30"
+          stroke="currentColor" stroke-width="3"
+          stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <h2>Upload Video</h2>
+    <p>Select your video to start cross-platform analysis</p>
+
+    <label for="videoInput" class="upload-btn">
+      ↑ Upload Video
+    </label>
+
+    <input type="file" id="videoInput"
+      accept="video/*" hidden>
+
+    <small>Drag and drop your video or select a file</small>
+
+  </div>
+
+  <!-- VIDEO PREVIEW -->
+  <div id="videoSelected" class="video-selected" hidden>
+
+    <h2>Video Selected</h2>
+
+    <video id="videoPreview" controls></video>
+
+    <p id="videoName"></p>
+    <p id="videoSize"></p>
+
+    <button id="changeVideo" type="button">
+      Change Video
+    </button>
+
+    <button id="continueAnalytics" type="button">
+      Continue to Analytics
+    </button>
+
+  </div>
+
+  <!-- PLATFORM COMPARISON -->
+  <div id="comparisonPage" hidden>
+
+    <h2>Cross-Platform Comparison</h2>
+    <p class="comparison-subtitle">
+      Compare your content performance across platforms
+    </p>
+
+    <div class="comparison-grid">
+
+      <article class="comparison-card">
+        <h3 class="yt-label">YouTube</h3>
+        <h2>--</h2>
+        <p>Views</p>
+      </article>
+
+      <article class="comparison-card">
+        <h3 class="insta-label">Instagram</h3>
+        <h2>--</h2>
+        <p>Views</p>
+      </article>
+
+      <article class="comparison-card">
+        <h3 class="fb-label">Facebook</h3>
+        <h2>--</h2>
+        <p>Views</p>
+      </article>
+
+      <article class="comparison-card">
+        <h3 class="x-label">X</h3>
+        <h2>--</h2>
+        <p>Views</p>
+      </article>
+
+    </div>
+
+    <div class="comparison-details">
+      <h3>Performance Metrics</h3>
+
+      <div class="metrics-grid">
+        <div>Views</div>
+        <div>Likes</div>
+        <div>Subscribers / Followers</div>
+        <div>Top 10 Videos</div>
+        <div>Watch Time</div>
+        <div>Comments</div>
+        <div>Reposts</div>
+      </div>
+
+      <p class="comparison-subtitle">
+        Real platform comparison data will appear here after backend integration.
+      </p>
+    </div>
+
+  </div>
+
+</section>
+
+
+      <!-- HEADING -->
+      <section class="heading">
+
+        <div>
+          <h1 id="title">Overview</h1>
+          <p id="subtitle">
+            Your content performance across platforms
+          </p>
+        </div>
+
+        <select id="period">
+          <option value="today">Today</option>
+          <option value="7days">Last 7 Days</option>
+          <option value="20days">Last 20 Days</option>
+          <option value="30days" selected>Last 30 Days</option>
+          <option value="year">This Year</option>
+        </select>
+
+      </section>
+
+      <!-- PLATFORM STATS -->
+      <!-- YOUTUBE FIRST -->
+
+      <section class="stats">
+
+        <!-- YOUTUBE -->
+        <article class="card"
+          data-platform="youtube"
+          data-action="platform"
+          role="button"
+          tabindex="0">
+
+          <div class="platform yt">
+            <svg viewBox="0 0 48 48" width="28" height="28">
+              <rect x="2" y="8" width="44" height="32"
+                rx="10" fill="#FF0033"/>
+              <path d="M20 16L33 24L20 32V16Z"
+                fill="white"/>
+            </svg>
+          </div>
+
+          <h2>6.7K</h2>
+          <p>Views</p>
+          <strong>↑ 12%</strong>
+
+        </article>
+
+        <!-- INSTAGRAM -->
+        <article class="card"
+          data-platform="instagram"
+          data-action="platform"
+          role="button"
+          tabindex="0">
+
+          <div class="platform insta">◎</div>
+          <h2>12.6K</h2>
+          <p>Views</p>
+          <strong>↑ 18%</strong>
+
+        </article>
+
+        <!-- X -->
+        <article class="card"
+          data-platform="x"
+          data-action="platform"
+          role="button"
+          tabindex="0">
+
+          <div class="platform xicon">𝕏</div>
+          <h2>5.1K</h2>
+          <p>Views</p>
+          <strong>↑ 16%</strong>
+
+        </article>
+
+        <!-- FACEBOOK -->
+        <article class="card"
+          data-platform="facebook"
+          data-action="platform"
+          role="button"
+          tabindex="0">
+
+          <div class="platform fb">f</div>
+          <h2>3.6K</h2>
+          <p>Views</p>
+          <strong>↑ 9%</strong>
+
+        </article>
+
+      </section>
+
+      <!-- CHARTS -->
+
+      <section class="charts">
+
+        <!-- PERFORMANCE -->
+        <article class="panel performance"
+          data-action="analytics"
+          role="button"
+          tabindex="0">
+
+          <h3>Performance Trend</h3>
+
+          <div class="legend">
+            <span class="orange">● YouTube</span>
+            <span class="pink">● Instagram</span>
+            <span class="cyan">● X</span>
+            <span class="blue">● Facebook</span>
+          </div>
+
+          <div class="chart">
+
+            <div class="y-axis">
+              <span>30K</span>
+              <span>20K</span>
+              <span>10K</span>
+              <span>0</span>
+            </div>
+
+            <svg viewBox="0 0 600 230"
+              preserveAspectRatio="none">
+
+              <g class="grid">
+                <path d="M0 20H600 M0 80H600 M0 140H600 M0 200H600"/>
+              </g>
+
+              <polyline class="line o-line"
+                points="5,175 145,145 265,125 385,110 490,90 595,75"/>
+
+              <polyline class="line p-line"
+                points="5,150 145,110 265,80 385,60 490,35 595,20"/>
+
+              <polyline class="line c-line"
+                points="5,190 145,180 265,160 385,150 490,135 595,120"/>
+
+              <polyline class="line b-line"
+                points="5,205 145,200 265,190 385,180 490,170 595,160"/>
+
+              <g class="dots orange-dots">
+                <circle cx="5" cy="175" r="4"/>
+                <circle cx="145" cy="145" r="4"/>
+                <circle cx="265" cy="125" r="4"/>
+                <circle cx="385" cy="110" r="4"/>
+                <circle cx="490" cy="90" r="4"/>
+                <circle cx="595" cy="75" r="4"/>
+              </g>
+
+            </svg>
+
+          </div>
+
+          <div class="dates">
+            <span>Sep 1</span>
+            <span>Sep 8</span>
+            <span>Sep 15</span>
+            <span>Sep 22</span>
+            <span>Sep 30</span>
+          </div>
+
+        </article>
+
+        <!-- AUDIENCE SENTIMENT -->
+        <article class="panel sentiment"
+          data-action="sentiment"
+          role="button"
+          tabindex="0">
+
+          <h3>Audience Sentiment</h3>
+
+          <div class="donut">
+            <div>
+              <b>68%</b>
+              <small>Positive</small>
+            </div>
+          </div>
+
+          <div class="sentiment-list">
+
+            <p>
+              <span class="pink">● Positive</span>
+              <b>68%</b>
+            </p>
+
+            <p>
+              <span class="neutral">● Neutral</span>
+              <b>22%</b>
+            </p>
+
+            <p>
+              <span class="red">● Negative</span>
+              <b>10%</b>
+            </p>
+
+          </div>
+
+        </article>
+
+      </section>
+
+      <!-- QUICK ACTIONS -->
+
+      <section class="bottom">
+
+        <article class="panel">
+
+          <h3>Quick Actions</h3>
+
+          <div class="actions">
+
+            <button data-page="Community">
+              ▣
+              <b>Manage Community</b>
+              <small>Manage your community</small>
+            </button>
+
+            <button data-page="Protection">
+              ⬡
+              <b>Protect Content</b>
+              <small>Check content matches</small>
+            </button>
+
+            <button data-page="Verification">
+              ◉
+              <b>Verify Media</b>
+              <small>Analyze an image</small>
+            </button>
+
+          </div>
+
+        </article>
+
+        <!-- RECENT ACTIVITY -->
+
+        <article class="panel">
+
+          <h3>Recent Activity</h3>
+
+          <div class="activity-item"
+            data-action="activity"
+            role="button"
+            tabindex="0">
+
+            <p>🟢 Analytics synced</p>
+            <small>Performance summary updated</small>
+
+          </div>
+
+          <div class="activity-item"
+            data-action="activity"
+            role="button"
+            tabindex="0">
+
+            <p>🟣 Protection is ready</p>
+            <small>Register original content to start</small>
+
+          </div>
+
+        </article>
+
+      </section>
+
+      <!-- FOOTER -->
+
+      <footer>
+        © 2026 Creator's Shield
+        <span>Analyze • Protect • Verify</span>
+      </footer>
+
+    </main>
+
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+  
+<!-- ANALYTICS UPLOAD SCREEN -->
+<section id="analyticsPage" class="analytics-page" hidden>
+
+  <div class="upload-screen" id="uploadScreen">
+
+    <div class="upload-icon">
+      <svg viewBox="0 0 48 48" width="55" height="55" fill="none">
+        <path d="M24 32V8M14 18L24 8L34 18"
+          stroke="currentColor" stroke-width="3"
+          stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 30V39H40V30"
+          stroke="currentColor" stroke-width="3"
+          stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <h2>Upload Video</h2>
+
+    <p>Upload your video to analyze performance across platforms</p>
+
+    <label for="videoInput" class="upload-button">
+      <span>↑</span> Upload Video
+    </label>
+
+    <input
+      type="file"
+      id="videoInput"
+      accept="video/*"
+      hidden
+    >
+
+    <small>Drag and drop your video or select a file</small>
+
+  </div>
+
+  <!-- SELECTED VIDEO -->
+  <div id="selectedVideo" class="selected-video" hidden>
+
+    <h2>Video Selected</h2>
+
+    <video id="videoPreview" controls></video>
+
+    <p id="videoName"></p>
+    <p id="videoSize"></p>
+
+    <button id="changeVideo" type="button">
+      Choose Another Video
+    </button>
+
+    <button id="analyzeVideo" type="button">
+      Continue to Analytics
+    </button>
+
+  </div>
+
+  <!-- MULTI PLATFORM COMPARISON -->
+  <section id="platformComparison" class="platform-comparison" hidden>
+
+    <h2>Cross-Platform Analytics</h2>
+    <p>Compare your video performance across social platforms.</p>
+
+    <div class="comparison-grid">
+
+      <article class="comparison-card">
+        <span class="yt-label">YouTube</span>
+        <h3>Views</h3>
+        <strong id="youtubeViews">--</strong>
+      </article>
+
+      <article class="comparison-card">
+        <span class="insta-label">Instagram</span>
+        <h3>Views</h3>
+        <strong id="instagramViews">--</strong>
+      </article>
+
+      <article class="comparison-card">
+        <span class="fb-label">Facebook</span>
+        <h3>Views</h3>
+        <strong id="facebookViews">--</strong>
+      </article>
+
+      <article class="comparison-card">
+        <span class="x-label">X</span>
+        <h3>Views</h3>
+        <strong id="xViews">--</strong>
+      </article>
+
+    </div>
+
+    <div class="comparison-details">
+      <h3>Performance Metrics</h3>
+      <p>Views • Likes • Subscribers / Followers</p>
+      <p>Top 10 Videos • Watch Time • Comments • Reposts</p>
+      <p class="comparison-note">
+        Platform analytics will appear here when connected data is available.
+      </p>
+    </div>
+
+  </section>
+
+</section>
+
+
+</body>
+</html>
