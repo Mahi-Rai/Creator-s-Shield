@@ -36,6 +36,26 @@ function openPage(page) {
   });
 
   const analyticsPage = document.getElementById("analyticsPage");
+  const communityPage = document.getElementById("communityPage");
+
+if (communityPage) {
+  communityPage.hidden = true;
+}
+if (page === "Community") {
+  dashboardSections.forEach(section => {
+    if (section) section.hidden = true;
+  });
+
+  if (analyticsPage) analyticsPage.hidden = true;
+
+  communityPage.hidden = false;
+
+  document.getElementById("title").textContent = "Community";
+  document.getElementById("subtitle").textContent =
+    "Manage your team members and permissions";
+
+  return;
+}
 
   if (page === "Dashboard") {
 
@@ -71,10 +91,23 @@ function openPage(page) {
 
 // NAVIGATION BUTTONS
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    openPage(button.dataset.page);
+   button.addEventListener("click", () => {
+     openPage(button.dataset.page);
+   });
+ });
+ document.querySelectorAll("[data-page]").forEach(btn => {
+  btn.addEventListener("click", () => {
+     const page = btn.dataset.page;
+
+     if (page === "Community") {
+       showCommunityPage();
+       return;
+    }
+
+    hideCommunityPage();
+     openPage(page);
   });
-});
+ });
 
 // VIDEO UPLOAD
 const videoInput = document.getElementById("videoInput");
@@ -180,11 +213,8 @@ async function loadDashboard() {
   try {
 
     const response = await fetch(
-  "http://localhost:5000/api/dashboard/overview",
-  {
-    credentials: "include"
-  }
-);
+      "http://192.168.160.70:5000/api/dashboard/overview"
+    );
 
     if (!response.ok) {
       throw new Error("Dashboard API error: " + response.status);
@@ -195,39 +225,6 @@ async function loadDashboard() {
     dashboardData = data;
 
     console.log("Dashboard data:", dashboardData);
-    // Update platform cards with backend data
-data.platforms.forEach(platform => {
-  const card = document.querySelector(
-    `.card[data-platform="${platform.name.toLowerCase()}"]`
-  );
-
-  if (!card) return;
-
-  const heading = card.querySelector("h2");
-  const growth = card.querySelector("strong");
-
-  if (heading) {
-    heading.textContent = new Intl.NumberFormat("en", {
-      notation: "compact",
-      maximumFractionDigits: 1
-    }).format(platform.views);
-  }
-
-  if (growth) {
-    growth.textContent = `↑ ${platform.growth}%`;
-  }
-});
-const youtube = data.platforms.find(
-  platform => platform.name === "YouTube"
-);
-
-if (youtube) {
-  document.getElementById("youtube-subscribers").textContent =
-    youtube.subscribers.toLocaleString();
-
-  document.getElementById("youtube-videos").textContent =
-    youtube.totalVideos.toLocaleString();
-}
 
   } catch (error) {
 
@@ -238,3 +235,294 @@ if (youtube) {
 }
 
 loadDashboard();
+
+
+
+/* =================================
+   COMMUNITY PAGE NAVIGATION
+================================= */
+
+const communityPage = document.getElementById("communityPage");
+
+const communitySections = [
+  document.querySelector(".heading"),
+  document.querySelector(".stats"),
+  document.querySelector(".charts"),
+  document.querySelector(".bottom"),
+  document.querySelector("main footer")
+];
+
+function showCommunityPage() {
+  communitySections.forEach(section => {
+    if (section) section.hidden = true;
+  });
+
+  const analytics = document.getElementById("analyticsPage");
+  if (analytics) analytics.hidden = true;
+
+  communityPage.hidden = false;
+
+  document.getElementById("title").textContent = "Community";
+  document.getElementById("subtitle").textContent =
+    "Manage your team members and permissions";
+}
+
+function hideCommunityPage() {
+  communityPage.hidden = true;
+}
+
+// // Community navigation
+// document.querySelectorAll("[data-page]").forEach(button => {
+//   button.addEventListener("click", () => {
+//     if (button.dataset.page === "Community") {
+//       showCommunityPage();
+//     } else {
+//       hideCommunityPage();
+//     }
+//   });
+// });
+// COMMUNITY NAVIGATION
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.page;
+
+    if (page === "Community") {
+      showCommunityPage();
+    }
+  });
+});
+
+/* =================================
+   COMMUNITY STEP FLOW
+================================= */
+
+let verifiedCommunityEmail = false;
+let communityUsers = [];
+
+function showCommunityStep(stepNumber) {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById("communityStep" + i).hidden =
+      i !== stepNumber;
+  }
+}
+
+document.getElementById("openAddUser").addEventListener("click", () => {
+  verifiedCommunityEmail = false;
+
+  document.getElementById("userEmail").value = "";
+  document.getElementById("userOtp").value = "";
+  document.getElementById("otpArea").hidden = true;
+  document.getElementById("gmailNext").disabled = true;
+  document.getElementById("verificationStatus").textContent = "";
+
+  showCommunityStep(1);
+});
+
+// STEP 1: SEND OTP
+document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+  const email = document.getElementById("userEmail").value.trim();
+  const status = document.getElementById("verificationStatus");
+
+  if (!/^[^\s@]+@gmail\.com$/i.test(email)) {
+    status.textContent = "Please enter a valid Gmail address.";
+    return;
+  }
+
+  status.textContent = "Sending OTP...";
+
+  try {
+    const response = await fetch(
+      "http://192.168.160.70:5000/api/community/send-otp",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({email})
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "OTP could not be sent.");
+    }
+
+    document.getElementById("otpArea").hidden = false;
+    status.textContent = "OTP sent. Please check your Gmail.";
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+// VERIFY OTP
+document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
+  const email = document.getElementById("userEmail").value.trim();
+  const otp = document.getElementById("userOtp").value.trim();
+  const status = document.getElementById("verificationStatus");
+
+  if (!otp) {
+    status.textContent = "Please enter OTP.";
+    return;
+  }
+
+  try {
+    const response = await fetch(
+      "http://192.168.160.70:5000/api/community/verify-otp",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({email, otp})
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "OTP verification failed.");
+    }
+
+    verifiedCommunityEmail = true;
+    status.textContent = "Gmail verified successfully!";
+    document.getElementById("gmailNext").disabled = false;
+
+  } catch (error) {
+    status.textContent = error.message;
+  }
+});
+
+// NEXT: GMAIL TO ROLE
+document.getElementById("gmailNext").addEventListener("click", () => {
+  if (!verifiedCommunityEmail) return;
+  showCommunityStep(2);
+});
+
+// STEP 2: ROLE TO PERMISSIONS
+document.getElementById("roleNext").addEventListener("click", () => {
+  showCommunityStep(3);
+});
+
+// BACK BUTTONS
+document.querySelectorAll(".backStep").forEach(button => {
+  button.addEventListener("click", () => {
+    const previousStep = Number(button.dataset.back);
+    showCommunityStep(previousStep);
+  });
+});
+
+// STEP 3: PERMISSIONS TO REVIEW
+document.getElementById("permissionNext").addEventListener("click", () => {
+  const email = document.getElementById("userEmail").value.trim();
+  const role = document.querySelector(
+    'input[name="userRole"]:checked'
+  ).value;
+
+  const permissions = [
+    ...document.querySelectorAll(
+      '#communityStep3 input[type="checkbox"]:checked'
+    )
+  ].map(input => input.value);
+
+  document.getElementById("reviewEmail").textContent = email;
+  document.getElementById("reviewRole").textContent = role;
+
+  const reviewList = document.getElementById("reviewPermissions");
+  reviewList.replaceChildren();
+
+  permissions.forEach(permission => {
+    const li = document.createElement("li");
+    li.textContent = permission.charAt(0).toUpperCase() +
+      permission.slice(1);
+    reviewList.appendChild(li);
+  });
+
+  showCommunityStep(4);
+});
+
+// FINAL: ADD USER
+document.getElementById("finishAddUser").addEventListener("click", async () => {
+  if (!verifiedCommunityEmail) {
+    alert("Please verify Gmail first.");
+    return;
+  }
+
+  const email = document.getElementById("userEmail").value.trim();
+  const role = document.querySelector(
+    'input[name="userRole"]:checked'
+  ).value;
+
+  const permissions = [
+    ...document.querySelectorAll(
+      '#communityStep3 input[type="checkbox"]:checked'
+    )
+  ].map(input => input.value);
+
+  try {
+    const response = await fetch(
+      "http://192.168.160.70:5000/api/community/users",
+      {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({email, role, permissions})
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || "User could not be added.");
+    }
+
+    alert("User added successfully!");
+    verifiedCommunityEmail = false;
+
+    communityPage.querySelectorAll(".community-step").forEach(step => {
+      step.hidden = true;
+    });
+
+    document.getElementById("usersList").innerHTML = "";
+    loadCommunityUsers();
+
+  } catch (error) {
+    alert(error.message);
+  }
+});
+
+// LOAD TEAM MEMBERS
+async function loadCommunityUsers() {
+  try {
+    const response = await fetch(
+      "http://192.168.160.70:5000/api/community/users"
+    );
+
+    if (!response.ok) throw new Error("Could not load users.");
+
+    const users = await response.json();
+    const list = document.getElementById("usersList");
+    list.replaceChildren();
+
+    if (!users.length) {
+      list.textContent = "No users added yet.";
+      return;
+    }
+
+    users.forEach(user => {
+      const row = document.createElement("div");
+      row.className = "community-user-row";
+
+      const email = document.createElement("span");
+      email.textContent = user.email;
+
+      const role = document.createElement("span");
+      role.textContent = user.role;
+
+      const status = document.createElement("span");
+      status.textContent = user.status || "Active";
+
+      row.append(email, role, status);
+      list.appendChild(row);
+    });
+  } catch (error) {
+    console.error("Community:", error);
+  }
+}
+
+loadCommunityUsers();
