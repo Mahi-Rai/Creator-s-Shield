@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Creator's Shield</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 <body>
 
@@ -221,7 +224,33 @@
           role="button"
           tabindex="0">
 
-          <div class="platform insta">◎</div>
+          <!-- <div class="platform insta">◎</div> -->
+           <!-- <div class="platform insta">
+    <i class="fa-brands fa-instagram"></i>
+</div> -->
+
+<div class="platform insta" style="background:none; padding:0;">
+    <svg width="28" height="28" viewBox="0 0 48 48">
+        <defs>
+            <linearGradient id="instagramGradient"
+                x1="0" y1="48" x2="48" y2="0"
+                gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FED373"/>
+                <stop offset="35%" stop-color="#FA7E1E"/>
+                <stop offset="65%" stop-color="#D62976"/>
+                <stop offset="100%" stop-color="#4F5BD5"/>
+            </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="44" height="44"
+            rx="12" fill="url(#instagramGradient)"/>
+        <rect x="11" y="11" width="26" height="26"
+            rx="8" fill="none" stroke="white" stroke-width="3.5"/>
+        <circle cx="24" cy="24" r="6"
+            fill="none" stroke="white" stroke-width="3.5"/>
+        <circle cx="33" cy="15" r="2.3" fill="white"/>
+    </svg>
+</div>
+
           <h2>12.6K</h2>
           <p>Views</p>
           <strong>↑ 18%</strong>
@@ -434,6 +463,93 @@
         © 2026 Creator's Shield
         <span>Analyze • Protect • Verify</span>
       </footer>
+
+
+
+
+<!-- COMMUNITY PAGE -->
+<section id="communityPage" hidden>
+
+  <div class="community-header">
+    <div>
+      <h1>Community</h1>
+      <p>Manage your team members</p>
+    </div>
+    <button id="openAddUser" class="add-user-btn">
+      + Add User
+    </button>
+  </div>
+
+  <div class="community-card">
+    <h2>Team Members</h2>
+    <div id="usersList">
+      <p>No users added yet.</p>
+    </div>
+  </div>
+
+  <!-- STEP 1: GMAIL -->
+  <div id="communityStep1" class="community-step" hidden>
+    <h2>Step 1: Verify Gmail</h2>
+    <p>Enter the Gmail address of the new user.</p>
+
+    <input type="email" id="userEmail"
+      placeholder="Enter Gmail address">
+
+    <button id="sendOtpBtn">Send OTP</button>
+
+    <div id="otpArea" hidden>
+      <input type="text" id="userOtp"
+        placeholder="Enter 6 digit OTP" maxlength="6">
+      <button id="verifyOtpBtn">Verify OTP</button>
+    </div>
+
+    <p id="verificationStatus"></p>
+    <button id="gmailNext" disabled>Next →</button>
+  </div>
+
+  <!-- STEP 2: ROLE -->
+  <div id="communityStep2" class="community-step" hidden>
+    <h2>Step 2: Select Role</h2>
+
+    <label><input type="radio" name="userRole" value="Admin"> Admin</label>
+    <label><input type="radio" name="userRole" value="Editor"> Editor</label>
+    <label><input type="radio" name="userRole" value="Moderator"> Moderator</label>
+    <label><input type="radio" name="userRole" value="Viewer" checked> Viewer</label>
+
+    <button class="backStep" data-back="1">← Back</button>
+    <button id="roleNext">Next →</button>
+  </div>
+
+  <!-- STEP 3: PERMISSIONS -->
+  <div id="communityStep3" class="community-step" hidden>
+    <h2>Step 3: Permissions</h2>
+
+    <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
+    <label><input type="checkbox" value="analytics"> Analytics</label>
+    <label><input type="checkbox" value="content"> Content</label>
+    <label><input type="checkbox" value="community"> Community</label>
+    <label><input type="checkbox" value="protection"> Protection</label>
+    <label><input type="checkbox" value="verification"> Verification</label>
+    <label><input type="checkbox" value="settings"> Settings</label>
+
+    <button class="backStep" data-back="2">← Back</button>
+    <button id="permissionNext">Next →</button>
+  </div>
+
+  <!-- STEP 4: REVIEW -->
+  <div id="communityStep4" class="community-step" hidden>
+    <h2>Step 4: Review User</h2>
+
+    <p>Gmail: <strong id="reviewEmail"></strong></p>
+    <p>Role: <strong id="reviewRole"></strong></p>
+    <p>Permissions:</p>
+    <ul id="reviewPermissions"></ul>
+
+    <button class="backStep" data-back="3">← Back</button>
+    <button id="finishAddUser">Add User</button>
+  </div>
+
+</section>
 
     </main>
 
