@@ -208,34 +208,142 @@ document.getElementById("notify").addEventListener("click", () => {
 });
 
 // BACKEND CONNECTION
+
 async function loadDashboard() {
-
   try {
-
     const response = await fetch(
-      "http://192.168.160.70:5000/api/dashboard/overview"
+      "http://localhost:5000/api/youtube/analytics",
+      {
+        credentials: "include"
+      }
     );
 
     if (!response.ok) {
-      throw new Error("Dashboard API error: " + response.status);
+      throw new Error("YouTube API error: " + response.status);
     }
 
     const data = await response.json();
 
-    dashboardData = data;
+    console.log("YouTube data:", data);
 
-    console.log("Dashboard data:", dashboardData);
+    // YouTube dashboard card
+    const youtubeCard = document.querySelector(
+      '.card[data-platform="youtube"]'
+    );
+
+    if (!youtubeCard) {
+      throw new Error("YouTube card not found");
+    }
+
+    const totalViews = Number(data.channel.totalViews || 0);
+    const subscribers = Number(data.channel.subscribers || 0);
+
+    // Number formatting
+    const formatCount = (number) =>
+      new Intl.NumberFormat("en", {
+        notation: "compact",
+        maximumFractionDigits: 1
+      }).format(number);
+
+    // Update card values
+    youtubeCard.querySelector("h2").textContent =
+      formatCount(totalViews);
+
+    youtubeCard.querySelector("p").textContent = "Total Views";
+
+    youtubeCard.querySelector("strong").textContent =
+      formatCount(subscribers) + " Subscribers";
+
+    // Store data for other dashboard sections
+    window.youtubeAnalyticsData = data;
+    // Update YouTube graph with real analytics data
+// Dynamic YouTube graph
+// YouTube Performance Chart
+const rows = [...(data.analytics?.rows || [])]
+  .sort((a, b) => a[0].localeCompare(b[0]));
+
+const labels = rows.map(row => {
+  const date = new Date(row[0] + "T00:00:00");
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short"
+  });
+});
+
+const views = rows.map(row => Number(row[1] || 0));
+
+const canvas = document.getElementById("performanceChart");
+
+if (canvas && typeof Chart !== "undefined") {
+
+  if (window.performanceChartInstance) {
+    window.performanceChartInstance.destroy();
+  }
+
+  window.performanceChartInstance = new Chart(canvas, {
+    type: "line",
+
+    data: {
+      labels: labels,
+
+      datasets: [{
+        label: "YouTube Views",
+        data: views,
+        borderColor: "#ff713e",
+        backgroundColor: "rgba(255, 113, 62, 0.15)",
+        borderWidth: 3,
+        fill: true,
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: "#ff713e"
+      }]
+    },
+
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            precision: 0,
+            color: "#8da4b8"
+          },
+          grid: {
+            color: "rgba(141,164,184,0.15)"
+          }
+        },
+
+        x: {
+          ticks: {
+            color: "#8da4b8"
+          },
+          grid: {
+            display: false
+          }
+        }
+      },
+
+      plugins: {
+        legend: {
+          labels: {
+            color: "#ffffff"
+          }
+        }
+      }
+    }
+  });
+}
+    console.log("YouTube dashboard updated successfully");
 
   } catch (error) {
-
     console.error("Dashboard error:", error);
-    showToast("Backend connection failed");
-
+    showToast("YouTube data could not be displayed");
   }
 }
 
 loadDashboard();
-
 
 
 /* =================================
@@ -271,16 +379,6 @@ function hideCommunityPage() {
   communityPage.hidden = true;
 }
 
-// // Community navigation
-// document.querySelectorAll("[data-page]").forEach(button => {
-//   button.addEventListener("click", () => {
-//     if (button.dataset.page === "Community") {
-//       showCommunityPage();
-//     } else {
-//       hideCommunityPage();
-//     }
-//   });
-// });
 // COMMUNITY NAVIGATION
 document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", () => {
