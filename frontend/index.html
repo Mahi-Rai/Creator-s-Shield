@@ -1,14 +1,14 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Creator's Shield</title>
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
+
 <body>
 
   <div class="app">
@@ -18,11 +18,9 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
       <h3 class="brand">
         <svg class="brand-logo" viewBox="0 0 48 48" fill="none">
-          <path d="M24 3L42 10V22C42 33 34 41 24 46C14 41 6 33 6 22V10L24 3Z"
-            stroke="currentColor" stroke-width="3"/>
-          <path d="M15 23L21 29L33 17"
-            stroke="currentColor" stroke-width="3.5"
-            stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 3L42 10V22C42 33 34 41 24 46C14 41 6 33 6 22V10L24 3Z" stroke="currentColor" stroke-width="3" />
+          <path d="M15 23L21 29L33 17" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
+            stroke-linejoin="round" />
         </svg>
         <span>Creator's Shield</span>
       </h3>
@@ -52,122 +50,119 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
         </div>
 
       </header>
-      
-<!-- ANALYTICS PAGE -->
-<section id="analyticsPage" hidden>
 
-  <div class="analytics-heading">
-    <div>
-      <h1>Analytics</h1>
-      <p>Upload your video to compare performance across platforms</p>
-    </div>
-  </div>
+      <!-- ANALYTICS PAGE -->
+      <section id="analyticsPage" hidden>
 
-  <!-- UPLOAD SCREEN -->
-  <div class="analytics-upload" id="uploadScreen">
+        <div class="analytics-heading">
+          <div>
+            <h1>Analytics</h1>
+            <p>Upload your video to compare performance across platforms</p>
+          </div>
+        </div>
 
-    <div class="upload-icon">
-      <svg viewBox="0 0 48 48" width="55" height="55" fill="none">
-        <path d="M24 32V8M14 18L24 8L34 18"
-          stroke="currentColor" stroke-width="3"
-          stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M8 30V40H40V30"
-          stroke="currentColor" stroke-width="3"
-          stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
+        <!-- UPLOAD SCREEN -->
+        <div class="analytics-upload" id="uploadScreen">
 
-    <h2>Upload Video</h2>
-    <p>Select your video to start cross-platform analysis</p>
+          <div class="upload-icon">
+            <svg viewBox="0 0 48 48" width="55" height="55" fill="none">
+              <path d="M24 32V8M14 18L24 8L34 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                stroke-linejoin="round" />
+              <path d="M8 30V40H40V30" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </div>
 
-    <label for="videoInput" class="upload-btn">
-      ↑ Upload Video
-    </label>
+          <h2>Upload Video</h2>
+          <p>Select your video to start cross-platform analysis</p>
 
-    <input type="file" id="videoInput"
-      accept="video/*" hidden>
+          <label for="videoInput" class="upload-btn">
+            ↑ Upload Video
+          </label>
 
-    <small>Drag and drop your video or select a file</small>
+          <input type="file" id="videoInput" accept="video/*" hidden>
 
-  </div>
+          <small>Drag and drop your video or select a file</small>
 
-  <!-- VIDEO PREVIEW -->
-  <div id="videoSelected" class="video-selected" hidden>
+        </div>
 
-    <h2>Video Selected</h2>
+        <!-- VIDEO PREVIEW -->
+        <div id="videoSelected" class="video-selected" hidden>
 
-    <video id="videoPreview" controls></video>
+          <h2>Video Selected</h2>
 
-    <p id="videoName"></p>
-    <p id="videoSize"></p>
+          <video id="videoPreview" controls></video>
 
-    <button id="changeVideo" type="button">
-      Change Video
-    </button>
+          <p id="videoName"></p>
+          <p id="videoSize"></p>
 
-    <button id="continueAnalytics" type="button">
-      Continue to Analytics
-    </button>
+          <button id="changeVideo" type="button">
+            Change Video
+          </button>
 
-  </div>
+          <button id="continueAnalytics" type="button">
+            Continue to Analytics
+          </button>
 
-  <!-- PLATFORM COMPARISON -->
-  <div id="comparisonPage" hidden>
+        </div>
 
-    <h2>Cross-Platform Comparison</h2>
-    <p class="comparison-subtitle">
-      Compare your content performance across platforms
-    </p>
+        <!-- PLATFORM COMPARISON -->
+        <div id="comparisonPage" hidden>
 
-    <div class="comparison-grid">
+          <h2>Cross-Platform Comparison</h2>
+          <p class="comparison-subtitle">
+            Compare your content performance across platforms
+          </p>
 
-      <article class="comparison-card">
-        <h3 class="yt-label">YouTube</h3>
-        <h2>--</h2>
-        <p>Views</p>
-      </article>
+          <div class="comparison-grid">
 
-      <article class="comparison-card">
-        <h3 class="insta-label">Instagram</h3>
-        <h2>--</h2>
-        <p>Views</p>
-      </article>
+            <article class="comparison-card">
+              <h3 class="yt-label">YouTube</h3>
+              <h2>--</h2>
+              <p>Views</p>
+            </article>
 
-      <article class="comparison-card">
-        <h3 class="fb-label">Facebook</h3>
-        <h2>--</h2>
-        <p>Views</p>
-      </article>
+            <article class="comparison-card">
+              <h3 class="insta-label">Instagram</h3>
+              <h2>Yet to come</h2>
+              <p>Coming soon</p>
+            </article>
 
-      <article class="comparison-card">
-        <h3 class="x-label">X</h3>
-        <h2>--</h2>
-        <p>Views</p>
-      </article>
+            <article class="comparison-card">
+              <h3 class="fb-label">Facebook</h3>
+              <h2>Yet to come</h2>
+              <p>Coming soon</p>
+            </article>
 
-    </div>
+            <article class="comparison-card">
+              <h3 class="x-label">X</h3>
+              <h2>Yet to come</h2>
+              <p>Coming soon</p>
+            </article>
 
-    <div class="comparison-details">
-      <h3>Performance Metrics</h3>
+          </div>
 
-      <div class="metrics-grid">
-        <div>Views</div>
-        <div>Likes</div>
-        <div>Subscribers / Followers</div>
-        <div>Top 10 Videos</div>
-        <div>Watch Time</div>
-        <div>Comments</div>
-        <div>Reposts</div>
-      </div>
+          <div class="comparison-details">
+            <h3>Performance Metrics</h3>
 
-      <p class="comparison-subtitle">
-        Real platform comparison data will appear here after backend integration.
-      </p>
-    </div>
+            <div class="metrics-grid">
+              <div>Views</div>
+              <div>Likes</div>
+              <div>Subscribers / Followers</div>
+              <div>Top 10 Videos</div>
+              <div>Watch Time</div>
+              <div>Comments</div>
+              <div>Reposts</div>
+            </div>
 
-  </div>
+            <p class="comparison-subtitle">
+              Real platform comparison data will appear here after backend integration.
+            </p>
+          </div>
 
-</section>
+        </div>
+
+      </section>
 
 
       <!-- HEADING -->
@@ -196,18 +191,12 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       <section class="stats">
 
         <!-- YOUTUBE -->
-        <article class="card"
-          data-platform="youtube"
-          data-action="platform"
-          role="button"
-          tabindex="0">
+        <article class="card" data-platform="youtube" data-action="platform" role="button" tabindex="0">
 
           <div class="platform yt">
             <svg viewBox="0 0 48 48" width="28" height="28">
-              <rect x="2" y="8" width="44" height="32"
-                rx="10" fill="#FF0033"/>
-              <path d="M20 16L33 24L20 32V16Z"
-                fill="white"/>
+              <rect x="2" y="8" width="44" height="32" rx="10" fill="#FF0033" />
+              <path d="M20 16L33 24L20 32V16Z" fill="white" />
             </svg>
           </div>
 
@@ -218,73 +207,47 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
         </article>
 
         <!-- INSTAGRAM -->
-        <article class="card"
-          data-platform="instagram"
-          data-action="platform"
-          role="button"
-          tabindex="0">
+        <article class="card" data-platform="instagram" data-action="platform" role="button" tabindex="0">
 
-          <!-- <div class="platform insta">◎</div> -->
-           <!-- <div class="platform insta">
-    <i class="fa-brands fa-instagram"></i>
-</div> -->
+          <div class="platform insta" style="background:none; padding:0;">
+            <svg width="28" height="28" viewBox="0 0 48 48">
+              <defs>
+                <linearGradient id="instagramGradient" x1="0" y1="48" x2="48" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FED373" />
+                  <stop offset="35%" stop-color="#FA7E1E" />
+                  <stop offset="65%" stop-color="#D62976" />
+                  <stop offset="100%" stop-color="#4F5BD5" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#instagramGradient)" />
+              <rect x="11" y="11" width="26" height="26" rx="8" fill="none" stroke="white" stroke-width="3.5" />
+              <circle cx="24" cy="24" r="6" fill="none" stroke="white" stroke-width="3.5" />
+              <circle cx="33" cy="15" r="2.3" fill="white" />
+            </svg>
+          </div>
 
-<div class="platform insta" style="background:none; padding:0;">
-    <svg width="28" height="28" viewBox="0 0 48 48">
-        <defs>
-            <linearGradient id="instagramGradient"
-                x1="0" y1="48" x2="48" y2="0"
-                gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#FED373"/>
-                <stop offset="35%" stop-color="#FA7E1E"/>
-                <stop offset="65%" stop-color="#D62976"/>
-                <stop offset="100%" stop-color="#4F5BD5"/>
-            </linearGradient>
-        </defs>
-        <rect x="2" y="2" width="44" height="44"
-            rx="12" fill="url(#instagramGradient)"/>
-        <rect x="11" y="11" width="26" height="26"
-            rx="8" fill="none" stroke="white" stroke-width="3.5"/>
-        <circle cx="24" cy="24" r="6"
-            fill="none" stroke="white" stroke-width="3.5"/>
-        <circle cx="33" cy="15" r="2.3" fill="white"/>
-    </svg>
-</div>
-
-          <h2>12.6K</h2>
-          <p>Views</p>
-          <strong>↑ 18%</strong>
+          <h2>Yet to Come</h2>
+          <p>Coming Soon</p>
 
         </article>
 
         <!-- X -->
-        <article class="card"
-          data-platform="x"
-          data-action="platform"
-          role="button"
-          tabindex="0">
+        <article class="card" data-platform="x" data-action="platform" role="button" tabindex="0">
 
           <div class="platform xicon">𝕏</div>
-          <h2>5.1K</h2>
-          <p>Views</p>
-          <strong>↑ 16%</strong>
+          <h2>Yet to Come</h2>
+          <p>Coming Soon</p>
 
         </article>
 
         <!-- FACEBOOK -->
-        <article class="card"
-          data-platform="facebook"
-          data-action="platform"
-          role="button"
-          tabindex="0">
+        <article class="card" data-platform="facebook" data-action="platform" role="button" tabindex="0">
 
           <div class="platform fb">f</div>
-          <h2>3.6K</h2>
-          <p>Views</p>
-          <strong>↑ 9%</strong>
+          <h2>Yet to Come</h2>
+          <p>Coming Soon</p>
 
         </article>
-
       </section>
 
       <!-- CHARTS -->
@@ -292,103 +255,28 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
       <section class="charts">
 
         <!-- PERFORMANCE -->
-        <article class="panel performance"
-          data-action="analytics"
-          role="button"
-          tabindex="0">
+        <article class="panel performance" data-action="analytics" role="button" tabindex="0">
 
           <h3>Performance Trend</h3>
 
           <div class="legend">
             <span class="orange">● YouTube</span>
-            <span class="pink">● Instagram</span>
-            <span class="cyan">● X</span>
-            <span class="blue">● Facebook</span>
           </div>
 
           <div class="chart">
-
-            <div class="y-axis">
-              <span>30K</span>
-              <span>20K</span>
-              <span>10K</span>
-              <span>0</span>
-            </div>
-
-            <svg viewBox="0 0 600 230"
-              preserveAspectRatio="none">
-
-              <g class="grid">
-                <path d="M0 20H600 M0 80H600 M0 140H600 M0 200H600"/>
-              </g>
-
-              <polyline class="line o-line"
-                points="5,175 145,145 265,125 385,110 490,90 595,75"/>
-
-              <polyline class="line p-line"
-                points="5,150 145,110 265,80 385,60 490,35 595,20"/>
-
-              <polyline class="line c-line"
-                points="5,190 145,180 265,160 385,150 490,135 595,120"/>
-
-              <polyline class="line b-line"
-                points="5,205 145,200 265,190 385,180 490,170 595,160"/>
-
-              <g class="dots orange-dots">
-                <circle cx="5" cy="175" r="4"/>
-                <circle cx="145" cy="145" r="4"/>
-                <circle cx="265" cy="125" r="4"/>
-                <circle cx="385" cy="110" r="4"/>
-                <circle cx="490" cy="90" r="4"/>
-                <circle cx="595" cy="75" r="4"/>
-              </g>
-
-            </svg>
-
-          </div>
-
-          <div class="dates">
-            <span>Sep 1</span>
-            <span>Sep 8</span>
-            <span>Sep 15</span>
-            <span>Sep 22</span>
-            <span>Sep 30</span>
+            <canvas id="performanceChart"></canvas>
           </div>
 
         </article>
 
         <!-- AUDIENCE SENTIMENT -->
-        <article class="panel sentiment"
-          data-action="sentiment"
-          role="button"
-          tabindex="0">
+        <article class="panel sentiment">
 
           <h3>Audience Sentiment</h3>
 
-          <div class="donut">
-            <div>
-              <b>68%</b>
-              <small>Positive</small>
-            </div>
-          </div>
-
-          <div class="sentiment-list">
-
-            <p>
-              <span class="pink">● Positive</span>
-              <b>68%</b>
-            </p>
-
-            <p>
-              <span class="neutral">● Neutral</span>
-              <b>22%</b>
-            </p>
-
-            <p>
-              <span class="red">● Negative</span>
-              <b>10%</b>
-            </p>
-
+          <div class="sentiment-coming">
+            <h2>Yet to Come</h2>
+            <p>Sentiment Analysis Coming Soon</p>
           </div>
 
         </article>
@@ -433,20 +321,14 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
           <h3>Recent Activity</h3>
 
-          <div class="activity-item"
-            data-action="activity"
-            role="button"
-            tabindex="0">
+          <div class="activity-item" data-action="activity" role="button" tabindex="0">
 
             <p>🟢 Analytics synced</p>
             <small>Performance summary updated</small>
 
           </div>
 
-          <div class="activity-item"
-            data-action="activity"
-            role="button"
-            tabindex="0">
+          <div class="activity-item" data-action="activity" role="button" tabindex="0">
 
             <p>🟣 Protection is ready</p>
             <small>Register original content to start</small>
@@ -467,200 +349,194 @@ href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
 
 
 
-<!-- COMMUNITY PAGE -->
-<section id="communityPage" hidden>
+      <!-- COMMUNITY PAGE -->
+      <section id="communityPage" hidden>
 
-  <div class="community-header">
-    <div>
-      <h1>Community</h1>
-      <p>Manage your team members</p>
-    </div>
-    <button id="openAddUser" class="add-user-btn">
-      + Add User
-    </button>
-  </div>
+        <div class="community-header">
+          <div>
+            <h1>Community</h1>
+            <p>Manage your team members</p>
+          </div>
+          <button id="openAddUser" class="add-user-btn">
+            + Add User
+          </button>
+        </div>
 
-  <div class="community-card">
-    <h2>Team Members</h2>
-    <div id="usersList">
-      <p>No users added yet.</p>
-    </div>
-  </div>
+        <div class="community-card">
+          <h2>Team Members</h2>
+          <div id="usersList">
+            <p>No users added yet.</p>
+          </div>
+        </div>
 
-  <!-- STEP 1: GMAIL -->
-  <div id="communityStep1" class="community-step" hidden>
-    <h2>Step 1: Verify Gmail</h2>
-    <p>Enter the Gmail address of the new user.</p>
+        <!-- STEP 1: GMAIL -->
+        <div id="communityStep1" class="community-step" hidden>
+          <h2>Step 1: Verify Gmail</h2>
+          <p>Enter the Gmail address of the new user.</p>
 
-    <input type="email" id="userEmail"
-      placeholder="Enter Gmail address">
+          <input type="email" id="userEmail" placeholder="Enter Gmail address">
 
-    <button id="sendOtpBtn">Send OTP</button>
+          <button id="sendOtpBtn">Send OTP</button>
 
-    <div id="otpArea" hidden>
-      <input type="text" id="userOtp"
-        placeholder="Enter 6 digit OTP" maxlength="6">
-      <button id="verifyOtpBtn">Verify OTP</button>
-    </div>
+          <div id="otpArea" hidden>
+            <input type="text" id="userOtp" placeholder="Enter 6 digit OTP" maxlength="6">
+            <button id="verifyOtpBtn">Verify OTP</button>
+          </div>
 
-    <p id="verificationStatus"></p>
-    <button id="gmailNext" disabled>Next →</button>
-  </div>
+          <p id="verificationStatus"></p>
+          <button id="gmailNext" disabled>Next →</button>
+        </div>
 
-  <!-- STEP 2: ROLE -->
-  <div id="communityStep2" class="community-step" hidden>
-    <h2>Step 2: Select Role</h2>
+        <!-- STEP 2: ROLE -->
+        <div id="communityStep2" class="community-step" hidden>
+          <h2>Step 2: Select Role</h2>
 
-    <label><input type="radio" name="userRole" value="Admin"> Admin</label>
-    <label><input type="radio" name="userRole" value="Editor"> Editor</label>
-    <label><input type="radio" name="userRole" value="Moderator"> Moderator</label>
-    <label><input type="radio" name="userRole" value="Viewer" checked> Viewer</label>
+          <label><input type="radio" name="userRole" value="Admin"> Admin</label>
+          <label><input type="radio" name="userRole" value="Editor"> Editor</label>
+          <label><input type="radio" name="userRole" value="Moderator"> Moderator</label>
+          <label><input type="radio" name="userRole" value="Viewer" checked> Viewer</label>
 
-    <button class="backStep" data-back="1">← Back</button>
-    <button id="roleNext">Next →</button>
-  </div>
+          <button class="backStep" data-back="1">← Back</button>
+          <button id="roleNext">Next →</button>
+        </div>
 
-  <!-- STEP 3: PERMISSIONS -->
-  <div id="communityStep3" class="community-step" hidden>
-    <h2>Step 3: Permissions</h2>
+        <!-- STEP 3: PERMISSIONS -->
+        <div id="communityStep3" class="community-step" hidden>
+          <h2>Step 3: Permissions</h2>
 
-    <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
-    <label><input type="checkbox" value="analytics"> Analytics</label>
-    <label><input type="checkbox" value="content"> Content</label>
-    <label><input type="checkbox" value="community"> Community</label>
-    <label><input type="checkbox" value="protection"> Protection</label>
-    <label><input type="checkbox" value="verification"> Verification</label>
-    <label><input type="checkbox" value="settings"> Settings</label>
+          <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
+          <label><input type="checkbox" value="analytics"> Analytics</label>
+          <label><input type="checkbox" value="content"> Content</label>
+          <label><input type="checkbox" value="community"> Community</label>
+          <label><input type="checkbox" value="protection"> Protection</label>
+          <label><input type="checkbox" value="verification"> Verification</label>
+          <label><input type="checkbox" value="settings"> Settings</label>
 
-    <button class="backStep" data-back="2">← Back</button>
-    <button id="permissionNext">Next →</button>
-  </div>
+          <button class="backStep" data-back="2">← Back</button>
+          <button id="permissionNext">Next →</button>
+        </div>
 
-  <!-- STEP 4: REVIEW -->
-  <div id="communityStep4" class="community-step" hidden>
-    <h2>Step 4: Review User</h2>
+        <!-- STEP 4: REVIEW -->
+        <div id="communityStep4" class="community-step" hidden>
+          <h2>Step 4: Review User</h2>
 
-    <p>Gmail: <strong id="reviewEmail"></strong></p>
-    <p>Role: <strong id="reviewRole"></strong></p>
-    <p>Permissions:</p>
-    <ul id="reviewPermissions"></ul>
+          <p>Gmail: <strong id="reviewEmail"></strong></p>
+          <p>Role: <strong id="reviewRole"></strong></p>
+          <p>Permissions:</p>
+          <ul id="reviewPermissions"></ul>
 
-    <button class="backStep" data-back="3">← Back</button>
-    <button id="finishAddUser">Add User</button>
-  </div>
+          <button class="backStep" data-back="3">← Back</button>
+          <button id="finishAddUser">Add User</button>
+        </div>
 
-</section>
+      </section>
 
     </main>
 
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <script src="script.js"></script>
-  
-<!-- ANALYTICS UPLOAD SCREEN -->
-<section id="analyticsPage" class="analytics-page" hidden>
 
-  <div class="upload-screen" id="uploadScreen">
 
-    <div class="upload-icon">
-      <svg viewBox="0 0 48 48" width="55" height="55" fill="none">
-        <path d="M24 32V8M14 18L24 8L34 18"
-          stroke="currentColor" stroke-width="3"
-          stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M8 30V39H40V30"
-          stroke="currentColor" stroke-width="3"
-          stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
+  <!-- ANALYTICS UPLOAD SCREEN -->
+  <section id="analyticsPage" class="analytics-page" hidden>
 
-    <h2>Upload Video</h2>
+    <div class="upload-screen" id="uploadScreen">
 
-    <p>Upload your video to analyze performance across platforms</p>
+      <div class="upload-icon">
+        <svg viewBox="0 0 48 48" width="55" height="55" fill="none">
+          <path d="M24 32V8M14 18L24 8L34 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M8 30V39H40V30" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+      </div>
 
-    <label for="videoInput" class="upload-button">
-      <span>↑</span> Upload Video
-    </label>
+      <h2>Upload Video</h2>
 
-    <input
-      type="file"
-      id="videoInput"
-      accept="video/*"
-      hidden
-    >
+      <p>Upload your video to analyze performance across platforms</p>
 
-    <small>Drag and drop your video or select a file</small>
+      <label for="videoInput" class="upload-button">
+        <span>↑</span> Upload Video
+      </label>
 
-  </div>
+      <input type="file" id="videoInput" accept="video/*" hidden>
 
-  <!-- SELECTED VIDEO -->
-  <div id="selectedVideo" class="selected-video" hidden>
-
-    <h2>Video Selected</h2>
-
-    <video id="videoPreview" controls></video>
-
-    <p id="videoName"></p>
-    <p id="videoSize"></p>
-
-    <button id="changeVideo" type="button">
-      Choose Another Video
-    </button>
-
-    <button id="analyzeVideo" type="button">
-      Continue to Analytics
-    </button>
-
-  </div>
-
-  <!-- MULTI PLATFORM COMPARISON -->
-  <section id="platformComparison" class="platform-comparison" hidden>
-
-    <h2>Cross-Platform Analytics</h2>
-    <p>Compare your video performance across social platforms.</p>
-
-    <div class="comparison-grid">
-
-      <article class="comparison-card">
-        <span class="yt-label">YouTube</span>
-        <h3>Views</h3>
-        <strong id="youtubeViews">--</strong>
-      </article>
-
-      <article class="comparison-card">
-        <span class="insta-label">Instagram</span>
-        <h3>Views</h3>
-        <strong id="instagramViews">--</strong>
-      </article>
-
-      <article class="comparison-card">
-        <span class="fb-label">Facebook</span>
-        <h3>Views</h3>
-        <strong id="facebookViews">--</strong>
-      </article>
-
-      <article class="comparison-card">
-        <span class="x-label">X</span>
-        <h3>Views</h3>
-        <strong id="xViews">--</strong>
-      </article>
+      <small>Drag and drop your video or select a file</small>
 
     </div>
 
-    <div class="comparison-details">
-      <h3>Performance Metrics</h3>
-      <p>Views • Likes • Subscribers / Followers</p>
-      <p>Top 10 Videos • Watch Time • Comments • Reposts</p>
-      <p class="comparison-note">
-        Platform analytics will appear here when connected data is available.
-      </p>
+    <!-- SELECTED VIDEO -->
+    <div id="selectedVideo" class="selected-video" hidden>
+
+      <h2>Video Selected</h2>
+
+      <video id="videoPreview" controls></video>
+
+      <p id="videoName"></p>
+      <p id="videoSize"></p>
+
+      <button id="changeVideo" type="button">
+        Choose Another Video
+      </button>
+
+      <button id="analyzeVideo" type="button">
+        Continue to Analytics
+      </button>
+
     </div>
+
+    <!-- MULTI PLATFORM COMPARISON -->
+    <section id="platformComparison" class="platform-comparison" hidden>
+
+      <h2>Cross-Platform Analytics</h2>
+      <p>Compare your video performance across social platforms.</p>
+
+      <div class="comparison-grid">
+
+        <article class="comparison-card">
+          <span class="yt-label">YouTube</span>
+          <h3>Views</h3>
+          <strong id="youtubeViews">--</strong>
+        </article>
+
+        <article class="comparison-card">
+          <span class="insta-label">Instagram</span>
+          <h3>Views</h3>
+          <strong id="instagramViews">--</strong>
+        </article>
+
+        <article class="comparison-card">
+          <span class="fb-label">Facebook</span>
+          <h3>Views</h3>
+          <strong id="facebookViews">--</strong>
+        </article>
+
+        <article class="comparison-card">
+          <span class="x-label">X</span>
+          <h3>Views</h3>
+          <strong id="xViews">--</strong>
+        </article>
+
+      </div>
+
+      <div class="comparison-details">
+        <h3>Performance Metrics</h3>
+        <p>Views • Likes • Subscribers / Followers</p>
+        <p>Top 10 Videos • Watch Time • Comments • Reposts</p>
+        <p class="comparison-note">
+          Platform analytics will appear here when connected data is available.
+        </p>
+      </div>
+
+    </section>
 
   </section>
 
-</section>
-
 
 </body>
+
 </html>
