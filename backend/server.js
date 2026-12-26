@@ -1,0 +1,297 @@
+const express = require("express");
+const cors = require("cors");
+const session = require("express-session");
+const passport = require("passport");
+const GoogleStrategy = require("passport-google-oauth20").Strategy;
+const { google }=require("googleapis");
+
+require("dotenv").config();
+
+const app = express();
+app.use(cors({
+  origin: 
+    "http://localhost:5500",
+  credentials: true
+}));
+
+app.use(express.json());
+
+app.use(session({
+  secret: process.env.SESSION_SECRET || "creators-shield-session",
+  resave: false,
+  saveUninitialized: false
+}));
+
+app.use(passport.initialize());
+app.use(passport.session());
+
+passport.serializeUser((user, done) => {
+  done(null, user);
+});
+
+passport.deserializeUser((user, done) => {
+  done(null, user);
+});
+
+passport.use(
+  new GoogleStrategy(
+    {
+      clientID: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      callbackURL: process.env.GOOGLE_CALLBACK_URL,
+    },
+    (accessToken, refreshToken, profile, done) => {
+  const user = {
+    id: profile.id,
+    name: profile.displayName,
+    email: profile.emails?.[0]?.value,
+    youtubeAccessToken: accessToken,
+    youtubeRefreshToken: refreshToken,
+  };
+
+  return done(null, user);
+}
+  )
+);
+
+app.get("/", (req, res) => {
+  res.send("Creators Shield Backend is running!");
+});
+// Dashboard Overview API
+app.get("/api/dashboard/overview", async (req, res) => {
+  try {
+    if (!req.isAuthenticated || !req.isAuthenticated()) {
+      return res.status(401).json({
+        error: "Please login with Google first"
+      });
+    }
+
+    const oauth2Client = new google.auth.OAuth2(
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.GOOGLE_CLIENT_SECRET,
+      process.env.GOOGLE_CALLBACK_URL
+    );
+
+    oauth2Client.setCredentials({
+      access_token: req.user.youtubeAccessToken,
+      refresh_token: req.user.youtubeRefreshToken
+    });
+
+    const youtube = google.youtube({
+      version: "v3",
+      auth: oauth2Client
+    });
+
+    const channelResponse = await youtube.channels.list({
+      part: ["statistics"],
+      mine: true
+    });
+
+    const channel = channelResponse.data.items?.[0];
+
+    if (!channel) {
+      return res.status(404).json({
+        error: "YouTube channel not found"
+      });
+    }
+
+    const youtubeViews = Number(channel.statistics.viewCount || 0);
+
+    const dashboardData = {
+      totalViews: youtubeViews + 12400 + 5100 + 3900,
+
+      platforms: [
+        {
+          name: "Instagram",
+          views: 12400,
+          growth: 18
+        },
+        {
+          name: "YouTube",
+          views: youtubeViews,
+          growth: 0,
+          subscribers: Number(channel.statistics.subscriberCount || 0),
+          totalVideos: Number(channel.statistics.videoCount || 0)
+        },
+        {
+          name: "X",
+          views: 5100,
+          growth: 16
+        },
+        {
+          name: "Facebook",
+          views: 3900,
+          growth: 9
+        }
+      ]
+    };
+
+    res.json(dashboardData);
+
+  } catch (error) {
+    console.error("Dashboard API Error:", error);
+
+    res.status(500).json({
+      error: "Dashboard data could not be loaded",
+      details: error.message
+    });
+  }
+});
+// Dashboard Performance Trend API
+app.get("/api/dashboard/performance", (req, res) => {
+  const performanceData = {
+    labels: ["Sep 1", "Sep 8", "Sep 15", "Sep 22", "Sep 30"],
+
+    platforms: [
+      {
+        name: "Instagram",
+        data: [10000, 15000, 20000, 25000, 28000]
+      },
+      {
+        name: "YouTube",
+        data: [6000, 10000, 14000, 17000, 21000]
+      },
+      {
+        name: "Facebook",
+        data: [2000, 4000, 7000, 11000, 15000]
+      }
+    ]
+  };
+
+  res.json(performanceData);
+});
+
+// Start Google login
+app.get(
+  "/auth/google",
+  passport.authenticate("google", {
+    scope: [
+  "profile",
+  "email",
+  "https://www.googleapis.com/auth/youtube.readonly",
+  "https://www.googleapis.com/auth/yt-analytics.readonly"
+],
+prompt:"select_account"
+  })
+);
+
+// Google login callback
+app.get(
+  "/auth/google/callback",
+  passport.authenticate("google", {
+    failureRedirect: "/auth/login-failed"
+  }),
+ (req, res) => {
+  res.json({
+    message: "Google login successful!",
+    user: {
+      id: req.user.id,
+      name: req.user.name,
+      email: req.user.email
+    }
+  });
+}
+);
+// YouTube Channel Analytics API
+
+app.get("/api/youtube/analytics", async (req, res) => {
+  try {
+    if (!req.isAuthenticated || !req.isAuthenticated()) {
+      return res.status(401).json({
+        error: "Please login with Google first"
+      });
+    }
+
+    const oauth2Client = new google.auth.OAuth2(
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.GOOGLE_CLIENT_SECRET,
+      process.env.GOOGLE_CALLBACK_URL
+    );
+
+    oauth2Client.setCredentials({
+      access_token: req.user.youtubeAccessToken,
+      refresh_token: req.user.youtubeRefreshToken
+    });
+
+    const youtube = google.youtube({
+      version: "v3",
+      auth: oauth2Client
+    });
+
+    const channelResponse = await youtube.channels.list({
+      part: ["snippet", "statistics"],
+      mine: true
+    });
+
+    const channel = channelResponse.data.items?.[0];
+
+    if (!channel) {
+      return res.status(404).json({
+        error: "YouTube channel not found"
+      });
+    }
+
+    const analytics = google.youtubeAnalytics({
+      version: "v2",
+      auth: oauth2Client
+    });
+
+    const endDate = new Date();
+    endDate.setDate(endDate.getDate() - 2);
+
+    const startDate = new Date(endDate);
+    startDate.setDate(startDate.getDate() - 27);
+
+    const formatDate = (date) =>
+      date.toISOString().split("T")[0];
+
+  const report = await analytics.reports.query({
+  ids: "channel==MINE",
+  startDate: formatDate(startDate),
+  endDate: formatDate(endDate),
+  dimensions: "day",
+  metrics: "views,estimatedMinutesWatched,subscribersGained,subscribersLost",
+  sort: "day"
+});
+
+    res.json({
+      channel: {
+        name: channel.snippet.title,
+        thumbnail: channel.snippet.thumbnails?.default?.url,
+        subscribers: channel.statistics.subscriberCount,
+        totalViews: channel.statistics.viewCount,
+        totalVideos: channel.statistics.videoCount
+      },
+      analytics: report.data
+    });
+
+  } catch (error) {
+    console.error("YouTube Analytics API Error:", error);
+
+    res.status(500).json({
+        error: "YouTube Analytics API failed",
+        details: error.message
+    });
+}
+});
+
+app.get("/auth/logout",(req,res,next) =>{
+  req.logout((err) =>{
+    if (err){
+    return next(err);
+  }
+req.session.destroy(()=>{
+  res.redirect("/");
+});
+});
+});
+
+app.get("/auth/login-failed", (req, res) => {
+  res.status(401).send("Google login failed");
+});
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
+});
