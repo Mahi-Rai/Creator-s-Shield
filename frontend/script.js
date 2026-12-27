@@ -5,6 +5,8 @@ let selectedVideo = null;
 let videoURL = null;
 let dashboardData = null;
 
+const API_BASE_URL = "https://creators-shield-backend.onrender.com";
+
 function showToast(message) {
   toast.textContent = message;
   toast.classList.add("show");
@@ -212,7 +214,7 @@ document.getElementById("notify").addEventListener("click", () => {
 async function loadDashboard() {
   try {
     const response = await fetch(
-      "http://localhost:5000/api/youtube/analytics",
+      `${API_BASE_URL}/api/youtube/analytics`,
       {
         credentials: "include"
       }
@@ -430,7 +432,7 @@ document.getElementById("sendOtpBtn").addEventListener("click", async () => {
 
   try {
     const response = await fetch(
-      "http://192.168.160.70:5000/api/community/send-otp",
+      `${API_BASE_URL}/api/community/send-otp`,
       {
         method: "POST",
         headers: {"Content-Type": "application/json"},
@@ -464,7 +466,7 @@ document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
 
   try {
     const response = await fetch(
-      "http://192.168.160.70:5000/api/community/verify-otp",
+      `${API_BASE_URL}/api/community/verify-otp`,
       {
         method: "POST",
         headers: {"Content-Type": "application/json"},
@@ -555,7 +557,7 @@ document.getElementById("finishAddUser").addEventListener("click", async () => {
 
   try {
     const response = await fetch(
-      "http://192.168.160.70:5000/api/community/users",
+      `${API_BASE_URL}/api/community/users`,
       {
         method: "POST",
         headers: {"Content-Type": "application/json"},
@@ -588,7 +590,7 @@ document.getElementById("finishAddUser").addEventListener("click", async () => {
 async function loadCommunityUsers() {
   try {
     const response = await fetch(
-      "http://192.168.160.70:5000/api/community/users"
+      `${API_BASE_URL}/api/community/users`
     );
 
     if (!response.ok) throw new Error("Could not load users.");
