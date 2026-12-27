@@ -9,8 +9,10 @@ require("dotenv").config();
 
 const app = express();
 app.use(cors({
-  origin: 
+  origin: [
     "http://localhost:5500",
+    "https://mahi-rai.github.io"
+  ],
   credentials: true
 }));
 
