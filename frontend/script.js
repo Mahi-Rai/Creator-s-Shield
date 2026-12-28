@@ -685,9 +685,11 @@ async function sendAIMessage() {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          query,
-          conversation_id: aiConversationId
-        })
+  query,
+  ...(aiConversationId
+    ? { conversation_id: aiConversationId }
+    : {})
+})
       }
     );
 
