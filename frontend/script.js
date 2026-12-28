@@ -38,6 +38,11 @@ function openPage(page) {
   });
 
   const analyticsPage = document.getElementById("analyticsPage");
+  const aiAssistantPage = document.getElementById("aiAssistantPage");
+
+if (aiAssistantPage) {
+  aiAssistantPage.hidden = true;
+}
   const communityPage = document.getElementById("communityPage");
 
 if (communityPage) {
@@ -58,7 +63,22 @@ if (page === "Community") {
 
   return;
 }
+if (page === "AI Assistant") {
+  dashboardSections.forEach(section => {
+    if (section) section.hidden = true;
+  });
 
+  if (analyticsPage) analyticsPage.hidden = true;
+  if (communityPage) communityPage.hidden = true;
+
+  if (aiAssistantPage) aiAssistantPage.hidden = false;
+
+  document.getElementById("title").textContent = "Creator's AI";
+  document.getElementById("subtitle").textContent =
+    "Your personal creative assistant";
+
+  return;
+}
   if (page === "Dashboard") {
 
     document.getElementById("title").textContent = "Overview";
