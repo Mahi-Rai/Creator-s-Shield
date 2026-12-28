@@ -626,3 +626,85 @@ async function loadCommunityUsers() {
 }
 
 loadCommunityUsers();
+// ==========================================
+// CREATOR'S AI CHAT FUNCTION
+// ==========================================
+
+let aiConversationId = null;
+
+const aiSendBtn = document.getElementById("aiSendBtn");
+const aiUserInput = document.getElementById("aiUserInput");
+const aiMessages = document.getElementById("aiMessages");
+const aiStatus = document.getElementById("aiStatus");
+
+function addAIMessage(message, sender) {
+  const messageElement = document.createElement("div");
+  messageElement.className = `ai-message ${sender}`;
+  messageElement.textContent = message;
+  aiMessages.appendChild(messageElement);
+  aiMessages.scrollTop = aiMessages.scrollHeight;
+}
+
+async function sendAIMessage() {
+  const query = aiUserInput.value.trim();
+
+  if (!query || aiSendBtn.disabled) return;
+
+  addAIMessage(query, "user");
+  aiUserInput.value = "";
+  aiSendBtn.disabled = true;
+  aiStatus.textContent = "Creator's AI is thinking...";
+
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/ai/chat`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          query,
+          conversation_id: aiConversationId
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      addAIMessage(
+        "Please log in to continue this service.",
+        "bot"
+      );
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI service is unavailable.");
+    }
+
+    aiConversationId = data.conversation_id || null;
+    addAIMessage(data.answer || "I couldn't generate a response.", "bot");
+
+    aiStatus.textContent = "";
+
+  } catch (error) {
+    addAIMessage(error.message || "Something went wrong. Please try again.", "bot");
+    aiStatus.textContent = "Message failed.";
+  } finally {
+    aiSendBtn.disabled = false;
+  }
+}
+
+if (aiSendBtn && aiUserInput) {
+  aiSendBtn.addEventListener("click", sendAIMessage);
+
+  aiUserInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendAIMessage();
+    }
+  });
+}
