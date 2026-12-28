@@ -1101,3 +1101,99 @@ nav button:hover,
 .platform.insta i {
     font-size: 20px;
 }
+/* CREATOR'S AI CHAT INTERFACE */
+
+#aiAssistantPage {
+  padding: 25px;
+  color: #ffffff;
+  min-height: 75vh;
+}
+
+.ai-header {
+  margin-bottom: 22px;
+}
+
+.ai-header h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.ai-header p {
+  color: #aaa;
+}
+
+.ai-chat-container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: #171525;
+  border: 1px solid #39314f;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.ai-messages {
+  height: 430px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px;
+}
+
+.ai-message {
+  max-width: 80%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ai-message.bot {
+  background: #29243d;
+  align-self: flex-start;
+}
+
+.ai-message.user {
+  background: #6338c7;
+  align-self: flex-end;
+}
+
+.ai-input-area {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+#aiUserInput {
+  flex: 1;
+  resize: vertical;
+  min-height: 50px;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #49405e;
+  background: #211d30;
+  color: white;
+  font: inherit;
+}
+
+#aiSendBtn {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 9px;
+  background: #7546df;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#aiSendBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#aiStatus {
+  color: #aaa;
+  font-size: 13px;
+  margin-top: 10px;
+}
