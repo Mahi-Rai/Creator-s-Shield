@@ -300,6 +300,106 @@ app.get("/auth/login-failed", (req, res) => {
   res.status(401).send("Google login failed");
 });
 
+
+// ==========================================
+// CREATOR'S AI - DIFY CHATBOT API
+// ==========================================
+
+app.post("/api/ai/chat", async (req, res) => {
+  try {
+    // 1. Verify existing Google login session
+    if (!req.isAuthenticated || !req.isAuthenticated()) {
+      return res.status(401).json({
+        error: "Please log in to continue this service."
+      });
+    }
+
+    // 2. Validate user message
+    const { query, conversation_id } = req.body || {};
+
+    if (typeof query !== "string" || !query.trim()) {
+      return res.status(400).json({
+        error: "Please enter a message."
+      });
+    }
+
+    if (query.length > 10000) {
+      return res.status(400).json({
+        error: "Message is too long. Maximum 10,000 characters."
+      });
+    }
+
+    if (
+      conversation_id !== undefined &&
+      (typeof conversation_id !== "string" ||
+       conversation_id.length > 200)
+    ) {
+      return res.status(400).json({
+        error: "Invalid conversation ID."
+      });
+    }
+
+    // 3. Check Dify configuration
+    if (!process.env.DIFY_API_KEY || !process.env.DIFY_API_URL) {
+      return res.status(500).json({
+        error: "AI service is not configured."
+      });
+    }
+
+    // 4. Send request to Dify
+    const difyResponse = await fetch(
+      `${process.env.DIFY_API_URL.replace(/\/+$/, "")}/chat-messages`,
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.DIFY_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          inputs: {},
+          query: query.trim(),
+          response_mode: "blocking",
+          user: String(req.user.id),
+          ...(conversation_id
+            ? { conversation_id }
+            : {})
+        }),
+        signal: AbortSignal.timeout(60000)
+      }
+    );
+
+    const data = await difyResponse.json();
+
+    // 5. Handle Dify errors
+    if (!difyResponse.ok) {
+      console.error("Dify API error:", difyResponse.status);
+
+      return res.status(502).json({
+        error: "AI service is temporarily unavailable."
+      });
+    }
+
+    // 6. Return chatbot response
+    return res.json({
+      answer: data.answer,
+      conversation_id: data.conversation_id,
+      message_id: data.message_id
+    });
+
+  } catch (error) {
+    console.error("Creator AI Error:", error.message);
+
+    return res.status(500).json({
+      error: "Unable to process your message right now."
+    });
+  }
+});
+
+// ==========================================
+// END CREATOR'S AI API
+// ==========================================
+
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, "0.0.0.0", () => {
