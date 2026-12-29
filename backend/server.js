@@ -6,6 +6,8 @@ const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const { google } = require("googleapis");
 
 require("dotenv").config();
+const mongoose = require("mongoose");
+const communityRoutes = require("./community");
 
 const app = express();
 
@@ -34,6 +36,7 @@ app.use(session({
 
 app.use(passport.initialize());
 app.use(passport.session());
+app.use("/api/community", communityRoutes);
 
 passport.serializeUser((user, done) => {
   done(null, user);
@@ -833,6 +836,22 @@ app.post("/api/instagram/reels/publish", async (req, res) => {
 
 const PORT = process.env.PORT || 5000;
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on port ${PORT}`);
-});
+async function startServer() {
+  try {
+    if (!process.env.MONGODB_URI) {
+      throw new Error("MONGODB_URI is not configured.");
+    }
+
+    await mongoose.connect(process.env.MONGODB_URI);
+    console.log("MongoDB connected successfully.");
+
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
+  }
+}
+
+startServer();
