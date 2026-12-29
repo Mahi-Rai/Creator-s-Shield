@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -16,10 +15,12 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
+
       <h3 class="brand">
         <svg class="brand-logo" viewBox="0 0 48 48" fill="none">
           <path d="M24 3L42 10V22C42 33 34 41 24 46C14 41 6 33 6 22V10L24 3Z" stroke="currentColor" stroke-width="3" />
-          <path d="M15 23L21 29L33 17" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M15 23L21 29L33 17" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
+            stroke-linejoin="round" />
         </svg>
         <span>Creator's Shield</span>
       </h3>
@@ -27,10 +28,11 @@
       <nav>
         <button class="active" data-page="Dashboard">⌂ Dashboard</button>
         <button data-page="Analytics">▥ Analytics</button>
-        <button data-page="Community">◉ Community</button>
+        <button data-page="Community">◉ Community</button> 
         <button data-page="Settings">⚙ Settings</button>
         <button data-page="AI Assistant">✦ AI Assistant</button>
       </nav>
+
     </aside>
 
     <!-- MAIN CONTENT -->
@@ -38,352 +40,588 @@
 
       <!-- TOPBAR -->
       <header class="topbar">
+
         <input id="search" placeholder="⌕ Search..." type="search">
 
         <div class="profile">
           <button id="notify" type="button" aria-label="Notifications" title="Notifications">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-              <path d="M10 21h4"/>
-            </svg>
-          </button>
+  <svg width="22" height="22" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor" stroke-width="2"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+    <path d="M10 21h4"/>
+  </svg>
+</button>
+   <div class="account-wrapper">
+  <button id="accountBtn" class="avatar" type="button"
+          aria-label="Account" aria-expanded="false">
+    Login
+  </button>
 
-          <div class="account-wrapper">
-            <button id="accountBtn" class="avatar" type="button" aria-label="Account" aria-expanded="false">
-              Login
-            </button>
+  <div id="accountMenu" class="account-menu" hidden>
+    <p id="accountName"></p>
+    <p id="accountEmail"></p>
 
-            <div id="accountMenu" class="account-menu" hidden>
-              <p id="accountName"></p>
-              <p id="accountEmail"></p>
-              <button id="accountLoginBtn" type="button">Login with Google</button>
-              <button id="accountLogoutBtn" type="button" hidden>Log out</button>
-            </div>
-          </div>
+    <button id="accountLoginBtn" type="button">
+      Login with Google
+    </button>
+
+    <button id="accountLogoutBtn" type="button" hidden>
+      Log out
+    </button>
+  </div>
+</div>
         </div>
+
       </header>
 
       <!-- ANALYTICS PAGE -->
-      <section id="analyticsPage" class="analytics-page" hidden>
 
-        <div class="analytics-header">
-          <div>
-            <h1>Analytics</h1>
-            <p>Track your content performance across social platforms.</p>
+<section id="analyticsPage" class="analytics-page" hidden>
+
+  <!-- HEADER -->
+  <div class="analytics-header">
+    <div>
+      <h1>Analytics</h1>
+      <p>Track your content performance across social platforms.</p>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="analytics-tabs">
+    <button class="analytics-tab active" data-analytics-tab="overview">OVERVIEW</button>
+    <button class="analytics-tab" data-analytics-tab="content">CONTENT</button>
+    <button class="analytics-tab" data-analytics-tab="audience">AUDIENCE</button>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="analytics-filter-row">
+    <div>
+      <h2 id="analyticsHeading">Performance Overview</h2>
+      <p id="analyticsDescription">A complete view of your content performance.</p>
+    </div>
+
+    <div class="analytics-filter-controls">
+      <select id="analyticsPlatform">
+        <option value="all">All Platforms</option>
+        <option value="youtube">YouTube</option>
+        <option value="instagram">Instagram</option>
+        <option value="facebook">Facebook</option>
+        <option value="x">X (Twitter)</option>
+      </select>
+
+      <select id="analyticsDate">
+        <option value="7">Last 7 Days</option>
+        <option value="30" selected>Last 30 Days</option>
+        <option value="90">Last 90 Days</option>
+        <option value="365">This Year</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div class="analytics-view" id="overviewView">
+
+    <!-- METRICS -->
+    <div class="analytics-stats">
+
+      <article class="analytics-card">
+        <span>Total Views</span>
+        <h2 data-metric="views">—</h2>
+        <small data-change="views">Waiting for account data</small>
+      </article>
+
+      <article class="analytics-card">
+        <span>Total Engagement</span>
+        <h2 data-metric="engagement">—</h2>
+        <small data-change="engagement">Waiting for account data</small>
+      </article>
+
+      <article class="analytics-card">
+        <span>Total Followers</span>
+        <h2 data-metric="followers">—</h2>
+        <small data-change="followers">Waiting for account data</small>
+      </article>
+
+      <article class="analytics-card">
+        <span>Likes</span>
+        <h2 data-metric="likes">—</h2>
+        <small data-change="likes">Waiting for account data</small>
+      </article>
+
+      <article class="analytics-card">
+        <span>Comments</span>
+        <h2 data-metric="comments">—</h2>
+        <small data-change="comments">Waiting for account data</small>
+      </article>
+
+      <article class="analytics-card">
+        <span>Shares</span>
+        <h2 data-metric="shares">—</h2>
+        <small data-change="shares">Waiting for account data</small>
+      </article>
+
+    </div>
+
+    <!-- OVERVIEW GRIDS -->
+    <div class="analytics-grid">
+
+      <!-- PERFORMANCE TREND -->
+      <article class="analytics-panel wide">
+        <h3>Performance Trend</h3>
+        <p>Views and engagement over time</p>
+
+        <div class="analytics-chart" id="performanceChart">
+          <div class="analytics-empty">
+            Performance chart will appear when account data is available.
           </div>
         </div>
 
-        <div class="analytics-tabs">
-          <button class="analytics-tab active" data-analytics-tab="overview">OVERVIEW</button>
-          <button class="analytics-tab" data-analytics-tab="content">CONTENT</button>
-          <button class="analytics-tab" data-analytics-tab="audience">AUDIENCE</button>
+        <div class="analytics-legend">
+          <span class="cyan-dot">Views</span>
+          <span class="orange-dot">Engagement</span>
         </div>
+      </article>
 
-        <div class="analytics-filter-row">
-          <div>
-            <h2 id="analyticsHeading">Performance Overview</h2>
-            <p id="analyticsDescription">A complete view of your content performance.</p>
+      <!-- PLATFORM COMPARISON -->
+      <article class="analytics-panel">
+        <h3>Platform Comparison</h3>
+        <p>Connected and available platforms</p>
+
+        <div class="platform-status-list" id="platformComparison">
+
+          <div class="platform-status">
+            <span>YouTube</span>
+            <span class="status-connected" data-platform-status="youtube">Checking</span>
           </div>
 
-          <div class="analytics-filter-controls">
-            <select id="analyticsPlatform">
-              <option value="all">All Platforms</option>
-              <option value="youtube">YouTube</option>
-              <option value="instagram">Instagram</option>
-              <option value="facebook">Facebook</option>
-              <option value="x">X (Twitter)</option>
-            </select>
-
-            <select id="analyticsDate">
-              <option value="7">Last 7 Days</option>
-              <option value="30" selected>Last 30 Days</option>
-              <option value="90">Last 90 Days</option>
-              <option value="365">This Year</option>
-            </select>
+          <div class="platform-status">
+            <span>Instagram</span>
+            <span class="status-connected" data-platform-status="instagram">Checking</span>
           </div>
+
+          <div class="platform-status">
+            <span>Facebook</span>
+            <span class="status-pending" data-platform-status="facebook">Not Connected</span>
+          </div>
+
+          <div class="platform-status">
+            <span>X (Twitter)</span>
+            <span class="status-pending" data-platform-status="x">Not Connected</span>
+          </div>
+
         </div>
+      </article>
 
-        <!-- OVERVIEW -->
-        <div class="analytics-view" id="overviewView">
-          <div class="analytics-stats">
+      <!-- ENGAGEMENT BREAKDOWN -->
+      <article class="analytics-panel">
+        <h3>Engagement Breakdown</h3>
+        <p>Audience interaction summary</p>
 
-            <article class="analytics-card">
-              <span>Total Views</span>
-              <h2 data-metric="views">—</h2>
-              <small data-change="views">Waiting for account data</small>
-            </article>
-
-            <article class="analytics-card">
-              <span>Total Engagement</span>
-              <h2 data-metric="engagement">—</h2>
-              <small data-change="engagement">Waiting for account data</small>
-            </article>
-
-            <article class="analytics-card">
-              <span>Total Followers</span>
-              <h2 data-metric="followers">—</h2>
-              <small data-change="followers">Waiting for account data</small>
-            </article>
-
-            <article class="analytics-card">
-              <span>Likes</span>
-              <h2 data-metric="likes">—</h2>
-              <small data-change="likes">Waiting for account data</small>
-            </article>
-
-            <article class="analytics-card">
-              <span>Comments</span>
-              <h2 data-metric="comments">—</h2>
-              <small data-change="comments">Waiting for account data</small>
-            </article>
-
-            <article class="analytics-card">
-              <span>Shares</span>
-              <h2 data-metric="shares">—</h2>
-              <small data-change="shares">Waiting for account data</small>
-            </article>
-
-          </div>
-
-          <div class="analytics-grid">
-
-            <article class="analytics-panel wide">
-              <h3>Performance Trend</h3>
-              <p>Views and engagement over time</p>
-
-              <div class="analytics-chart" id="performanceChart">
-                <div class="analytics-empty">
-                  Performance chart will appear when account data is available.
-                </div>
-              </div>
-
-              <div class="analytics-legend">
-                <span class="cyan-dot">Views</span>
-                <span class="orange-dot">Engagement</span>
-              </div>
-            </article>
-
-            <article class="analytics-panel">
-              <h3>Platform Comparison</h3>
-              <p>Connected and available platforms</p>
-
-              <div class="platform-status-list" id="platformComparison">
-                <div class="platform-status">
-                  <span>YouTube</span>
-                  <span class="status-connected" data-platform-status="youtube">Checking</span>
-                </div>
-
-                <div class="platform-status">
-                  <span>Instagram</span>
-                  <span class="status-connected" data-platform-status="instagram">Checking</span>
-                </div>
-
-                <div class="platform-status">
-                  <span>Facebook</span>
-                  <span class="status-pending" data-platform-status="facebook">Not Connected</span>
-                </div>
-
-                <div class="platform-status">
-                  <span>X (Twitter)</span>
-                  <span class="status-pending" data-platform-status="x">Not Connected</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="analytics-panel">
-              <h3>Engagement Breakdown</h3>
-              <p>Audience interaction summary</p>
-
-              <div class="breakdown-list" id="engagementBreakdown">
-                <div><span>Likes</span><b data-breakdown="likes">—</b></div>
-                <div><span>Comments</span><b data-breakdown="comments">—</b></div>
-                <div><span>Shares</span><b data-breakdown="shares">—</b></div>
-              </div>
-            </article>
-
-            <article class="analytics-panel wide">
-              <h3>Top Performing Content</h3>
-
-              <div class="analytics-table-wrap">
-                <table class="analytics-table">
-                  <thead>
-                    <tr>
-                      <th>Content</th>
-                      <th>Platform</th>
-                      <th>Views</th>
-                      <th>Likes</th>
-                      <th>Engagement</th>
-                    </tr>
-                  </thead>
-                  <tbody id="topContentTable">
-                    <tr>
-                      <td colspan="5">No content analytics available yet.</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
-
-          </div>
+        <div class="breakdown-list" id="engagementBreakdown">
+          <div><span>Likes</span><b data-breakdown="likes">—</b></div>
+          <div><span>Comments</span><b data-breakdown="comments">—</b></div>
+          <div><span>Shares</span><b data-breakdown="shares">—</b></div>
         </div>
+      </article>
 
-        <!-- CONTENT ANALYTICS -->
-        <div class="analytics-view" id="contentView" hidden>
+      <!-- TOP CONTENT -->
+      <article class="analytics-panel wide">
+        <h3>Top Performing Content</h3>
 
-          <div class="analytics-stats four">
-            <article class="analytics-card">
-              <span>Total Posts</span>
-              <h2 data-content-metric="posts">—</h2>
-              <small>Connected account data</small>
-            </article>
+        <div class="analytics-table-wrap">
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th>Content</th>
+                <th>Platform</th>
+                <th>Views</th>
+                <th>Likes</th>
+                <th>Engagement</th>
+              </tr>
+            </thead>
 
-            <article class="analytics-card">
-              <span>Total Views</span>
-              <h2 data-content-metric="views">—</h2>
-              <small>Connected account data</small>
-            </article>
+            <tbody id="topContentTable">
+              <tr>
+                <td colspan="5">No content analytics available yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
 
-            <article class="analytics-card">
-              <span>Average Engagement</span>
-              <h2 data-content-metric="engagement">—</h2>
-              <small>Connected account data</small>
-            </article>
+    </div>
+  </div>
 
-            <article class="analytics-card">
-              <span>Best Content</span>
-              <h2 data-content-metric="bestContent">—</h2>
-              <small>Highest views</small>
-            </article>
-          </div>
+  <!-- CONTENT ANALYTICS -->
+  <div class="analytics-view" id="contentView" hidden>
 
-          <div class="analytics-grid">
+    <!-- CONTENT METRICS -->
+    <div class="analytics-stats four">
 
-            <article class="analytics-panel wide">
-              <h3>Content Performance Ranking</h3>
+      <article class="analytics-card">
+        <span>Total Posts</span>
+        <h2 data-content-metric="posts">—</h2>
+        <small>Connected account data</small>
+      </article>
 
-              <div class="analytics-table-wrap">
-                <table class="analytics-table">
-                  <thead>
-                    <tr>
-                      <th>Content</th>
-                      <th>Platform</th>
-                      <th>Views</th>
-                      <th>Likes</th>
-                      <th>Comments</th>
-                      <th>Shares</th>
-                    </tr>
-                  </thead>
-                  <tbody id="contentRankingTable">
-                    <tr>
-                      <td colspan="6">Content performance data will appear here.</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
+      <article class="analytics-card">
+        <span>Total Views</span>
+        <h2 data-content-metric="views">—</h2>
+        <small>Connected account data</small>
+      </article>
 
-            <article class="analytics-panel">
-              <h3>Content Type Breakdown</h3>
-              <div class="breakdown-list" id="contentTypeBreakdown">
-                <div><span>Videos</span><b>—</b></div>
-                <div><span>Reels / Shorts</span><b>—</b></div>
-                <div><span>Images</span><b>—</b></div>
-              </div>
-            </article>
+      <article class="analytics-card">
+        <span>Average Engagement</span>
+        <h2 data-content-metric="engagement">—</h2>
+        <small>Connected account data</small>
+      </article>
 
-            <article class="analytics-panel">
-              <h3>Audience Retention</h3>
-              <div class="retention-number" id="audienceRetention">—</div>
-              <p>Average audience retention</p>
-            </article>
+      <article class="analytics-card">
+        <span>Best Content</span>
+        <h2 data-content-metric="bestContent">—</h2>
+        <small>Highest views</small>
+      </article>
 
+    </div>
+
+    <div class="analytics-grid">
+
+      <!-- CONTENT RANKING -->
+      <article class="analytics-panel wide">
+        <h3>Content Performance Ranking</h3>
+
+        <div class="analytics-table-wrap">
+          <table class="analytics-table">
+            <thead>
+              <tr>
+                <th>Content</th>
+                <th>Platform</th>
+                <th>Views</th>
+                <th>Likes</th>
+                <th>Comments</th>
+                <th>Shares</th>
+              </tr>
+            </thead>
+
+            <tbody id="contentRankingTable">
+              <tr>
+                <td colspan="6">Content performance data will appear here.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- CONTENT TYPE -->
+      <article class="analytics-panel">
+        <h3>Content Type Breakdown</h3>
+
+        <div class="breakdown-list" id="contentTypeBreakdown">
+          <div><span>Videos</span><b>—</b></div>
+          <div><span>Reels / Shorts</span><b>—</b></div>
+          <div><span>Images</span><b>—</b></div>
+        </div>
+      </article>
+
+      <!-- RETENTION -->
+      <article class="analytics-panel">
+        <h3>Audience Retention</h3>
+
+        <div class="retention-number" id="audienceRetention">—</div>
+
+        <p>Average audience retention</p>
+
+        <div class="retention-track">
+          <span id="retentionProgress" style="width:0%"></span>
+        </div>
+      </article>
+
+    </div>
+  </div>
+
+  <!-- AUDIENCE ANALYTICS -->
+  <div class="analytics-view" id="audienceView" hidden>
+
+    <!-- AUDIENCE METRICS -->
+    <div class="analytics-stats four">
+
+      <article class="analytics-card">
+        <span>Total Followers</span>
+        <h2 data-audience-metric="followers">—</h2>
+        <small>Connected account data</small>
+      </article>
+
+      <article class="analytics-card">
+        <span>New Followers</span>
+        <h2 data-audience-metric="newFollowers">—</h2>
+        <small>Selected date range</small>
+      </article>
+
+      <article class="analytics-card">
+        <span>Average View Duration</span>
+        <h2 data-audience-metric="viewDuration">—</h2>
+        <small>Where available</small>
+      </article>
+
+      <article class="analytics-card">
+        <span>Audience Reach</span>
+        <h2 data-audience-metric="reach">—</h2>
+        <small>Where available</small>
+      </article>
+
+    </div>
+
+    <div class="analytics-grid">
+
+      <!-- AUDIENCE GROWTH -->
+      <article class="analytics-panel wide">
+        <h3>Audience Growth</h3>
+        <p>Follower growth over time</p>
+
+        <div class="analytics-chart" id="audienceGrowthChart">
+          <div class="analytics-empty">
+            Audience growth data will appear here.
           </div>
         </div>
+      </article>
 
-        <!-- AUDIENCE ANALYTICS -->
-        <div class="analytics-view" id="audienceView" hidden>
+      <!-- AGE -->
+      <article class="analytics-panel">
+        <h3>Age Distribution</h3>
 
-          <div class="analytics-stats four">
-            <article class="analytics-card">
-              <span>Total Followers</span>
-              <h2 data-audience-metric="followers">—</h2>
-              <small>Connected account data</small>
-            </article>
+        <div class="breakdown-list" id="ageDistribution">
+          <div><span>18–24</span><b>—</b></div>
+          <div><span>25–34</span><b>—</b></div>
+          <div><span>35–44</span><b>—</b></div>
+          <div><span>45+</span><b>—</b></div>
+        </div>
+      </article>
 
-            <article class="analytics-card">
-              <span>New Followers</span>
-              <h2 data-audience-metric="newFollowers">—</h2>
-              <small>Selected date range</small>
-            </article>
+      <!-- GENDER -->
+      <article class="analytics-panel">
+        <h3>Gender Distribution</h3>
 
-            <article class="analytics-card">
-              <span>Audience Growth</span>
-              <h2 data-audience-metric="growth">—</h2>
-              <small>Selected date range</small>
-            </article>
+        <div class="breakdown-list" id="genderDistribution">
+          <div><span>Male</span><b>—</b></div>
+          <div><span>Female</span><b>—</b></div>
+          <div><span>Other / Not specified</span><b>—</b></div>
+        </div>
+      </article>
 
-            <article class="analytics-card">
-              <span>Returning Viewers</span>
-              <h2 data-audience-metric="returning">—</h2>
-              <small>Where available</small>
-            </article>
-          </div>
+      <!-- COUNTRIES -->
+      <article class="analytics-panel">
+        <h3>Top Countries</h3>
 
-          <div class="analytics-grid">
+        <div class="breakdown-list" id="countryDistribution">
+          <div><span>Country data</span><b>—</b></div>
+        </div>
+      </article>
 
-            <article class="analytics-panel wide">
-              <h3>Audience Growth</h3>
-              <p>Follower growth over time</p>
-              <div class="analytics-chart" id="audienceGrowthChart">
-                <div class="analytics-empty">
-                  Audience growth chart will appear when account data is available.
-                </div>
-              </div>
-            </article>
+      <!-- CITIES -->
+      <article class="analytics-panel">
+        <h3>Top Cities</h3>
 
-            <article class="analytics-panel">
-              <h3>Age Distribution</h3>
-              <div class="breakdown-list" id="audienceAge">
-                <div><span>Age groups</span><b>—</b></div>
-              </div>
-            </article>
+        <div class="breakdown-list" id="cityDistribution">
+          <div><span>City data</span><b>—</b></div>
+        </div>
+      </article>
 
-            <article class="analytics-panel">
-              <h3>Gender Distribution</h3>
-              <div class="breakdown-list" id="audienceGender">
-                <div><span>Gender data</span><b>—</b></div>
-              </div>
-            </article>
+    </div>
+  </div>
 
-            <article class="analytics-panel">
-              <h3>Top Countries</h3>
-              <div class="breakdown-list" id="audienceCountries">
-                <div><span>Country data</span><b>—</b></div>
-              </div>
-            </article>
+  <!-- FOOTER -->
+  <p class="analytics-demo-note">
+    Analytics are displayed using connected platform data.
+    Metric availability depends on official platform APIs and permissions.
+  </p>
 
-            <article class="analytics-panel">
-              <h3>Top Cities</h3>
-              <div class="breakdown-list" id="audienceCities">
-                <div><span>City data</span><b>—</b></div>
-              </div>
-            </article>
+</section>
+              <!-- HEADING -->
+      <section class="heading">
 
-          </div>
+        <div>
+          <h1 id="title">Overview</h1>
+          <p id="subtitle">
+            Your content performance across platforms
+          </p>
         </div>
 
-        <p class="analytics-demo-note">
-          Analytics shown here depend on the connected platform APIs and their available permissions.
-        </p>
+        <select id="period">
+          <option value="today">Today</option>
+          <option value="7days">Last 7 Days</option>
+          <option value="20days">Last 20 Days</option>
+          <option value="30days" selected>Last 30 Days</option>
+          <option value="year">This Year</option>
+        </select>
 
       </section>
 
-      <!-- DASHBOARD PAGE -->
-      <section id="dashboardPage">
+      <!-- PLATFORM STATS -->
+      <!-- YOUTUBE FIRST -->
 
-        <!-- Dashboard content retained from your current file -->
+      <section class="stats">
+
+        <!-- YOUTUBE -->
+        <article class="card" data-platform="youtube" data-action="platform" role="button" tabindex="0">
+
+          <div class="platform yt">
+            <svg viewBox="0 0 48 48" width="28" height="28">
+              <rect x="2" y="8" width="44" height="32" rx="10" fill="#FF0033" />
+              <path d="M20 16L33 24L20 32V16Z" fill="white" />
+            </svg>
+          </div>
+
+          <h2>6.7K</h2>
+          <p>Views</p>
+          <strong>↑ 12%</strong>
+
+        </article>
+
+        <!-- INSTAGRAM -->
+        <article class="card" data-platform="instagram" data-action="platform" role="button" tabindex="0">
+
+          <div class="platform insta" style="background:none; padding:0;">
+            <svg width="28" height="28" viewBox="0 0 48 48">
+              <defs>
+                <linearGradient id="instagramGradient" x1="0" y1="48" x2="48" y2="0" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FED373" />
+                  <stop offset="35%" stop-color="#FA7E1E" />
+                  <stop offset="65%" stop-color="#D62976" />
+                  <stop offset="100%" stop-color="#4F5BD5" />
+                </linearGradient>
+              </defs>
+              <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#instagramGradient)" />
+              <rect x="11" y="11" width="26" height="26" rx="8" fill="none" stroke="white" stroke-width="3.5" />
+              <circle cx="24" cy="24" r="6" fill="none" stroke="white" stroke-width="3.5" />
+              <circle cx="33" cy="15" r="2.3" fill="white" />
+            </svg>
+          </div>
+
+          <h2>Connecting...</h2>
+<p>Instagram followers</p>
+<strong>Loading account data...</strong>
+<small class="instagram-extra"></small>
+
+        </article>
+
+        <!-- X -->
+        <article class="card" data-platform="x" data-action="platform" role="button" tabindex="0">
+
+          <div class="platform xicon">𝕏</div>
+          <h2>Yet to Come</h2>
+          <p>Coming Soon</p>
+
+        </article>
+
+        <!-- FACEBOOK -->
+        <article class="card" data-platform="facebook" data-action="platform" role="button" tabindex="0">
+
+          <div class="platform fb">f</div>
+          <h2>Yet to Come</h2>
+          <p>Coming Soon</p>
+
+        </article>
+      </section>
+
+      <!-- CHARTS -->
+
+      <section class="charts">
+
+        <!-- PERFORMANCE -->
+        <article class="panel performance" data-action="analytics" role="button" tabindex="0">
+
+          <h3>Performance Trend</h3>
+
+          <div class="legend">
+            <span class="orange">● YouTube</span>
+          </div>
+
+          <div class="chart">
+            <canvas id="performanceChart"></canvas>
+          </div>
+
+        </article>
+
+        <!-- AUDIENCE SENTIMENT -->
+        <article class="panel sentiment">
+
+          <h3>Audience Sentiment</h3>
+
+          <div class="sentiment-coming">
+            <h2>Yet to Come</h2>
+            <p>Sentiment Analysis Coming Soon</p>
+          </div>
+
+        </article>
 
       </section>
+
+      <!-- QUICK ACTIONS -->
+
+      <section class="bottom">
+
+        <article class="panel">
+
+          <h3>Quick Actions</h3>
+
+          <div class="actions">
+
+            <button data-page="Community">
+              ▣
+              <b>Manage Community</b>
+              <small>Manage your community</small>
+            </button>
+
+            <button data-page="Protection">
+              ⬡
+              <b>Protect Content</b>
+              <small>Check content matches</small>
+            </button>
+
+            <button data-page="Verification">
+              ◉
+              <b>Verify Media</b>
+              <small>Analyze an image</small>
+            </button>
+
+          </div>
+
+        </article>
+
+        <!-- RECENT ACTIVITY -->
+
+        <article class="panel">
+
+          <h3>Recent Activity</h3>
+
+          <div class="activity-item" data-action="activity" role="button" tabindex="0">
+
+            <p>🟢 Analytics synced</p>
+            <small>Performance summary updated</small>
+
+          </div>
+
+          <div class="activity-item" data-action="activity" role="button" tabindex="0">
+
+            <p>🟣 Protection is ready</p>
+            <small>Register original content to start</small>
+
+          </div>
+
+        </article>
+
+      </section>
+
+      <!-- FOOTER -->
+
+      <footer>
+        © 2026 Creator's Shield
+        <span>Analyze • Protect • Verify</span>
+      </footer>
+
+
+
 
       <!-- COMMUNITY PAGE -->
       <section id="communityPage" hidden>
@@ -393,7 +631,9 @@
             <h1>Community</h1>
             <p>Manage your team members</p>
           </div>
-          <button id="openAddUser" class="add-user-btn">+ Add User</button>
+          <button id="openAddUser" class="add-user-btn">
+            + Add User
+          </button>
         </div>
 
         <div class="community-card">
@@ -403,10 +643,13 @@
           </div>
         </div>
 
+        <!-- STEP 1: GMAIL -->
         <div id="communityStep1" class="community-step" hidden>
           <h2>Step 1: Verify Gmail</h2>
           <p>Enter the Gmail address of the new user.</p>
+
           <input type="email" id="userEmail" placeholder="Enter Gmail address">
+
           <button id="sendOtpBtn">Send OTP</button>
 
           <div id="otpArea" hidden>
@@ -418,18 +661,23 @@
           <button id="gmailNext" disabled>Next →</button>
         </div>
 
+        <!-- STEP 2: ROLE -->
         <div id="communityStep2" class="community-step" hidden>
           <h2>Step 2: Select Role</h2>
+
           <label><input type="radio" name="userRole" value="Admin"> Admin</label>
           <label><input type="radio" name="userRole" value="Editor"> Editor</label>
           <label><input type="radio" name="userRole" value="Moderator"> Moderator</label>
           <label><input type="radio" name="userRole" value="Viewer" checked> Viewer</label>
+
           <button class="backStep" data-back="1">← Back</button>
           <button id="roleNext">Next →</button>
         </div>
 
+        <!-- STEP 3: PERMISSIONS -->
         <div id="communityStep3" class="community-step" hidden>
           <h2>Step 3: Permissions</h2>
+
           <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
           <label><input type="checkbox" value="analytics"> Analytics</label>
           <label><input type="checkbox" value="content"> Content</label>
@@ -437,126 +685,232 @@
           <label><input type="checkbox" value="protection"> Protection</label>
           <label><input type="checkbox" value="verification"> Verification</label>
           <label><input type="checkbox" value="settings"> Settings</label>
+
           <button class="backStep" data-back="2">← Back</button>
           <button id="permissionNext">Next →</button>
         </div>
 
+        <!-- STEP 4: REVIEW -->
         <div id="communityStep4" class="community-step" hidden>
           <h2>Step 4: Review User</h2>
+
           <p>Gmail: <strong id="reviewEmail"></strong></p>
           <p>Role: <strong id="reviewRole"></strong></p>
           <p>Permissions:</p>
           <ul id="reviewPermissions"></ul>
+
           <button class="backStep" data-back="3">← Back</button>
           <button id="finishAddUser">Add User</button>
         </div>
 
       </section>
+      
+<!-- SETTINGS PAGE -->
+<section id="settingsPage" hidden>
+  <div class="settings-header">
+    <h1>Settings</h1>
+    <p>Manage your account and Creator's Shield preferences.</p>
+  </div>
 
-      <!-- SETTINGS PAGE -->
-      <section id="settingsPage" hidden>
-        <div class="settings-header">
-          <h1>Settings</h1>
-          <p>Manage your account and Creator's Shield preferences.</p>
+  <div class="settings-layout">
+    <div class="settings-nav">
+      <button class="settings-tab active" data-settings-tab="profile">Account & Profile</button>
+      <button class="settings-tab" data-settings-tab="platforms">Connected Platforms</button>
+      <button class="settings-tab" data-settings-tab="ai">AI Assistant</button>
+      <button class="settings-tab" data-settings-tab="security">Privacy & Security</button>
+      <button class="settings-tab" data-settings-tab="appearance">Appearance</button>
+    </div>
+
+    <div class="settings-content">
+
+      <div class="settings-panel" id="settings-profile">
+        <h2>Account & Profile</h2>
+        <p>Your account information.</p>
+        <div class="settings-item">
+          <span>Account Name</span>
+          <strong id="settingsUserName">Loading...</strong>
         </div>
-
-        <div class="settings-layout">
-          <div class="settings-nav">
-            <button class="settings-tab active" data-settings-tab="profile">Account & Profile</button>
-            <button class="settings-tab" data-settings-tab="platforms">Connected Platforms</button>
-            <button class="settings-tab" data-settings-tab="ai">AI Assistant</button>
-            <button class="settings-tab" data-settings-tab="security">Privacy & Security</button>
-            <button class="settings-tab" data-settings-tab="appearance">Appearance</button>
-          </div>
-
-          <div class="settings-content">
-
-            <div class="settings-panel" id="settings-profile">
-              <h2>Account & Profile</h2>
-              <p>Your account information.</p>
-              <div class="settings-item">
-                <span>Account Name</span>
-                <strong id="settingsUserName">Loading...</strong>
-              </div>
-              <div class="settings-item">
-                <span>Email Address</span>
-                <strong id="settingsUserEmail">Loading...</strong>
-              </div>
-            </div>
-
-            <div class="settings-panel" id="settings-platforms" hidden>
-              <h2>Connected Platforms</h2>
-              <p>Manage your social media connections.</p>
-              <div class="settings-item"><span>YouTube</span><strong>Connected through Google Login</strong></div>
-              <div class="settings-item"><span>Instagram</span><strong>Connected through Meta API</strong></div>
-              <div class="settings-item"><span>Facebook</span><strong>Not connected</strong></div>
-              <div class="settings-item"><span>X</span><strong>Not connected</strong></div>
-            </div>
-
-            <div class="settings-panel" id="settings-ai" hidden>
-              <h2>AI Assistant Settings</h2>
-              <p>Manage your Creator's AI experience.</p>
-              <div class="settings-item"><span>AI Assistant</span><strong>Creator's AI</strong></div>
-              <div class="settings-item"><span>Service</span><strong>Powered by Dify</strong></div>
-              <p class="settings-note">More AI preferences will be available in future updates.</p>
-            </div>
-
-            <div class="settings-panel" id="settings-security" hidden>
-              <h2>Privacy & Security</h2>
-              <p>Manage your account security.</p>
-              <div class="settings-item"><span>Login Method</span><strong>Google Authentication</strong></div>
-              <div class="settings-item"><span>Account Session</span><strong>Managed by Google Login</strong></div>
-              <button id="settingsLogout" class="settings-action">Log Out</button>
-            </div>
-
-            <div class="settings-panel" id="settings-appearance" hidden>
-              <h2>Appearance</h2>
-              <p>Customize how Creator's Shield looks.</p>
-              <div class="settings-item">
-                <div>
-                  <strong>Theme</strong>
-                  <small>Choose your preferred appearance.</small>
-                </div>
-                <select id="themeSelect">
-                  <option value="dark">Dark</option>
-                  <option value="light">Light</option>
-                </select>
-              </div>
-            </div>
-
-          </div>
+        <div class="settings-item">
+          <span>Email Address</span>
+          <strong id="settingsUserEmail">Loading...</strong>
         </div>
-      </section>
+      </div>
 
-      <!-- CREATOR'S AI CHAT PAGE -->
-      <section id="aiAssistantPage" hidden>
-        <div class="ai-header">
-          <h1>✦ Creator's AI</h1>
-          <p>Your personal creative assistant</p>
+      <div class="settings-panel" id="settings-platforms" hidden>
+        <h2>Connected Platforms</h2>
+        <p>Manage your social media connections.</p>
+        <div class="settings-item">
+          <span>YouTube</span>
+          <strong>Connected through Google Login</strong>
         </div>
-
-        <div class="ai-chat-container">
-          <div id="aiMessages" class="ai-messages">
-            <div class="ai-message bot">
-              Hello! I'm Creator's AI. How can I help you today?
-            </div>
-          </div>
-
-          <div class="ai-input-area">
-            <textarea id="aiUserInput" placeholder="Ask Creator's AI anything..." rows="2"></textarea>
-            <button id="aiSendBtn" type="button">Send</button>
-          </div>
-
-          <p id="aiStatus" aria-live="polite"></p>
+        <div class="settings-item">
+          <span>Instagram</span>
+          <strong>Connected through Meta API</strong>
         </div>
-      </section>
+        <div class="settings-item">
+          <span>Facebook</span>
+          <strong>Not connected</strong>
+        </div>
+        <div class="settings-item">
+          <span>X</span>
+          <strong>Not connected</strong>
+        </div>
+      </div>
 
+      <div class="settings-panel" id="settings-ai" hidden>
+        <h2>AI Assistant Settings</h2>
+        <p>Manage your Creator's AI experience.</p>
+        <div class="settings-item">
+          <span>AI Assistant</span>
+          <strong>Creator's AI</strong>
+        </div>
+        <div class="settings-item">
+          <span>Service</span>
+          <strong>Powered by Dify</strong>
+        </div>
+        <p class="settings-note">More AI preferences will be available in future updates.</p>
+      </div>
+
+      <div class="settings-panel" id="settings-security" hidden>
+        <h2>Privacy & Security</h2>
+        <p>Manage your account security.</p>
+        <div class="settings-item">
+          <span>Login Method</span>
+          <strong>Google Authentication</strong>
+        </div>
+        <div class="settings-item">
+          <span>Account Session</span>
+          <strong>Managed by Google Login</strong>
+        </div>
+        <button id="settingsLogout" class="settings-action">Log Out</button>
+      </div>
+
+      <div class="settings-panel" id="settings-appearance" hidden>
+        <h2>Appearance</h2>
+        <p>Customize how Creator's Shield looks.</p>
+        <div class="settings-item">
+          <div>
+            <strong>Theme</strong>
+            <small>Choose your preferred appearance.</small>
+          </div>
+          <select id="themeSelect">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CREATOR'S AI CHAT PAGE -->
+<section id="aiAssistantPage" hidden>
+  <div class="ai-header">
+    <h1>✦ Creator's AI</h1>
+    <p>Your personal creative assistant</p>
+  </div>
+
+  <div class="ai-chat-container">
+    <div id="aiMessages" class="ai-messages">
+      <div class="ai-message bot">
+        Hello! I'm Creator's AI. How can I help you today?
+      </div>
+    </div>
+
+    <div class="ai-input-area">
+      <textarea
+        id="aiUserInput"
+        placeholder="Ask Creator's AI anything..."
+        rows="2"
+      ></textarea>
+
+      <button id="aiSendBtn" type="button">Send</button>
+    </div>
+
+    <p id="aiStatus" aria-live="polite"></p>
+  </div>
+</section>
     </main>
+
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
   <script src="script.js"></script>
 
+
+  <!-- ANALYTICS UPLOAD SCREEN -->
+  
+    <!-- SELECTED VIDEO -->
+    <div id="selectedVideo" class="selected-video" hidden>
+
+      <h2>Video Selected</h2>
+
+      <video id="videoPreview" controls></video>
+
+      <p id="videoName"></p>
+      <p id="videoSize"></p>
+
+      <button id="changeVideo" type="button">
+        Choose Another Video
+      </button>
+
+      <button id="analyzeVideo" type="button">
+        Continue to Analytics
+      </button>
+
+    </div>
+
+    <!-- MULTI PLATFORM COMPARISON -->
+    <section id="platformComparison" class="platform-comparison" hidden>
+
+      <h2>Cross-Platform Analytics</h2>
+      <p>Compare your video performance across social platforms.</p>
+
+      <div class="comparison-grid">
+
+        <article class="comparison-card">
+          <span class="yt-label">YouTube</span>
+          <h3>Views</h3>
+          <strong id="youtubeViews">--</strong>
+        </article>
+
+        <article class="comparison-card">
+          <span class="insta-label">Instagram</span>
+          <h3>Views</h3>
+          <strong id="instagramViews">--</strong>
+        </article>
+
+        <article class="comparison-card">
+          <span class="fb-label">Facebook</span>
+          <h3>Views</h3>
+          <strong id="facebookViews">--</strong>
+        </article>
+
+        <article class="comparison-card">
+          <span class="x-label">X</span>
+          <h3>Views</h3>
+          <strong id="xViews">--</strong>
+        </article>
+
+      </div>
+
+      <div class="comparison-details">
+        <h3>Performance Metrics</h3>
+        <p>Views • Likes • Subscribers / Followers</p>
+        <p>Top 10 Videos • Watch Time • Comments • Reposts</p>
+        <p class="comparison-note">
+          Platform analytics will appear here when connected data is available.
+        </p>
+      </div>
+
+    </section>
+
+  </section>
+
+
 </body>
+
 </html>
