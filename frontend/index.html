@@ -1,916 +1,800 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Creator's Shield</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-</head>
-
-<body>
-
-  <div class="app">
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-
-      <h3 class="brand">
-        <svg class="brand-logo" viewBox="0 0 48 48" fill="none">
-          <path d="M24 3L42 10V22C42 33 34 41 24 46C14 41 6 33 6 22V10L24 3Z" stroke="currentColor" stroke-width="3" />
-          <path d="M15 23L21 29L33 17" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"
-            stroke-linejoin="round" />
-        </svg>
-        <span>Creator's Shield</span>
-      </h3>
-
-      <nav>
-        <button class="active" data-page="Dashboard">⌂ Dashboard</button>
-        <button data-page="Analytics">▥ Analytics</button>
-        <button data-page="Community">◉ Community</button> 
-        <button data-page="Settings">⚙ Settings</button>
-        <button data-page="AI Assistant">✦ AI Assistant</button>
-      </nav>
-
-    </aside>
-
-    <!-- MAIN CONTENT -->
-    <main class="main">
-
-      <!-- TOPBAR -->
-      <header class="topbar">
-
-        <input id="search" placeholder="⌕ Search..." type="search">
-
-        <div class="profile">
-          <button id="notify" type="button" aria-label="Notifications" title="Notifications">
-  <svg width="22" height="22" viewBox="0 0 24 24"
-       fill="none" stroke="currentColor" stroke-width="2"
-       stroke-linecap="round" stroke-linejoin="round">
-    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
-    <path d="M10 21h4"/>
-  </svg>
-</button>
-   <div class="account-wrapper">
-  <button id="accountBtn" class="avatar" type="button"
-          aria-label="Account" aria-expanded="false">
-    Login
-  </button>
-
-  <div id="accountMenu" class="account-menu" hidden>
-    <p id="accountName"></p>
-    <p id="accountEmail"></p>
-
-    <button id="accountLoginBtn" type="button">
-      Login with Google
-    </button>
-
-    <button id="accountLogoutBtn" type="button" hidden>
-      Log out
-    </button>
-  </div>
-</div>
-        </div>
-
-      </header>
-
-      <!-- ANALYTICS PAGE -->
-
-<section id="analyticsPage" class="analytics-page" hidden>
-
-  <!-- HEADER -->
-  <div class="analytics-header">
-    <div>
-      <h1>Analytics</h1>
-      <p>Track your content performance across social platforms.</p>
-    </div>
-  </div>
-
-  <!-- TABS -->
-  <div class="analytics-tabs">
-    <button class="analytics-tab active" data-analytics-tab="overview">OVERVIEW</button>
-    <button class="analytics-tab" data-analytics-tab="content">CONTENT</button>
-    <button class="analytics-tab" data-analytics-tab="audience">AUDIENCE</button>
-  </div>
-
-  <!-- FILTERS -->
-  <div class="analytics-filter-row">
-    <div>
-      <h2 id="analyticsHeading">Performance Overview</h2>
-      <p id="analyticsDescription">A complete view of your content performance.</p>
-    </div>
-
-    <div class="analytics-filter-controls">
-      <select id="analyticsPlatform">
-        <option value="all">All Platforms</option>
-        <option value="youtube">YouTube</option>
-        <option value="instagram">Instagram</option>
-        <option value="facebook">Facebook</option>
-        <option value="x">X (Twitter)</option>
-      </select>
-
-      <select id="analyticsDate">
-        <option value="7">Last 7 Days</option>
-        <option value="30" selected>Last 30 Days</option>
-        <option value="90">Last 90 Days</option>
-        <option value="365">This Year</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- OVERVIEW -->
-  <div class="analytics-view" id="overviewView">
-
-    <!-- METRICS -->
-    <div class="analytics-stats">
-
-      <article class="analytics-card">
-        <span>Total Views</span>
-        <h2 data-metric="views">—</h2>
-        <small data-change="views">Waiting for account data</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>Total Engagement</span>
-        <h2 data-metric="engagement">—</h2>
-        <small data-change="engagement">Waiting for account data</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>Total Followers</span>
-        <h2 data-metric="followers">—</h2>
-        <small data-change="followers">Waiting for account data</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>Likes</span>
-        <h2 data-metric="likes">—</h2>
-        <small data-change="likes">Waiting for account data</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>Comments</span>
-        <h2 data-metric="comments">—</h2>
-        <small data-change="comments">Waiting for account data</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>Shares</span>
-        <h2 data-metric="shares">—</h2>
-        <small data-change="shares">Waiting for account data</small>
-      </article>
-
-    </div>
-
-    <!-- OVERVIEW GRIDS -->
-    <div class="analytics-grid">
-
-      <!-- PERFORMANCE TREND -->
-      <article class="analytics-panel wide">
-        <h3>Performance Trend</h3>
-        <p>Views and engagement over time</p>
-
-        <div class="analytics-chart" id="performanceChart">
-          <div class="analytics-empty">
-            Performance chart will appear when account data is available.
-          </div>
-        </div>
-
-        <div class="analytics-legend">
-          <span class="cyan-dot">Views</span>
-          <span class="orange-dot">Engagement</span>
-        </div>
-      </article>
-
-      <!-- PLATFORM COMPARISON -->
-      <article class="analytics-panel">
-        <h3>Platform Comparison</h3>
-        <p>Connected and available platforms</p>
-
-        <div class="platform-status-list" id="platformComparison">
-
-          <div class="platform-status">
-            <span>YouTube</span>
-            <span class="status-connected" data-platform-status="youtube">Checking</span>
-          </div>
-
-          <div class="platform-status">
-            <span>Instagram</span>
-            <span class="status-connected" data-platform-status="instagram">Checking</span>
-          </div>
-
-          <div class="platform-status">
-            <span>Facebook</span>
-            <span class="status-pending" data-platform-status="facebook">Not Connected</span>
-          </div>
-
-          <div class="platform-status">
-            <span>X (Twitter)</span>
-            <span class="status-pending" data-platform-status="x">Not Connected</span>
-          </div>
-
-        </div>
-      </article>
-
-      <!-- ENGAGEMENT BREAKDOWN -->
-      <article class="analytics-panel">
-        <h3>Engagement Breakdown</h3>
-        <p>Audience interaction summary</p>
-
-        <div class="breakdown-list" id="engagementBreakdown">
-          <div><span>Likes</span><b data-breakdown="likes">—</b></div>
-          <div><span>Comments</span><b data-breakdown="comments">—</b></div>
-          <div><span>Shares</span><b data-breakdown="shares">—</b></div>
-        </div>
-      </article>
-
-      <!-- TOP CONTENT -->
-      <article class="analytics-panel wide">
-        <h3>Top Performing Content</h3>
-
-        <div class="analytics-table-wrap">
-          <table class="analytics-table">
-            <thead>
-              <tr>
-                <th>Content</th>
-                <th>Platform</th>
-                <th>Views</th>
-                <th>Likes</th>
-                <th>Engagement</th>
-              </tr>
-            </thead>
-
-            <tbody id="topContentTable">
-              <tr>
-                <td colspan="5">No content analytics available yet.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
-
-    </div>
-  </div>
-
-  <!-- CONTENT ANALYTICS -->
-  <div class="analytics-view" id="contentView" hidden>
-
-    <!-- CONTENT METRICS -->
-    <div class="analytics-stats four">
-
-      <article class="analytics-card">
-        <span>Total Posts</span>
-        <h2 data-content-metric="posts">—</h2>
-        <small>Connected account data</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>Total Views</span>
-        <h2 data-content-metric="views">—</h2>
-        <small>Connected account data</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>Average Engagement</span>
-        <h2 data-content-metric="engagement">—</h2>
-        <small>Connected account data</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>Best Content</span>
-        <h2 data-content-metric="bestContent">—</h2>
-        <small>Highest views</small>
-      </article>
-
-    </div>
-
-    <div class="analytics-grid">
-
-      <!-- CONTENT RANKING -->
-      <article class="analytics-panel wide">
-        <h3>Content Performance Ranking</h3>
-
-        <div class="analytics-table-wrap">
-          <table class="analytics-table">
-            <thead>
-              <tr>
-                <th>Content</th>
-                <th>Platform</th>
-                <th>Views</th>
-                <th>Likes</th>
-                <th>Comments</th>
-                <th>Shares</th>
-              </tr>
-            </thead>
-
-            <tbody id="contentRankingTable">
-              <tr>
-                <td colspan="6">Content performance data will appear here.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </article>
-
-      <!-- CONTENT TYPE -->
-      <article class="analytics-panel">
-        <h3>Content Type Breakdown</h3>
-
-        <div class="breakdown-list" id="contentTypeBreakdown">
-          <div><span>Videos</span><b>—</b></div>
-          <div><span>Reels / Shorts</span><b>—</b></div>
-          <div><span>Images</span><b>—</b></div>
-        </div>
-      </article>
-
-      <!-- RETENTION -->
-      <article class="analytics-panel">
-        <h3>Audience Retention</h3>
-
-        <div class="retention-number" id="audienceRetention">—</div>
-
-        <p>Average audience retention</p>
-
-        <div class="retention-track">
-          <span id="retentionProgress" style="width:0%"></span>
-        </div>
-      </article>
-
-    </div>
-  </div>
-
-  <!-- AUDIENCE ANALYTICS -->
-  <div class="analytics-view" id="audienceView" hidden>
-
-    <!-- AUDIENCE METRICS -->
-    <div class="analytics-stats four">
-
-      <article class="analytics-card">
-        <span>Total Followers</span>
-        <h2 data-audience-metric="followers">—</h2>
-        <small>Connected account data</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>New Followers</span>
-        <h2 data-audience-metric="newFollowers">—</h2>
-        <small>Selected date range</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>Average View Duration</span>
-        <h2 data-audience-metric="viewDuration">—</h2>
-        <small>Where available</small>
-      </article>
-
-      <article class="analytics-card">
-        <span>Audience Reach</span>
-        <h2 data-audience-metric="reach">—</h2>
-        <small>Where available</small>
-      </article>
-
-    </div>
-
-    <div class="analytics-grid">
-
-      <!-- AUDIENCE GROWTH -->
-      <article class="analytics-panel wide">
-        <h3>Audience Growth</h3>
-        <p>Follower growth over time</p>
-
-        <div class="analytics-chart" id="audienceGrowthChart">
-          <div class="analytics-empty">
-            Audience growth data will appear here.
-          </div>
-        </div>
-      </article>
-
-      <!-- AGE -->
-      <article class="analytics-panel">
-        <h3>Age Distribution</h3>
-
-        <div class="breakdown-list" id="ageDistribution">
-          <div><span>18–24</span><b>—</b></div>
-          <div><span>25–34</span><b>—</b></div>
-          <div><span>35–44</span><b>—</b></div>
-          <div><span>45+</span><b>—</b></div>
-        </div>
-      </article>
-
-      <!-- GENDER -->
-      <article class="analytics-panel">
-        <h3>Gender Distribution</h3>
-
-        <div class="breakdown-list" id="genderDistribution">
-          <div><span>Male</span><b>—</b></div>
-          <div><span>Female</span><b>—</b></div>
-          <div><span>Other / Not specified</span><b>—</b></div>
-        </div>
-      </article>
-
-      <!-- COUNTRIES -->
-      <article class="analytics-panel">
-        <h3>Top Countries</h3>
-
-        <div class="breakdown-list" id="countryDistribution">
-          <div><span>Country data</span><b>—</b></div>
-        </div>
-      </article>
-
-      <!-- CITIES -->
-      <article class="analytics-panel">
-        <h3>Top Cities</h3>
-
-        <div class="breakdown-list" id="cityDistribution">
-          <div><span>City data</span><b>—</b></div>
-        </div>
-      </article>
-
-    </div>
-  </div>
-
-  <!-- FOOTER -->
-  <p class="analytics-demo-note">
-    Analytics are displayed using connected platform data.
-    Metric availability depends on official platform APIs and permissions.
-  </p>
-
-</section>
-              <!-- HEADING -->
-      <section class="heading">
-
-        <div>
-          <h1 id="title">Overview</h1>
-          <p id="subtitle">
-            Your content performance across platforms
-          </p>
-        </div>
-
-        <select id="period">
-          <option value="today">Today</option>
-          <option value="7days">Last 7 Days</option>
-          <option value="20days">Last 20 Days</option>
-          <option value="30days" selected>Last 30 Days</option>
-          <option value="year">This Year</option>
-        </select>
-
-      </section>
-
-      <!-- PLATFORM STATS -->
-      <!-- YOUTUBE FIRST -->
-
-      <section class="stats">
-
-        <!-- YOUTUBE -->
-        <article class="card" data-platform="youtube" data-action="platform" role="button" tabindex="0">
-
-          <div class="platform yt">
-            <svg viewBox="0 0 48 48" width="28" height="28">
-              <rect x="2" y="8" width="44" height="32" rx="10" fill="#FF0033" />
-              <path d="M20 16L33 24L20 32V16Z" fill="white" />
-            </svg>
-          </div>
-
-          <h2>6.7K</h2>
-          <p>Views</p>
-          <strong>↑ 12%</strong>
-
-        </article>
-
-        <!-- INSTAGRAM -->
-        <article class="card" data-platform="instagram" data-action="platform" role="button" tabindex="0">
-
-          <div class="platform insta" style="background:none; padding:0;">
-            <svg width="28" height="28" viewBox="0 0 48 48">
-              <defs>
-                <linearGradient id="instagramGradient" x1="0" y1="48" x2="48" y2="0" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FED373" />
-                  <stop offset="35%" stop-color="#FA7E1E" />
-                  <stop offset="65%" stop-color="#D62976" />
-                  <stop offset="100%" stop-color="#4F5BD5" />
-                </linearGradient>
-              </defs>
-              <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#instagramGradient)" />
-              <rect x="11" y="11" width="26" height="26" rx="8" fill="none" stroke="white" stroke-width="3.5" />
-              <circle cx="24" cy="24" r="6" fill="none" stroke="white" stroke-width="3.5" />
-              <circle cx="33" cy="15" r="2.3" fill="white" />
-            </svg>
-          </div>
-
-          <h2>Connecting...</h2>
-<p>Instagram followers</p>
-<strong>Loading account data...</strong>
-<small class="instagram-extra"></small>
-
-        </article>
-
-        <!-- X -->
-        <article class="card" data-platform="x" data-action="platform" role="button" tabindex="0">
-
-          <div class="platform xicon">𝕏</div>
-          <h2>Yet to Come</h2>
-          <p>Coming Soon</p>
-
-        </article>
-
-        <!-- FACEBOOK -->
-        <article class="card" data-platform="facebook" data-action="platform" role="button" tabindex="0">
-
-          <div class="platform fb">f</div>
-          <h2>Yet to Come</h2>
-          <p>Coming Soon</p>
-
-        </article>
-      </section>
-
-      <!-- CHARTS -->
-
-      <section class="charts">
-
-        <!-- PERFORMANCE -->
-        <article class="panel performance" data-action="analytics" role="button" tabindex="0">
-
-          <h3>Performance Trend</h3>
-
-          <div class="legend">
-            <span class="orange">● YouTube</span>
-          </div>
-
-          <div class="chart">
-            <canvas id="performanceChart"></canvas>
-          </div>
-
-        </article>
-
-        <!-- AUDIENCE SENTIMENT -->
-        <article class="panel sentiment">
-
-          <h3>Audience Sentiment</h3>
-
-          <div class="sentiment-coming">
-            <h2>Yet to Come</h2>
-            <p>Sentiment Analysis Coming Soon</p>
-          </div>
-
-        </article>
-
-      </section>
-
-      <!-- QUICK ACTIONS -->
-
-      <section class="bottom">
-
-        <article class="panel">
-
-          <h3>Quick Actions</h3>
-
-          <div class="actions">
-
-            <button data-page="Community">
-              ▣
-              <b>Manage Community</b>
-              <small>Manage your community</small>
-            </button>
-
-            <button data-page="Protection">
-              ⬡
-              <b>Protect Content</b>
-              <small>Check content matches</small>
-            </button>
-
-            <button data-page="Verification">
-              ◉
-              <b>Verify Media</b>
-              <small>Analyze an image</small>
-            </button>
-
-          </div>
-
-        </article>
-
-        <!-- RECENT ACTIVITY -->
-
-        <article class="panel">
-
-          <h3>Recent Activity</h3>
-
-          <div class="activity-item" data-action="activity" role="button" tabindex="0">
-
-            <p>🟢 Analytics synced</p>
-            <small>Performance summary updated</small>
-
-          </div>
-
-          <div class="activity-item" data-action="activity" role="button" tabindex="0">
-
-            <p>🟣 Protection is ready</p>
-            <small>Register original content to start</small>
-
-          </div>
-
-        </article>
-
-      </section>
-
-      <!-- FOOTER -->
-
-      <footer>
-        © 2026 Creator's Shield
-        <span>Analyze • Protect • Verify</span>
-      </footer>
-
-
-
-
-      <!-- COMMUNITY PAGE -->
-      <section id="communityPage" hidden>
-
-        <div class="community-header">
-          <div>
-            <h1>Community</h1>
-            <p>Manage your team members</p>
-          </div>
-          <button id="openAddUser" class="add-user-btn">
-            + Add User
-          </button>
-        </div>
-
-        <div class="community-card">
-          <h2>Team Members</h2>
-          <div id="usersList">
-            <p>No users added yet.</p>
-          </div>
-        </div>
-
-        <!-- STEP 1: GMAIL -->
-        <div id="communityStep1" class="community-step" hidden>
-          <h2>Step 1: Verify Gmail</h2>
-          <p>Enter the Gmail address of the new user.</p>
-
-          <input type="email" id="userEmail" placeholder="Enter Gmail address">
-
-          <button id="sendOtpBtn">Send OTP</button>
-
-          <div id="otpArea" hidden>
-            <input type="text" id="userOtp" placeholder="Enter 6 digit OTP" maxlength="6">
-            <button id="verifyOtpBtn">Verify OTP</button>
-          </div>
-
-          <p id="verificationStatus"></p>
-          <button id="gmailNext" disabled>Next →</button>
-        </div>
-
-        <!-- STEP 2: ROLE -->
-        <div id="communityStep2" class="community-step" hidden>
-          <h2>Step 2: Select Role</h2>
-
-          <label><input type="radio" name="userRole" value="Admin"> Admin</label>
-          <label><input type="radio" name="userRole" value="Editor"> Editor</label>
-          <label><input type="radio" name="userRole" value="Moderator"> Moderator</label>
-          <label><input type="radio" name="userRole" value="Viewer" checked> Viewer</label>
-
-          <button class="backStep" data-back="1">← Back</button>
-          <button id="roleNext">Next →</button>
-        </div>
-
-        <!-- STEP 3: PERMISSIONS -->
-        <div id="communityStep3" class="community-step" hidden>
-          <h2>Step 3: Permissions</h2>
-
-          <label><input type="checkbox" value="dashboard" checked> Dashboard</label>
-          <label><input type="checkbox" value="analytics"> Analytics</label>
-          <label><input type="checkbox" value="content"> Content</label>
-          <label><input type="checkbox" value="community"> Community</label>
-          <label><input type="checkbox" value="protection"> Protection</label>
-          <label><input type="checkbox" value="verification"> Verification</label>
-          <label><input type="checkbox" value="settings"> Settings</label>
-
-          <button class="backStep" data-back="2">← Back</button>
-          <button id="permissionNext">Next →</button>
-        </div>
-
-        <!-- STEP 4: REVIEW -->
-        <div id="communityStep4" class="community-step" hidden>
-          <h2>Step 4: Review User</h2>
-
-          <p>Gmail: <strong id="reviewEmail"></strong></p>
-          <p>Role: <strong id="reviewRole"></strong></p>
-          <p>Permissions:</p>
-          <ul id="reviewPermissions"></ul>
-
-          <button class="backStep" data-back="3">← Back</button>
-          <button id="finishAddUser">Add User</button>
-        </div>
-
-      </section>
-      
-<!-- SETTINGS PAGE -->
-<section id="settingsPage" hidden>
-  <div class="settings-header">
-    <h1>Settings</h1>
-    <p>Manage your account and Creator's Shield preferences.</p>
-  </div>
-
-  <div class="settings-layout">
-    <div class="settings-nav">
-      <button class="settings-tab active" data-settings-tab="profile">Account & Profile</button>
-      <button class="settings-tab" data-settings-tab="platforms">Connected Platforms</button>
-      <button class="settings-tab" data-settings-tab="ai">AI Assistant</button>
-      <button class="settings-tab" data-settings-tab="security">Privacy & Security</button>
-      <button class="settings-tab" data-settings-tab="appearance">Appearance</button>
-    </div>
-
-    <div class="settings-content">
-
-      <div class="settings-panel" id="settings-profile">
-        <h2>Account & Profile</h2>
-        <p>Your account information.</p>
-        <div class="settings-item">
-          <span>Account Name</span>
-          <strong id="settingsUserName">Loading...</strong>
-        </div>
-        <div class="settings-item">
-          <span>Email Address</span>
-          <strong id="settingsUserEmail">Loading...</strong>
-        </div>
-      </div>
-
-      <div class="settings-panel" id="settings-platforms" hidden>
-        <h2>Connected Platforms</h2>
-        <p>Manage your social media connections.</p>
-        <div class="settings-item">
-          <span>YouTube</span>
-          <strong>Connected through Google Login</strong>
-        </div>
-        <div class="settings-item">
-          <span>Instagram</span>
-          <strong>Connected through Meta API</strong>
-        </div>
-        <div class="settings-item">
-          <span>Facebook</span>
-          <strong>Not connected</strong>
-        </div>
-        <div class="settings-item">
-          <span>X</span>
-          <strong>Not connected</strong>
-        </div>
-      </div>
-
-      <div class="settings-panel" id="settings-ai" hidden>
-        <h2>AI Assistant Settings</h2>
-        <p>Manage your Creator's AI experience.</p>
-        <div class="settings-item">
-          <span>AI Assistant</span>
-          <strong>Creator's AI</strong>
-        </div>
-        <div class="settings-item">
-          <span>Service</span>
-          <strong>Powered by Dify</strong>
-        </div>
-        <p class="settings-note">More AI preferences will be available in future updates.</p>
-      </div>
-
-      <div class="settings-panel" id="settings-security" hidden>
-        <h2>Privacy & Security</h2>
-        <p>Manage your account security.</p>
-        <div class="settings-item">
-          <span>Login Method</span>
-          <strong>Google Authentication</strong>
-        </div>
-        <div class="settings-item">
-          <span>Account Session</span>
-          <strong>Managed by Google Login</strong>
-        </div>
-        <button id="settingsLogout" class="settings-action">Log Out</button>
-      </div>
-
-      <div class="settings-panel" id="settings-appearance" hidden>
-        <h2>Appearance</h2>
-        <p>Customize how Creator's Shield looks.</p>
-        <div class="settings-item">
-          <div>
-            <strong>Theme</strong>
-            <small>Choose your preferred appearance.</small>
-          </div>
-          <select id="themeSelect">
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-          </select>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- CREATOR'S AI CHAT PAGE -->
-<section id="aiAssistantPage" hidden>
-  <div class="ai-header">
-    <h1>✦ Creator's AI</h1>
-    <p>Your personal creative assistant</p>
-  </div>
-
-  <div class="ai-chat-container">
-    <div id="aiMessages" class="ai-messages">
-      <div class="ai-message bot">
-        Hello! I'm Creator's AI. How can I help you today?
-      </div>
-    </div>
-
-    <div class="ai-input-area">
-      <textarea
-        id="aiUserInput"
-        placeholder="Ask Creator's AI anything..."
-        rows="2"
-      ></textarea>
-
-      <button id="aiSendBtn" type="button">Send</button>
-    </div>
-
-    <p id="aiStatus" aria-live="polite"></p>
-  </div>
-</section>
-    </main>
-
-  </div>
-
-  <div id="toast" role="status" aria-live="polite"></div>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-  <script src="script.js"></script>
-
-
-  <!-- ANALYTICS UPLOAD SCREEN -->
-  
-    <!-- SELECTED VIDEO -->
-    <div id="selectedVideo" class="selected-video" hidden>
-
-      <h2>Video Selected</h2>
-
-      <video id="videoPreview" controls></video>
-
-      <p id="videoName"></p>
-      <p id="videoSize"></p>
-
-      <button id="changeVideo" type="button">
-        Choose Another Video
-      </button>
-
-      <button id="analyzeVideo" type="button">
-        Continue to Analytics
-      </button>
-
-    </div>
-
-    <!-- MULTI PLATFORM COMPARISON -->
-    <section id="platformComparison" class="platform-comparison" hidden>
-
-      <h2>Cross-Platform Analytics</h2>
-      <p>Compare your video performance across social platforms.</p>
-
-      <div class="comparison-grid">
-
-        <article class="comparison-card">
-          <span class="yt-label">YouTube</span>
-          <h3>Views</h3>
-          <strong id="youtubeViews">--</strong>
-        </article>
-
-        <article class="comparison-card">
-          <span class="insta-label">Instagram</span>
-          <h3>Views</h3>
-          <strong id="instagramViews">--</strong>
-        </article>
-
-        <article class="comparison-card">
-          <span class="fb-label">Facebook</span>
-          <h3>Views</h3>
-          <strong id="facebookViews">--</strong>
-        </article>
-
-        <article class="comparison-card">
-          <span class="x-label">X</span>
-          <h3>Views</h3>
-          <strong id="xViews">--</strong>
-        </article>
-
-      </div>
-
-      <div class="comparison-details">
-        <h3>Performance Metrics</h3>
-        <p>Views • Likes • Subscribers / Followers</p>
-        <p>Top 10 Videos • Watch Time • Comments • Reposts</p>
-        <p class="comparison-note">
-          Platform analytics will appear here when connected data is available.
-        </p>
-      </div>
-
-    </section>
-
-  </section>
-
-
-</body>
-
-</html>
+
+const toast = document.getElementById("toast");
+
+let timer;
+let dashboardData = null;
+
+const API_BASE_URL = "https://creators-shield-backend.onrender.com";
+
+function showToast(message) {
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add("show");
+
+  clearTimeout(timer);
+
+  timer = setTimeout(() => {
+    toast.classList.remove("show");
+  }, 2500);
+}
+
+// DASHBOARD SECTIONS
+const dashboardSections = [
+  document.querySelector(".heading"),
+  document.querySelector(".stats"),
+  document.querySelector(".charts"),
+  document.querySelector(".bottom"),
+  document.querySelector("footer")
+];
+
+// PAGE NAVIGATION
+function openPage(page) {
+  document.querySelectorAll("nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  const analyticsPage = document.getElementById("analyticsPage");
+  const aiAssistantPage = document.getElementById("aiAssistantPage");
+  const communityPage = document.getElementById("communityPage");
+  const settingsPage = document.getElementById("settingsPage");
+
+  [analyticsPage, aiAssistantPage, communityPage, settingsPage].forEach(section => {
+    if (section) section.hidden = true;
+  });
+
+  if (page === "Community") {
+    dashboardSections.forEach(section => {
+      if (section) section.hidden = true;
+    });
+
+    if (communityPage) communityPage.hidden = false;
+
+    document.getElementById("title").textContent = "Community";
+    document.getElementById("subtitle").textContent =
+      "Manage your team members and permissions";
+    return;
+  }
+
+  if (page === "AI Assistant") {
+    dashboardSections.forEach(section => {
+      if (section) section.hidden = true;
+    });
+
+    if (aiAssistantPage) aiAssistantPage.hidden = false;
+
+    document.getElementById("title").textContent = "Creator's AI";
+    document.getElementById("subtitle").textContent =
+      "Your personal creative assistant";
+    return;
+  }
+
+  if (page === "Settings") {
+    dashboardSections.forEach(section => {
+      if (section) section.hidden = true;
+    });
+
+    if (settingsPage) settingsPage.hidden = false;
+
+    document.getElementById("title").textContent = "Settings";
+    document.getElementById("subtitle").textContent =
+      "Manage your account and Creator's Shield preferences";
+    return;
+  }
+
+  if (page === "Dashboard") {
+    document.getElementById("title").textContent = "Overview";
+    document.getElementById("subtitle").textContent =
+      "Your content performance across platforms";
+
+    dashboardSections.forEach(section => {
+      if (section) section.hidden = false;
+    });
+
+    return;
+  }
+
+  if (page === "Analytics") {
+    document.getElementById("title").textContent = "Analytics";
+    document.getElementById("subtitle").textContent =
+      "Track your content performance across platforms";
+
+    dashboardSections.forEach(section => {
+      if (section) section.hidden = true;
+    });
+
+    if (analyticsPage) analyticsPage.hidden = false;
+    showToast("Analytics opened");
+  }
+}
+
+// SETTINGS TAB SWITCHING
+document.querySelectorAll(".settings-tab").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".settings-tab").forEach(tab => {
+      tab.classList.toggle("active", tab === button);
+    });
+
+    document.querySelectorAll(".settings-panel").forEach(panel => {
+      panel.hidden = true;
+    });
+
+    const selectedPanel = document.getElementById(
+      `settings-${button.dataset.settingsTab}`
+    );
+
+    if (selectedPanel) selectedPanel.hidden = false;
+  });
+});
+
+// NAVIGATION BUTTONS
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    const page = button.dataset.page;
+
+    if (page === "Community") {
+      if (typeof showCommunityPage === "function") {
+        showCommunityPage();
+      } else {
+        openPage(page);
+      }
+      return;
+    }
+
+    if (typeof hideCommunityPage === "function") {
+      hideCommunityPage();
+    }
+
+    openPage(page);
+  });
+});
+
+// SEARCH
+const searchInput = document.getElementById("search");
+
+if (searchInput) {
+  searchInput.addEventListener("input", event => {
+    const query = event.target.value.toLowerCase();
+
+    document.querySelectorAll(".card[data-platform]").forEach(card => {
+      card.style.display =
+        card.dataset.platform.includes(query) ? "" : "none";
+    });
+  });
+}
+
+// DATE FILTER
+const periodSelect = document.getElementById("period");
+
+if (periodSelect) {
+  periodSelect.addEventListener("change", event => {
+    showToast(
+      event.target.options[event.target.selectedIndex].text + " selected"
+    );
+  });
+}
+
+// NOTIFICATIONS
+const notifyButton = document.getElementById("notify");
+
+if (notifyButton) {
+  notifyButton.addEventListener("click", () => {
+    showToast("You're all caught up!");
+  });
+}
+
+// BACKEND CONNECTION
+
+async function loadDashboard() {
+  const formatCount = value =>
+    new Intl.NumberFormat("en", {
+      notation: "compact",
+      maximumFractionDigits: 1
+    }).format(Number(value || 0));
+
+  const setCardState = (card, title, subtitle, detail = "") => {
+    if (!card) return;
+
+    const heading = card.querySelector("h2");
+    const paragraph = card.querySelector("p");
+    const strong = card.querySelector("strong");
+
+    if (heading) heading.textContent = title;
+    if (paragraph) paragraph.textContent = subtitle;
+    if (strong) strong.textContent = detail;
+  };
+
+  // YOUTUBE DASHBOARD DATA
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/youtube/analytics`,
+      { credentials: "include" }
+    );
+
+    if (!response.ok) {
+      throw new Error(`YouTube API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    const youtubeCard = document.querySelector(
+      '.card[data-platform="youtube"]'
+    );
+
+    if (youtubeCard) {
+      const totalViews = Number(data.channel?.totalViews || 0);
+      const subscribers = Number(data.channel?.subscribers || 0);
+
+      setCardState(
+        youtubeCard,
+        formatCount(totalViews),
+        "Total channel views",
+        `${formatCount(subscribers)} subscribers`
+      );
+    }
+
+    window.youtubeAnalyticsData = data;
+
+    const rows = [...(data.analytics?.rows || [])]
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+
+    const labels = rows.map(row => {
+      const date = new Date(`${row[0]}T00:00:00`);
+      return date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short"
+      });
+    });
+
+    const views = rows.map(row => Number(row[1] || 0));
+    const canvas = document.getElementById("performanceChart");
+
+    if (canvas && typeof Chart !== "undefined") {
+      if (window.performanceChartInstance) {
+        window.performanceChartInstance.destroy();
+      }
+
+      window.performanceChartInstance = new Chart(canvas, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "YouTube views",
+            data: views,
+            borderColor: "#ff713e",
+            backgroundColor: "rgba(255, 113, 62, 0.15)",
+            borderWidth: 3,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3,
+            pointBackgroundColor: "#ff713e"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: "#8da4b8" },
+              grid: { color: "rgba(141,164,184,0.15)" }
+            },
+            x: {
+              ticks: { color: "#8da4b8" },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: {
+              labels: { color: "#ffffff" }
+            }
+          }
+        }
+      });
+    }
+  } catch (error) {
+    console.error("YouTube dashboard error:", error);
+
+    const youtubeCard = document.querySelector(
+      '.card[data-platform="youtube"]'
+    );
+
+    setCardState(
+      youtubeCard,
+      "--",
+      "YouTube unavailable",
+      "Check Google login"
+    );
+  }
+
+  // INSTAGRAM DASHBOARD DATA
+  try {
+    const [profileResponse, insightsResponse] = await Promise.all([
+      fetch(`${API_BASE_URL}/api/instagram/profile`, {
+        credentials: "include"
+      }),
+      fetch(`${API_BASE_URL}/api/instagram/insights`, {
+        credentials: "include"
+      })
+    ]);
+
+    if (!profileResponse.ok) {
+      throw new Error(`Instagram profile error: ${profileResponse.status}`);
+    }
+
+    const profileData = await profileResponse.json();
+    const profile = profileData.profile || {};
+
+    const instagramCard = document.querySelector(
+      '.card[data-platform="instagram"]'
+    );
+
+    let reach = null;
+    let views = null;
+    let interactions = null;
+
+    if (insightsResponse.ok) {
+      const insightsData = await insightsResponse.json();
+      const metrics = insightsData.insights || [];
+
+      const metricValue = name => {
+        const metric = metrics.find(item => item.name === name);
+        return metric?.total_value?.value ?? null;
+      };
+
+      reach = metricValue("reach");
+      views = metricValue("views");
+      interactions = metricValue("total_interactions");
+    } else {
+      console.warn(
+        "Instagram insights unavailable:",
+        insightsResponse.status
+      );
+    }
+
+    if (instagramCard) {
+      const detail = reach === null
+        ? "Account connected"
+        : `Daily reach: ${formatCount(reach)}`;
+
+      setCardState(
+        instagramCard,
+        formatCount(profile.followers_count),
+        "Instagram followers",
+        detail
+      );
+
+      let extra = instagramCard.querySelector(".instagram-extra");
+
+      if (!extra) {
+        extra = document.createElement("small");
+        extra.className = "instagram-extra";
+        instagramCard.appendChild(extra);
+      }
+
+      const extraParts = [];
+
+      if (views !== null) {
+        extraParts.push(`Daily views: ${formatCount(views)}`);
+      }
+
+      if (interactions !== null) {
+        extraParts.push(`Interactions: ${formatCount(interactions)}`);
+      }
+
+      extra.textContent = extraParts.join(" · ");
+    }
+
+    window.instagramAnalyticsData = {
+      profile: profileData,
+      reach,
+      views,
+      interactions
+    };
+  } catch (error) {
+    console.error("Instagram dashboard error:", error);
+
+    const instagramCard = document.querySelector(
+      '.card[data-platform="instagram"]'
+    );
+
+    setCardState(
+      instagramCard,
+      "--",
+      "Instagram unavailable",
+      "Check account connection"
+    );
+  }
+}
+
+// Load dashboard data
+loadDashboard();
+
+// COMMUNITY PAGE FUNCTIONS
+function showCommunityPage() {
+  openPage("Community");
+}
+
+function hideCommunityPage() {
+  const communityPage = document.getElementById("communityPage");
+  if (communityPage) communityPage.hidden = true;
+}
+
+// COMMUNITY FUNCTIONALITY
+const communityPage = document.getElementById("communityPage");
+
+if (communityPage) {
+  // Existing Community page handlers remain below.
+}
+
+// ===============================
+// CREATOR'S AI
+// ===============================
+
+let aiConversationId = null;
+
+const aiSendBtn = document.getElementById("aiSendBtn");
+const aiUserInput = document.getElementById("aiUserInput");
+const aiMessages = document.getElementById("aiMessages");
+const aiStatus = document.getElementById("aiStatus");
+
+function addAIMessage(message, sender) {
+  if (!aiMessages) return;
+
+  const messageElement = document.createElement("div");
+  messageElement.className = `ai-message ${sender}`;
+  messageElement.textContent = message;
+  aiMessages.appendChild(messageElement);
+  aiMessages.scrollTop = aiMessages.scrollHeight;
+}
+
+async function sendAIMessage() {
+  const query = aiUserInput?.value.trim();
+
+  if (!query || aiSendBtn.disabled) return;
+
+  addAIMessage(query, "user");
+  aiUserInput.value = "";
+  aiSendBtn.disabled = true;
+
+  if (aiStatus) aiStatus.textContent = "Creator's AI is thinking...";
+
+  try {
+    const response = await fetch(
+      `${API_BASE_URL}/api/ai/chat`,
+      {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          query,
+          ...(aiConversationId
+            ? { conversation_id: aiConversationId }
+            : {})
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      addAIMessage(
+        "Please log in to continue this service.",
+        "bot"
+      );
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI service is unavailable.");
+    }
+
+    aiConversationId = data.conversation_id || null;
+    addAIMessage(data.answer || "I couldn't generate a response.", "bot");
+
+    if (aiStatus) aiStatus.textContent = "";
+  } catch (error) {
+    addAIMessage(
+      error.message || "Something went wrong. Please try again.",
+      "bot"
+    );
+
+    if (aiStatus) aiStatus.textContent = "Message failed.";
+  } finally {
+    if (aiSendBtn) aiSendBtn.disabled = false;
+  }
+}
+
+if (aiSendBtn && aiUserInput) {
+  aiSendBtn.addEventListener("click", sendAIMessage);
+
+  aiUserInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      sendAIMessage();
+    }
+  });
+}
+
+// ===============================
+// CREATOR'S SHIELD ACCOUNT MENU
+// ===============================
+
+const accountBtn = document.getElementById("accountBtn");
+const accountMenu = document.getElementById("accountMenu");
+const accountName = document.getElementById("accountName");
+const accountEmail = document.getElementById("accountEmail");
+const accountLoginBtn = document.getElementById("accountLoginBtn");
+const accountLogoutBtn = document.getElementById("accountLogoutBtn");
+
+async function checkAuthStatus() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      method: "GET",
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      showLoggedOutState();
+      return;
+    }
+
+    const data = await response.json();
+
+    if (data.authenticated && data.user) {
+      showLoggedInState(data.user);
+    } else {
+      showLoggedOutState();
+    }
+  } catch (error) {
+    console.error("Account status error:", error);
+    showLoggedOutState();
+  }
+}
+
+function showLoggedInState(user) {
+  if (accountBtn) {
+    accountBtn.textContent = (user.name || "Account").trim().charAt(0).toUpperCase();
+    accountBtn.title = user.name || "Account";
+  }
+
+  if (accountName) {
+    accountName.textContent = `Logged in as ${user.name || "User"}`;
+  }
+
+  if (accountEmail) accountEmail.textContent = user.email || "";
+  if (accountLoginBtn) accountLoginBtn.hidden = true;
+  if (accountLogoutBtn) accountLogoutBtn.hidden = false;
+
+  const settingsUserName = document.getElementById("settingsUserName");
+  const settingsUserEmail = document.getElementById("settingsUserEmail");
+
+  if (settingsUserName) {
+    settingsUserName.textContent = user.name || user.displayName || "User";
+  }
+
+  if (settingsUserEmail) {
+    settingsUserEmail.textContent = user.email || "Not available";
+  }
+}
+
+function showLoggedOutState() {
+  if (accountBtn) {
+    accountBtn.textContent = "Login";
+    accountBtn.title = "Login";
+  }
+
+  if (accountName) accountName.textContent = "You are not logged in";
+  if (accountEmail) accountEmail.textContent = "";
+  if (accountLoginBtn) accountLoginBtn.hidden = false;
+  if (accountLogoutBtn) accountLogoutBtn.hidden = true;
+
+  const settingsUserName = document.getElementById("settingsUserName");
+  const settingsUserEmail = document.getElementById("settingsUserEmail");
+
+  if (settingsUserName) settingsUserName.textContent = "Not logged in";
+  if (settingsUserEmail) settingsUserEmail.textContent = "Not available";
+}
+
+const settingsLogout = document.getElementById("settingsLogout");
+
+if (settingsLogout) {
+  settingsLogout.addEventListener("click", () => {
+    window.location.href = `${API_BASE_URL}/auth/logout`;
+  });
+}
+
+function closeAccountMenu() {
+  if (!accountMenu || !accountBtn) return;
+
+  accountMenu.classList.remove("open");
+  accountBtn.setAttribute("aria-expanded", "false");
+
+  const finishClose = () => {
+    if (!accountMenu.classList.contains("open")) {
+      accountMenu.hidden = true;
+    }
+
+    accountMenu.removeEventListener("transitionend", finishClose);
+  };
+
+  accountMenu.addEventListener("transitionend", finishClose);
+}
+
+if (accountBtn && accountMenu) {
+  accountBtn.addEventListener("click", () => {
+    if (!accountMenu.hidden) {
+      closeAccountMenu();
+      return;
+    }
+
+    accountMenu.hidden = false;
+    accountMenu.classList.add("open");
+    accountBtn.setAttribute("aria-expanded", "true");
+  });
+}
+
+if (accountLoginBtn) {
+  accountLoginBtn.addEventListener("click", () => {
+    window.location.href = `${API_BASE_URL}/auth/google`;
+  });
+}
+
+if (accountLogoutBtn) {
+  accountLogoutBtn.addEventListener("click", () => {
+    window.location.href = `${API_BASE_URL}/auth/logout`;
+  });
+}
+
+document.addEventListener("click", event => {
+  if (
+    accountMenu &&
+    accountBtn &&
+    !event.target.closest(".account-wrapper") &&
+    !accountMenu.hidden
+  ) {
+    closeAccountMenu();
+  }
+});
+
+// Check login status when the page loads
+checkAuthStatus();
+
+// CREATOR'S SHIELD THEME SETTINGS
+const themeSelect = document.getElementById("themeSelect");
+
+function applyTheme(theme) {
+  document.body.classList.toggle("light-theme", theme === "light");
+
+  if (themeSelect) {
+    themeSelect.value = theme;
+  }
+}
+
+const savedTheme = localStorage.getItem("creatorShieldTheme") || "dark";
+applyTheme(savedTheme);
+
+if (themeSelect) {
+  themeSelect.addEventListener("change", () => {
+    const selectedTheme = themeSelect.value;
+
+    localStorage.setItem("creatorShieldTheme", selectedTheme);
+    applyTheme(selectedTheme);
+
+    showToast(`${selectedTheme} theme applied`);
+  });
+}
+
+/* ==========================================
+   CREATOR'S SHIELD - ANALYTICS JS
+   Deployment-safe | Backend-ready
+========================================== */
+
+(function () {
+  "use strict";
+
+  function initAnalytics() {
+    const analytics = document.getElementById("analyticsPage");
+
+    if (!analytics || analytics.dataset.initialized === "true") {
+      return;
+    }
+
+    const tabs = analytics.querySelectorAll("[data-analytics-tab]");
+
+    const views = {
+      overview: analytics.querySelector("#overviewView"),
+      content: analytics.querySelector("#contentView"),
+      audience: analytics.querySelector("#audienceView")
+    };
+
+    const heading = analytics.querySelector("#analyticsHeading");
+    const description = analytics.querySelector("#analyticsDescription");
+
+    const platformFilter = analytics.querySelector("#analyticsPlatform");
+    const dateFilter = analytics.querySelector("#analyticsDate");
+
+    const headings = {
+      overview: [
+        "Performance Overview",
+        "A complete view of your content performance."
+      ],
+      content: [
+        "Content Performance",
+        "Detailed performance of your content across platforms."
+      ],
+      audience: [
+        "Audience Analytics",
+        "Understand who follows and watches your content."
+      ]
+    };
+
+    const analyticsState = {
+      platform: platformFilter?.value || "all",
+      dateRange: dateFilter?.value || "30"
+    };
+
+    function switchTab(tabName) {
+      if (!Object.prototype.hasOwnProperty.call(views, tabName)) {
+        return;
+      }
+
+      const selectedView = views[tabName];
+
+      if (!selectedView) {
+        console.warn("Analytics view missing:", tabName);
+        return;
+      }
+
+      Object.entries(views).forEach(([key, view]) => {
+        if (view) view.hidden = key !== tabName;
+      });
+
+      tabs.forEach(tab => {
+        const active = tab.dataset.analyticsTab === tabName;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+
+      if (heading) heading.textContent = headings[tabName][0];
+      if (description) description.textContent = headings[tabName][1];
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener("click", event => {
+        event.preventDefault();
+        switchTab(tab.dataset.analyticsTab);
+      });
+    });
+
+    function handleFilters() {
+      analyticsState.platform = platformFilter?.value || "all";
+      analyticsState.dateRange = dateFilter?.value || "30";
+
+      analytics.dispatchEvent(
+        new CustomEvent("creator-shield:analytics-filter-change", {
+          detail: { ...analyticsState }
+        })
+      );
+    }
+
+    platformFilter?.addEventListener("change", handleFilters);
+    dateFilter?.addEventListener("change", handleFilters);
+
+    analytics.getAnalyticsFilters = () => ({ ...analyticsState });
+    analytics.dataset.initialized = "true";
+
+    switchTab("overview");
+
+    console.log("Creator's Shield Analytics initialized.");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAnalytics, {
+      once: true
+    });
+  } else {
+    initAnalytics();
+  }
+})();
