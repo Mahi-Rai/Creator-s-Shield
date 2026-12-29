@@ -1550,3 +1550,79 @@ body.light-theme *::-webkit-scrollbar-thumb {
     align-items: flex-start;
   }
 }
+
+/* ==========================================
+   CREATOR'S SHIELD - ANALYTICS ENHANCEMENTS
+========================================== */
+
+.analytics-page {
+  box-sizing: border-box;
+}
+
+.analytics-page *,
+.analytics-page *::before,
+.analytics-page *::after {
+  box-sizing: border-box;
+}
+
+.analytics-empty {
+  min-height: 180px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  color: #8da4b8;
+  font-size: 13px;
+}
+
+.platform-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.platform-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #0c1b2b;
+  border: 1px solid #1a3449;
+  border-radius: 8px;
+  color: #eaf4ff;
+  font-size: 13px;
+}
+
+.status-connected {
+  color: #45d6a0;
+  font-size: 12px;
+}
+
+.status-pending {
+  color: #ffb86b;
+  font-size: 12px;
+}
+
+.analytics-table td[colspan] {
+  text-align: center;
+  padding: 24px;
+  color: #8da4b8;
+}
+
+.analytics-panel,
+.analytics-card {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .platform-status {
+    padding: 10px;
+  }
+
+  .analytics-header {
+    align-items: flex-start;
+  }
+}
