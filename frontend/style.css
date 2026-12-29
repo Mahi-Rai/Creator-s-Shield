@@ -1197,3 +1197,31 @@ nav button:hover,
   font-size: 13px;
   margin-top: 10px;
 }
+/* Slim and subtle page scrollbars */
+html {
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #29445a transparent;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Chrome, Edge and other WebKit browsers */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 6px;
+  height: 0;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: #29445a;
+  border-radius: 10px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: transparent;
+}
