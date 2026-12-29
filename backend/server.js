@@ -294,15 +294,16 @@ app.get("/api/auth/me", (req, res) => {
     }
   });
 });
-app.get("/auth/logout",(req,res,next) =>{
-  req.logout((err) =>{
-    if (err){
-    return next(err);
-  }
-req.session.destroy(()=>{
-  res.redirect("/");
-});
-});
+app.get("/auth/logout", (req, res, next) => {
+  req.logout((err) => {
+    if (err) {
+      return next(err);
+    }
+
+    req.session.destroy(() => {
+      res.redirect("https://mahi-rai.github.io/Creator-s-Shield/");
+    });
+  });
 });
 
 app.get("/auth/login-failed", (req, res) => {
