@@ -456,7 +456,73 @@ app.get("/api/instagram/accounts", async (req, res) => {
     });
   }
 });
+// Instagram profile analytics
+app.get("/api/instagram/profile", async (req, res) => {
+  try {
+    if (!req.isAuthenticated || !req.isAuthenticated()) {
+      return res.status(401).json({
+        error: "Please log in first"
+      });
+    }
 
+    const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+
+    if (!token) {
+      return res.status(500).json({
+        error: "Instagram access token is missing"
+      });
+    }
+
+    const accountsResponse = await fetch(
+      "https://graph.facebook.com/v27.0/me/assigned_instagram_accounts?fields=id,username",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const accountsData = await accountsResponse.json();
+
+    if (!accountsResponse.ok || !accountsData.data?.length) {
+      return res.status(400).json({
+        error: "Could not retrieve Instagram account",
+        details: accountsData
+      });
+    }
+
+    const accountId = accountsData.data[0].id;
+
+    const profileResponse = await fetch(
+      `https://graph.facebook.com/v27.0/${accountId}?fields=id,username,followers_count,media_count`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const profileData = await profileResponse.json();
+
+    if (!profileResponse.ok) {
+      return res.status(profileResponse.status).json({
+        error: "Instagram profile request failed",
+        details: profileData
+      });
+    }
+
+    res.json({
+      connected: true,
+      profile: profileData
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      error: "Instagram profile lookup failed",
+      details: error.message
+    });
+  }
+});
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, "0.0.0.0", () => {
