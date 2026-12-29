@@ -177,6 +177,7 @@ const videoInput = document.getElementById("videoInput");
 const uploadScreen = document.getElementById("uploadScreen");
 const videoSelected = document.getElementById("videoSelected");
 const videoPreview = document.getElementById("videoPreview");
+if (videoInput && uploadScreen && videoSelected && videoPreview) {
 
 function handleVideo(file) {
 
@@ -248,7 +249,7 @@ document.getElementById("continueAnalytics").addEventListener("click", () => {
 
   showToast("Cross-platform comparison opened");
 });
-
+}
 // SEARCH
 document.getElementById("search").addEventListener("input", event => {
 
