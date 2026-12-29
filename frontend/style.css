@@ -1248,3 +1248,73 @@ body::-webkit-scrollbar-track {
 *::-webkit-scrollbar-thumb:hover {
   background: #49647a !important;
 }
+/* EXPANDING ACCOUNT PROFILE CARD */
+
+.account-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.account-menu {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 280px;
+  min-height: 150px;
+  padding: 65px 18px 18px;
+  box-sizing: border-box;
+  background: #172331;
+  border: 1px solid #29445a;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  transform: scale(0.75);
+  transform-origin: top right;
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.account-menu.open {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.account-menu p {
+  margin: 0 0 7px;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+#accountName {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+#accountEmail {
+  color: #9aabba;
+  font-size: 12px;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+
+.account-menu button {
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #263b50;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-menu button:hover {
+  background: #34516b;
+}
+
+.account-menu button[hidden] {
+  display: none;
+}
