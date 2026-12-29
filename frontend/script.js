@@ -810,10 +810,7 @@ accountBtn.addEventListener("click", () => {
 
   accountMenu.hidden = false;
 
-  requestAnimationFrame(() => {
-    accountMenu.classList.add("open");
-  });
-
+accountMenu.classList.add("open");
   accountBtn.setAttribute("aria-expanded", "true");
 });
 
