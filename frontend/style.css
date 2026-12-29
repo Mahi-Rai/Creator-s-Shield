@@ -1249,13 +1249,13 @@ body::-webkit-scrollbar-track {
   background: #49647a !important;
 }
 /* EXPANDING ACCOUNT PROFILE CARD */
-
 .account-wrapper {
   position: relative;
   display: flex;
   align-items: center;
+  flex-shrink: 0;
+  z-index: 1001;
 }
-
 .account-menu {
   position: absolute;
   top: 0;
