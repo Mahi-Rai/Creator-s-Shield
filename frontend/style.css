@@ -1225,3 +1225,26 @@ html::-webkit-scrollbar-track,
 body::-webkit-scrollbar-track {
   background: transparent;
 }
+/* Force thin scrollbars across the page */
+* {
+  scrollbar-width: thin !important;
+  scrollbar-color: #29445a transparent !important;
+}
+
+*::-webkit-scrollbar {
+  width: 5px !important;
+  height: 5px !important;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #29445a !important;
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #49647a !important;
+}
