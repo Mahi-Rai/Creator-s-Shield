@@ -284,7 +284,23 @@ app.get("/api/youtube/analytics", async (req, res) => {
     });
 }
 });
+// Check current login status
+app.get("/api/auth/me", (req, res) => {
+  if (!req.isAuthenticated || !req.isAuthenticated()) {
+    return res.status(401).json({
+      authenticated: false
+    });
+  }
 
+  res.json({
+    authenticated: true,
+    user: {
+      id: req.user.id,
+      name: req.user.name,
+      email: req.user.email
+    }
+  });
+});
 app.get("/auth/logout",(req,res,next) =>{
   req.logout((err) =>{
     if (err){
