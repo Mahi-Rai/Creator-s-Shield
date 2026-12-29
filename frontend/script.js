@@ -48,6 +48,9 @@ if (aiAssistantPage) {
 if (communityPage) {
   communityPage.hidden = true;
 }
+  const settingsPage = document.getElementById("settingsPage");
+if (settingsPage) settingsPage.hidden = true;
+  
 if (page === "Community") {
   dashboardSections.forEach(section => {
     if (section) section.hidden = true;
@@ -76,6 +79,22 @@ if (page === "AI Assistant") {
   document.getElementById("title").textContent = "Creator's AI";
   document.getElementById("subtitle").textContent =
     "Your personal creative assistant";
+
+  return;
+}
+  if (page === "Settings") {
+  dashboardSections.forEach(section => {
+    if (section) section.hidden = true;
+  });
+
+  if (analyticsPage) analyticsPage.hidden = true;
+  if (communityPage) communityPage.hidden = true;
+  if (aiAssistantPage) aiAssistantPage.hidden = true;
+  if (settingsPage) settingsPage.hidden = false;
+
+  document.getElementById("title").textContent = "Settings";
+  document.getElementById("subtitle").textContent =
+    "Manage your account and Creator's Shield preferences";
 
   return;
 }
@@ -110,6 +129,28 @@ if (page === "AI Assistant") {
     showToast(page + " selected");
   }
 }
+
+// SETTINGS TAB SWITCHING
+document.querySelectorAll(".settings-tab").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".settings-tab").forEach(tab => {
+      tab.classList.toggle("active", tab === button);
+    });
+
+    document.querySelectorAll(".settings-panel").forEach(panel => {
+      panel.hidden = true;
+    });
+
+    const selectedPanel = document.getElementById(
+      `settings-${button.dataset.settingsTab}`
+    );
+
+    if (selectedPanel) {
+      selectedPanel.hidden = false;
+    }
+  });
+});
+
 
 // NAVIGATION BUTTONS
 document.querySelectorAll("[data-page]").forEach(button => {
@@ -858,6 +899,18 @@ function showLoggedInState(user) {
 
   accountLoginBtn.hidden = true;
   accountLogoutBtn.hidden = false;
+  
+const settingsUserName = document.getElementById("settingsUserName");
+const settingsUserEmail = document.getElementById("settingsUserEmail");
+
+if (settingsUserName) {
+  settingsUserName.textContent = user.name || user.displayName || "User";
+}
+
+if (settingsUserEmail) {
+  settingsUserEmail.textContent = user.email || "Not available";
+}
+
 }
 
 function showLoggedOutState() {
@@ -869,6 +922,15 @@ function showLoggedOutState() {
 
   accountLoginBtn.hidden = false;
   accountLogoutBtn.hidden = true;
+  
+const settingsLogout = document.getElementById("settingsLogout");
+
+if (settingsLogout) {
+  settingsLogout.addEventListener("click", () => {
+    window.location.href = `${API_BASE_URL}/auth/logout`;
+  });
+}
+
 }
 
 function closeAccountMenu() {
@@ -916,3 +978,32 @@ document.addEventListener("click", (event) => {
 
 // Check login status when the page loads
 checkAuthStatus();
+
+// CREATOR'S SHIELD THEME SETTINGS
+const themeSelect = document.getElementById("themeSelect");
+
+function applyTheme(theme) {
+  document.body.classList.toggle("light-theme", theme === "light");
+
+  if (themeSelect) {
+    themeSelect.value = theme;
+  }
+}
+
+// Restore previously selected theme
+const savedTheme = localStorage.getItem("creatorShieldTheme") || "dark";
+applyTheme(savedTheme);
+
+// Save and apply new theme
+if (themeSelect) {
+  themeSelect.addEventListener("change", () => {
+    const selectedTheme = themeSelect.value;
+
+    localStorage.setItem("creatorShieldTheme", selectedTheme);
+    applyTheme(selectedTheme);
+
+    if (typeof showToast === "function") {
+      showToast(`${selectedTheme} theme applied`);
+    }
+  });
+}
