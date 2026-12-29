@@ -1318,3 +1318,19 @@ body::-webkit-scrollbar-track {
 .account-menu button[hidden] {
   display: none;
 }
+/* DASHBOARD: live Instagram account summary */
+.card .instagram-extra {
+  display: block;
+  margin-top: 8px;
+  color: #9db2c4;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.card[data-platform="instagram"] strong {
+  display: block;
+  color: var(--green);
+  font-size: 11px;
+  margin-top: 2px;
+}
