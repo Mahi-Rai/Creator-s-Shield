@@ -913,6 +913,7 @@ if (settingsUserEmail) {
 
 }
 
+
 function showLoggedOutState() {
   accountBtn.textContent = "Login";
   accountBtn.title = "Login";
@@ -923,6 +924,19 @@ function showLoggedOutState() {
   accountLoginBtn.hidden = false;
   accountLogoutBtn.hidden = true;
   
+const settingsUserName = document.getElementById("settingsUserName");
+const settingsUserEmail = document.getElementById("settingsUserEmail");
+
+if (settingsUserName) {
+  settingsUserName.textContent = "Not logged in";
+}
+
+if (settingsUserEmail) {
+  settingsUserEmail.textContent = "Not available";
+}
+
+}
+
 const settingsLogout = document.getElementById("settingsLogout");
 
 if (settingsLogout) {
@@ -931,7 +945,6 @@ if (settingsLogout) {
   });
 }
 
-}
 
 function closeAccountMenu() {
   accountMenu.classList.remove("open");
