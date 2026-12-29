@@ -231,142 +231,225 @@ document.getElementById("notify").addEventListener("click", () => {
 
 // BACKEND CONNECTION
 
+
 async function loadDashboard() {
+  const formatCount = (value) =>
+    new Intl.NumberFormat("en", {
+      notation: "compact",
+      maximumFractionDigits: 1
+    }).format(Number(value || 0));
+
+  const setCardState = (card, title, subtitle, detail = "") => {
+    if (!card) return;
+    card.querySelector("h2").textContent = title;
+    card.querySelector("p").textContent = subtitle;
+    const strong = card.querySelector("strong");
+    if (strong) strong.textContent = detail;
+  };
+
+  // YOUTUBE DASHBOARD DATA
   try {
     const response = await fetch(
       `${API_BASE_URL}/api/youtube/analytics`,
-      {
-        credentials: "include"
-      }
+      { credentials: "include" }
     );
 
     if (!response.ok) {
-      throw new Error("YouTube API error: " + response.status);
+      throw new Error(`YouTube API error: ${response.status}`);
     }
 
     const data = await response.json();
-
-    console.log("YouTube data:", data);
-
-    // YouTube dashboard card
     const youtubeCard = document.querySelector(
       '.card[data-platform="youtube"]'
     );
 
-    if (!youtubeCard) {
-      throw new Error("YouTube card not found");
+    if (youtubeCard) {
+      const totalViews = Number(data.channel?.totalViews || 0);
+      const subscribers = Number(data.channel?.subscribers || 0);
+
+      setCardState(
+        youtubeCard,
+        formatCount(totalViews),
+        "Total channel views",
+        `${formatCount(subscribers)} subscribers`
+      );
     }
 
-    const totalViews = Number(data.channel.totalViews || 0);
-    const subscribers = Number(data.channel.subscribers || 0);
-
-    // Number formatting
-    const formatCount = (number) =>
-      new Intl.NumberFormat("en", {
-        notation: "compact",
-        maximumFractionDigits: 1
-      }).format(number);
-
-    // Update card values
-    youtubeCard.querySelector("h2").textContent =
-      formatCount(totalViews);
-
-    youtubeCard.querySelector("p").textContent = "Total Views";
-
-    youtubeCard.querySelector("strong").textContent =
-      formatCount(subscribers) + " Subscribers";
-
-    // Store data for other dashboard sections
     window.youtubeAnalyticsData = data;
-    // Update YouTube graph with real analytics data
-// Dynamic YouTube graph
-// YouTube Performance Chart
-const rows = [...(data.analytics?.rows || [])]
-  .sort((a, b) => a[0].localeCompare(b[0]));
 
-const labels = rows.map(row => {
-  const date = new Date(row[0] + "T00:00:00");
-  return date.toLocaleDateString("en-IN", {
-    day: "numeric",
-    month: "short"
-  });
-});
+    const rows = [...(data.analytics?.rows || [])]
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
 
-const views = rows.map(row => Number(row[1] || 0));
+    const labels = rows.map(row => {
+      const date = new Date(`${row[0]}T00:00:00`);
+      return date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short"
+      });
+    });
 
-const canvas = document.getElementById("performanceChart");
+    const views = rows.map(row => Number(row[1] || 0));
+    const canvas = document.getElementById("performanceChart");
 
-if (canvas && typeof Chart !== "undefined") {
-
-  if (window.performanceChartInstance) {
-    window.performanceChartInstance.destroy();
-  }
-
-  window.performanceChartInstance = new Chart(canvas, {
-    type: "line",
-
-    data: {
-      labels: labels,
-
-      datasets: [{
-        label: "YouTube Views",
-        data: views,
-        borderColor: "#ff713e",
-        backgroundColor: "rgba(255, 113, 62, 0.15)",
-        borderWidth: 3,
-        fill: true,
-        tension: 0.4,
-        pointRadius: 4,
-        pointBackgroundColor: "#ff713e"
-      }]
-    },
-
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-
-      scales: {
-        y: {
-          beginAtZero: true,
-          ticks: {
-            precision: 0,
-            color: "#8da4b8"
-          },
-          grid: {
-            color: "rgba(141,164,184,0.15)"
-          }
-        },
-
-        x: {
-          ticks: {
-            color: "#8da4b8"
-          },
-          grid: {
-            display: false
-          }
-        }
-      },
-
-      plugins: {
-        legend: {
-          labels: {
-            color: "#ffffff"
-          }
-        }
+    if (canvas && typeof Chart !== "undefined") {
+      if (window.performanceChartInstance) {
+        window.performanceChartInstance.destroy();
       }
-    }
-  });
-}
-    console.log("YouTube dashboard updated successfully");
 
+      window.performanceChartInstance = new Chart(canvas, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "YouTube views",
+            data: views,
+            borderColor: "#ff713e",
+            backgroundColor: "rgba(255, 113, 62, 0.15)",
+            borderWidth: 3,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3,
+            pointBackgroundColor: "#ff713e"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: "#8da4b8" },
+              grid: { color: "rgba(141,164,184,0.15)" }
+            },
+            x: {
+              ticks: { color: "#8da4b8" },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: {
+              labels: { color: "#ffffff" }
+            }
+          }
+        }
+      });
+    }
   } catch (error) {
-    console.error("Dashboard error:", error);
-    showToast("YouTube data could not be displayed");
+    console.error("YouTube dashboard error:", error);
+    const youtubeCard = document.querySelector(
+      '.card[data-platform="youtube"]'
+    );
+    setCardState(
+      youtubeCard,
+      "--",
+      "YouTube unavailable",
+      "Check Google login"
+    );
+  }
+
+  // INSTAGRAM DASHBOARD DATA
+  try {
+    const [profileResponse, insightsResponse] = await Promise.all([
+      fetch(`${API_BASE_URL}/api/instagram/profile`, {
+        credentials: "include"
+      }),
+      fetch(`${API_BASE_URL}/api/instagram/insights`, {
+        credentials: "include"
+      })
+    ]);
+
+    if (!profileResponse.ok) {
+      throw new Error(`Instagram profile error: ${profileResponse.status}`);
+    }
+
+    const profileData = await profileResponse.json();
+    const profile = profileData.profile || {};
+    const instagramCard = document.querySelector(
+      '.card[data-platform="instagram"]'
+    );
+
+    let reach = null;
+    let views = null;
+    let interactions = null;
+
+    if (insightsResponse.ok) {
+      const insightsData = await insightsResponse.json();
+      const metrics = insightsData.insights || [];
+
+      const metricValue = name => {
+        const metric = metrics.find(item => item.name === name);
+        return metric?.total_value?.value ?? null;
+      };
+
+      reach = metricValue("reach");
+      views = metricValue("views");
+      interactions = metricValue("total_interactions");
+    } else {
+      console.warn(
+        "Instagram insights unavailable:",
+        insightsResponse.status
+      );
+    }
+
+    if (instagramCard) {
+      const detail = reach === null
+        ? "Account connected"
+        : `Daily reach: ${formatCount(reach)}`;
+
+      setCardState(
+        instagramCard,
+        formatCount(profile.followers_count),
+        "Instagram followers",
+        detail
+      );
+
+      let extra = instagramCard.querySelector(".instagram-extra");
+
+      if (!extra) {
+        extra = document.createElement("small");
+        extra.className = "instagram-extra";
+        instagramCard.appendChild(extra);
+      }
+
+      const extraParts = [];
+
+      if (views !== null) {
+        extraParts.push(`Daily views: ${formatCount(views)}`);
+      }
+
+      if (interactions !== null) {
+        extraParts.push(`Interactions: ${formatCount(interactions)}`);
+      }
+
+      extra.textContent = extraParts.join(" · ") ||
+        `${formatCount(profile.media_count)} posts`;
+    }
+
+    window.instagramDashboardData = {
+      profile,
+      reach,
+      views,
+      interactions
+    };
+  } catch (error) {
+    console.error("Instagram dashboard error:", error);
+
+    const instagramCard = document.querySelector(
+      '.card[data-platform="instagram"]'
+    );
+
+    setCardState(
+      instagramCard,
+      "Not connected",
+      "Instagram unavailable",
+      "Check Google login and Meta access"
+    );
+
+    const extra = instagramCard?.querySelector(".instagram-extra");
+    if (extra) extra.textContent = "";
   }
 }
-
 loadDashboard();
-
 
 /* =================================
    COMMUNITY PAGE NAVIGATION
