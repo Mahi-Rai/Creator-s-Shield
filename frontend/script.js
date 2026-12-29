@@ -1,4 +1,3 @@
-
 const toast = document.getElementById("toast");
 
 let timer;
@@ -183,7 +182,6 @@ if (notifyButton) {
 }
 
 // BACKEND CONNECTION
-
 async function loadDashboard() {
   const formatCount = value =>
     new Intl.NumberFormat("en", {
@@ -404,6 +402,9 @@ async function loadDashboard() {
       "Check account connection"
     );
   }
+
+  // Refresh Analytics after connected-platform requests finish.
+  window.dispatchEvent(new Event("creator-shield:data-updated"));
 }
 
 // Load dashboard data
@@ -426,10 +427,7 @@ if (communityPage) {
   // Existing Community page handlers remain below.
 }
 
-// ===============================
 // CREATOR'S AI
-// ===============================
-
 let aiConversationId = null;
 
 const aiSendBtn = document.getElementById("aiSendBtn");
@@ -450,7 +448,7 @@ function addAIMessage(message, sender) {
 async function sendAIMessage() {
   const query = aiUserInput?.value.trim();
 
-  if (!query || aiSendBtn.disabled) return;
+  if (!query || !aiSendBtn || aiSendBtn.disabled) return;
 
   addAIMessage(query, "user");
   aiUserInput.value = "";
@@ -517,10 +515,7 @@ if (aiSendBtn && aiUserInput) {
   });
 }
 
-// ===============================
 // CREATOR'S SHIELD ACCOUNT MENU
-// ===============================
-
 const accountBtn = document.getElementById("accountBtn");
 const accountMenu = document.getElementById("accountMenu");
 const accountName = document.getElementById("accountName");
@@ -687,114 +682,400 @@ if (themeSelect) {
 }
 
 /* ==========================================
-   CREATOR'S SHIELD - ANALYTICS JS
-   Deployment-safe | Backend-ready
+   CREATOR'S SHIELD - ANALYTICS
+   Uses data returned by existing APIs.
 ========================================== */
 
 (function () {
   "use strict";
 
-  function initAnalytics() {
-    const analytics = document.getElementById("analyticsPage");
+  const analyticsPage = document.getElementById("analyticsPage");
+  if (!analyticsPage) return;
 
-    if (!analytics || analytics.dataset.initialized === "true") {
+  const views = {
+    overview: document.getElementById("overviewView"),
+    content: document.getElementById("contentView"),
+    audience: document.getElementById("audienceView")
+  };
+
+  const heading = document.getElementById("analyticsHeading");
+  const description = document.getElementById("analyticsDescription");
+  const platformFilter = document.getElementById("analyticsPlatform");
+  const dateFilter = document.getElementById("analyticsDate");
+
+  const tabCopy = {
+    overview: [
+      "Performance Overview",
+      "A complete view of your content performance."
+    ],
+    content: [
+      "Content Performance",
+      "Detailed performance of your content across platforms."
+    ],
+    audience: [
+      "Audience Analytics",
+      "Understand who follows and watches your content."
+    ]
+  };
+
+  function selectedPlatform() {
+    return platformFilter?.value || "all";
+  }
+
+  function selectedDays() {
+    return Number(dateFilter?.value || 30);
+  }
+
+  function numberOrNull(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function displayNumber(value) {
+    if (value === null || value === undefined) return "Not available";
+    return Number(value).toLocaleString("en-IN");
+  }
+
+  function setText(selector, value) {
+    analyticsPage.querySelectorAll(selector).forEach(element => {
+      element.textContent = value;
+    });
+  }
+
+  function youtubeData() {
+    return window.youtubeAnalyticsData || null;
+  }
+
+  function instagramData() {
+    return window.instagramAnalyticsData || null;
+  }
+
+  function youtubeViews() {
+    return numberOrNull(youtubeData()?.channel?.totalViews);
+  }
+
+  function youtubeSubscribers() {
+    return numberOrNull(youtubeData()?.channel?.subscribers);
+  }
+
+  function instagramFollowers() {
+    return numberOrNull(instagramData()?.profile?.profile?.followers_count);
+  }
+
+  function instagramViews() {
+    return numberOrNull(instagramData()?.views);
+  }
+
+  function instagramReach() {
+    return numberOrNull(instagramData()?.reach);
+  }
+
+  function instagramInteractions() {
+    return numberOrNull(instagramData()?.interactions);
+  }
+
+  function metricFor(platform, metric) {
+    if (platform === "youtube") {
+      if (metric === "views") return youtubeViews();
+      if (metric === "followers") return youtubeSubscribers();
+      return null;
+    }
+
+    if (platform === "instagram") {
+      if (metric === "views") return instagramViews();
+      if (metric === "followers") return instagramFollowers();
+      if (metric === "reach") return instagramReach();
+      if (metric === "engagement") return instagramInteractions();
+      return null;
+    }
+
+    if (platform === "facebook" || platform === "x") return null;
+
+    const values = [
+      metricFor("youtube", metric),
+      metricFor("instagram", metric)
+    ].filter(value => value !== null);
+
+    if (!values.length) return null;
+    return values.reduce((total, value) => total + value, 0);
+  }
+
+  function renderMetricCards() {
+    const platform = selectedPlatform();
+
+    ["views", "engagement", "followers", "likes", "comments", "shares"].forEach(metric => {
+      setText(`[data-metric="${metric}"]`, displayNumber(metricFor(platform, metric)));
+
+      const change = analyticsPage.querySelector(`[data-change="${metric}"]`);
+      if (change) {
+        change.textContent = metricFor(platform, metric) === null
+          ? "Not available from connected API"
+          : "Connected platform data";
+      }
+    });
+
+    ["likes", "comments", "shares"].forEach(metric => {
+      setText(`[data-breakdown="${metric}"]`, "Not available");
+    });
+  }
+
+  function renderPlatformStatus() {
+    const statuses = {
+      youtube: youtubeData() ? "Connected" : "Unavailable",
+      instagram: instagramData() ? "Connected" : "Unavailable",
+      facebook: "Not Connected",
+      x: "Not Connected"
+    };
+
+    Object.entries(statuses).forEach(([platform, status]) => {
+      setText(`[data-platform-status="${platform}"]`, status);
+
+      const element = analyticsPage.querySelector(
+        `[data-platform-status="${platform}"]`
+      );
+
+      if (element) {
+        element.classList.toggle("status-connected", status === "Connected");
+        element.classList.toggle("status-pending", status !== "Connected");
+      }
+    });
+  }
+
+  function filteredYouTubeRows() {
+    const rows = [...(youtubeData()?.analytics?.rows || [])]
+      .filter(row => Array.isArray(row) && row.length >= 2)
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+
+    const days = selectedDays();
+
+    if (!rows.length || !Number.isFinite(days) || days >= 365) {
+      return rows;
+    }
+
+    const latestDate = new Date(`${rows[rows.length - 1][0]}T00:00:00`);
+
+    if (Number.isNaN(latestDate.getTime())) return rows;
+
+    const cutoff = new Date(latestDate);
+    cutoff.setDate(cutoff.getDate() - days + 1);
+
+    return rows.filter(row => {
+      const date = new Date(`${row[0]}T00:00:00`);
+      return !Number.isNaN(date.getTime()) &&
+        date >= cutoff &&
+        date <= latestDate;
+    });
+  }
+
+  function renderPerformanceChart() {
+    const container = document.getElementById("analyticsPerformanceChart");
+    if (!container) return;
+
+    if (window.analyticsPerformanceChart) {
+      window.analyticsPerformanceChart.destroy();
+      window.analyticsPerformanceChart = null;
+    }
+
+    container.innerHTML = "";
+
+    const platform = selectedPlatform();
+
+    if (platform === "instagram") {
+      container.textContent =
+        "Historical Instagram performance data is not available from the current API response.";
       return;
     }
 
-    const tabs = analytics.querySelectorAll("[data-analytics-tab]");
-
-    const views = {
-      overview: analytics.querySelector("#overviewView"),
-      content: analytics.querySelector("#contentView"),
-      audience: analytics.querySelector("#audienceView")
-    };
-
-    const heading = analytics.querySelector("#analyticsHeading");
-    const description = analytics.querySelector("#analyticsDescription");
-
-    const platformFilter = analytics.querySelector("#analyticsPlatform");
-    const dateFilter = analytics.querySelector("#analyticsDate");
-
-    const headings = {
-      overview: [
-        "Performance Overview",
-        "A complete view of your content performance."
-      ],
-      content: [
-        "Content Performance",
-        "Detailed performance of your content across platforms."
-      ],
-      audience: [
-        "Audience Analytics",
-        "Understand who follows and watches your content."
-      ]
-    };
-
-    const analyticsState = {
-      platform: platformFilter?.value || "all",
-      dateRange: dateFilter?.value || "30"
-    };
-
-    function switchTab(tabName) {
-      if (!Object.prototype.hasOwnProperty.call(views, tabName)) {
-        return;
-      }
-
-      const selectedView = views[tabName];
-
-      if (!selectedView) {
-        console.warn("Analytics view missing:", tabName);
-        return;
-      }
-
-      Object.entries(views).forEach(([key, view]) => {
-        if (view) view.hidden = key !== tabName;
-      });
-
-      tabs.forEach(tab => {
-        const active = tab.dataset.analyticsTab === tabName;
-        tab.classList.toggle("active", active);
-        tab.setAttribute("aria-selected", String(active));
-      });
-
-      if (heading) heading.textContent = headings[tabName][0];
-      if (description) description.textContent = headings[tabName][1];
+    if (platform === "facebook" || platform === "x") {
+      container.textContent =
+        "Connect this platform to view performance data.";
+      return;
     }
 
-    tabs.forEach(tab => {
-      tab.addEventListener("click", event => {
-        event.preventDefault();
-        switchTab(tab.dataset.analyticsTab);
-      });
-    });
+    const rows = filteredYouTubeRows();
 
-    function handleFilters() {
-      analyticsState.platform = platformFilter?.value || "all";
-      analyticsState.dateRange = dateFilter?.value || "30";
-
-      analytics.dispatchEvent(
-        new CustomEvent("creator-shield:analytics-filter-change", {
-          detail: { ...analyticsState }
-        })
-      );
+    if (!rows.length) {
+      container.textContent =
+        "No historical YouTube performance data available.";
+      return;
     }
 
-    platformFilter?.addEventListener("change", handleFilters);
-    dateFilter?.addEventListener("change", handleFilters);
+    if (typeof Chart === "undefined") {
+      container.textContent = "Chart library is not available.";
+      return;
+    }
 
-    analytics.getAnalyticsFilters = () => ({ ...analyticsState });
-    analytics.dataset.initialized = "true";
+    const canvas = document.createElement("canvas");
+    canvas.id = "analyticsPerformanceCanvas";
+    container.appendChild(canvas);
 
-    switchTab("overview");
+    const labels = rows.map(row => {
+      const date = new Date(`${row[0]}T00:00:00`);
 
-    console.log("Creator's Shield Analytics initialized.");
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initAnalytics, {
-      once: true
+      return Number.isNaN(date.getTime())
+        ? String(row[0])
+        : date.toLocaleDateString("en-IN", {
+            day: "numeric",
+            month: "short"
+          });
     });
-  } else {
-    initAnalytics();
+
+    const values = rows.map(row => Number(row[1]) || 0);
+
+    window.analyticsPerformanceChart = new Chart(canvas, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "YouTube views",
+          data: values,
+          borderColor: "#ff713e",
+          backgroundColor: "rgba(255, 113, 62, 0.15)",
+          borderWidth: 3,
+          fill: true,
+          tension: 0.35,
+          pointRadius: 3,
+          pointBackgroundColor: "#ff713e"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 }
+          }
+        }
+      }
+    });
   }
+
+  function renderTopContentUnavailable() {
+    const topContentTable = document.getElementById("topContentTable");
+    const rankingTable = document.getElementById("contentRankingTable");
+
+    if (topContentTable) {
+      topContentTable.innerHTML =
+        '<tr><td colspan="5">Content-level analytics are not provided by the current API response.</td></tr>';
+    }
+
+    if (rankingTable) {
+      rankingTable.innerHTML =
+        '<tr><td colspan="6">Content-level analytics are not provided by the current API response.</td></tr>';
+    }
+  }
+
+  function renderContentView() {
+    ["posts", "views", "engagement", "bestContent"].forEach(metric => {
+      setText(`[data-content-metric="${metric}"]`, "Not available");
+    });
+
+    const contentType = document.getElementById("contentTypeBreakdown");
+
+    if (contentType) {
+      contentType.querySelectorAll("b").forEach(item => {
+        item.textContent = "Not available";
+      });
+    }
+
+    setText("#audienceRetention", "Not available");
+
+    const retentionProgress = document.getElementById("retentionProgress");
+
+    if (retentionProgress) {
+      retentionProgress.style.width = "0%";
+    }
+
+    renderTopContentUnavailable();
+  }
+
+  function renderAudienceView() {
+    const platform = selectedPlatform();
+    const followers = metricFor(platform, "followers");
+    const reach = metricFor(platform, "reach");
+
+    setText(
+      '[data-audience-metric="followers"]',
+      displayNumber(followers)
+    );
+
+    setText(
+      '[data-audience-metric="newFollowers"]',
+      "Not available"
+    );
+
+    setText(
+      '[data-audience-metric="viewDuration"]',
+      "Not available"
+    );
+
+    setText(
+      '[data-audience-metric="reach"]',
+      displayNumber(reach)
+    );
+
+    const audienceChart = document.getElementById("audienceGrowthChart");
+
+    if (audienceChart) {
+      audienceChart.textContent =
+        "Historical follower growth data is not available from the current API response.";
+    }
+
+    [
+      "ageDistribution",
+      "genderDistribution",
+      "countryDistribution",
+      "cityDistribution"
+    ].forEach(id => {
+      const element = document.getElementById(id);
+
+      if (element) {
+        element.querySelectorAll("b").forEach(value => {
+          value.textContent = "Not available";
+        });
+      }
+    });
+  }
+
+  function renderAll() {
+    renderMetricCards();
+    renderPlatformStatus();
+    renderPerformanceChart();
+    renderContentView();
+    renderAudienceView();
+  }
+
+  function switchTab(tabName) {
+    if (!Object.prototype.hasOwnProperty.call(views, tabName)) return;
+
+    Object.entries(views).forEach(([name, view]) => {
+      if (view) view.hidden = name !== tabName;
+    });
+
+    analyticsPage.querySelectorAll("[data-analytics-tab]").forEach(tab => {
+      const active = tab.dataset.analyticsTab === tabName;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", String(active));
+    });
+
+    if (heading) heading.textContent = tabCopy[tabName][0];
+    if (description) description.textContent = tabCopy[tabName][1];
+  }
+
+  analyticsPage.querySelectorAll("[data-analytics-tab]").forEach(tab => {
+    tab.addEventListener("click", event => {
+      event.preventDefault();
+      switchTab(tab.dataset.analyticsTab);
+    });
+  });
+
+  platformFilter?.addEventListener("change", renderAll);
+  dateFilter?.addEventListener("change", renderAll);
+
+  window.addEventListener("creator-shield:data-updated", renderAll);
+
+  switchTab("overview");
+  renderAll();
 })();
