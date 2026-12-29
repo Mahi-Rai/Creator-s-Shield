@@ -456,6 +456,106 @@
         </div>
 
       </section>
+      
+<!-- SETTINGS PAGE -->
+<section id="settingsPage" hidden>
+  <div class="settings-header">
+    <h1>Settings</h1>
+    <p>Manage your account and Creator's Shield preferences.</p>
+  </div>
+
+  <div class="settings-layout">
+    <div class="settings-nav">
+      <button class="settings-tab active" data-settings-tab="profile">Account & Profile</button>
+      <button class="settings-tab" data-settings-tab="platforms">Connected Platforms</button>
+      <button class="settings-tab" data-settings-tab="ai">AI Assistant</button>
+      <button class="settings-tab" data-settings-tab="security">Privacy & Security</button>
+      <button class="settings-tab" data-settings-tab="appearance">Appearance</button>
+    </div>
+
+    <div class="settings-content">
+
+      <div class="settings-panel" id="settings-profile">
+        <h2>Account & Profile</h2>
+        <p>Your account information.</p>
+        <div class="settings-item">
+          <span>Account Name</span>
+          <strong id="settingsUserName">Loading...</strong>
+        </div>
+        <div class="settings-item">
+          <span>Email Address</span>
+          <strong id="settingsUserEmail">Loading...</strong>
+        </div>
+      </div>
+
+      <div class="settings-panel" id="settings-platforms" hidden>
+        <h2>Connected Platforms</h2>
+        <p>Manage your social media connections.</p>
+        <div class="settings-item">
+          <span>YouTube</span>
+          <strong>Connected through Google Login</strong>
+        </div>
+        <div class="settings-item">
+          <span>Instagram</span>
+          <strong>Connected through Meta API</strong>
+        </div>
+        <div class="settings-item">
+          <span>Facebook</span>
+          <strong>Not connected</strong>
+        </div>
+        <div class="settings-item">
+          <span>X</span>
+          <strong>Not connected</strong>
+        </div>
+      </div>
+
+      <div class="settings-panel" id="settings-ai" hidden>
+        <h2>AI Assistant Settings</h2>
+        <p>Manage your Creator's AI experience.</p>
+        <div class="settings-item">
+          <span>AI Assistant</span>
+          <strong>Creator's AI</strong>
+        </div>
+        <div class="settings-item">
+          <span>Service</span>
+          <strong>Powered by Dify</strong>
+        </div>
+        <p class="settings-note">More AI preferences will be available in future updates.</p>
+      </div>
+
+      <div class="settings-panel" id="settings-security" hidden>
+        <h2>Privacy & Security</h2>
+        <p>Manage your account security.</p>
+        <div class="settings-item">
+          <span>Login Method</span>
+          <strong>Google Authentication</strong>
+        </div>
+        <div class="settings-item">
+          <span>Account Session</span>
+          <strong>Managed by Google Login</strong>
+        </div>
+        <button id="settingsLogout" class="settings-action">Log Out</button>
+      </div>
+
+      <div class="settings-panel" id="settings-appearance" hidden>
+        <h2>Appearance</h2>
+        <p>Customize how Creator's Shield looks.</p>
+        <div class="settings-item">
+          <div>
+            <strong>Theme</strong>
+            <small>Choose your preferred appearance.</small>
+          </div>
+          <select id="themeSelect">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 <!-- CREATOR'S AI CHAT PAGE -->
 <section id="aiAssistantPage" hidden>
   <div class="ai-header">
