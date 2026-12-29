@@ -730,3 +730,87 @@ if (aiSendBtn && aiUserInput) {
     }
   });
 }
+// ===============================
+// Creator's Shield Account Menu
+// ===============================
+
+const accountBtn = document.getElementById("accountBtn");
+const accountMenu = document.getElementById("accountMenu");
+const accountName = document.getElementById("accountName");
+const accountEmail = document.getElementById("accountEmail");
+const accountLoginBtn = document.getElementById("accountLoginBtn");
+const accountLogoutBtn = document.getElementById("accountLogoutBtn");
+
+async function checkAuthStatus() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      method: "GET",
+      credentials: "include"
+    });
+
+    if (!response.ok) {
+      showLoggedOutState();
+      return;
+    }
+
+    const data = await response.json();
+
+    if (data.authenticated && data.user) {
+      showLoggedInState(data.user);
+    } else {
+      showLoggedOutState();
+    }
+  } catch (error) {
+    console.error("Account status error:", error);
+    showLoggedOutState();
+  }
+}
+
+function showLoggedInState(user) {
+  accountBtn.textContent = (user.name || "Account").trim().charAt(0).toUpperCase();
+  accountBtn.title = user.name || "Account";
+
+  accountName.textContent = `Logged in as ${user.name || "User"}`;
+  accountEmail.textContent = user.email || "";
+
+  accountLoginBtn.hidden = true;
+  accountLogoutBtn.hidden = false;
+}
+
+function showLoggedOutState() {
+  accountBtn.textContent = "Login";
+  accountBtn.title = "Login";
+
+  accountName.textContent = "You are not logged in";
+  accountEmail.textContent = "";
+
+  accountLoginBtn.hidden = false;
+  accountLogoutBtn.hidden = true;
+}
+
+accountBtn.addEventListener("click", () => {
+  const isOpen = !accountMenu.hidden;
+  accountMenu.hidden = isOpen;
+  accountBtn.setAttribute("aria-expanded", String(!isOpen));
+});
+
+accountLoginBtn.addEventListener("click", () => {
+  window.location.href = `${API_BASE_URL}/auth/google`;
+});
+
+accountLogoutBtn.addEventListener("click", () => {
+  window.location.href = `${API_BASE_URL}/auth/logout`;
+});
+
+document.addEventListener("click", (event) => {
+  if (
+    !event.target.closest(".account-wrapper") &&
+    !accountMenu.hidden
+  ) {
+    accountMenu.hidden = true;
+    accountBtn.setAttribute("aria-expanded", "false");
+  }
+});
+
+// Check login status when the page loads
+checkAuthStatus();
