@@ -1,800 +1,1291 @@
 
-const toast = document.getElementById("toast");
-
-let timer;
-let dashboardData = null;
-
-const API_BASE_URL = "https://creators-shield-backend.onrender.com";
-
-function showToast(message) {
-  if (!toast) return;
-  toast.textContent = message;
-  toast.classList.add("show");
-
-  clearTimeout(timer);
-
-  timer = setTimeout(() => {
-    toast.classList.remove("show");
-  }, 2500);
+* {
+  box-sizing: border-box;
 }
 
-// DASHBOARD SECTIONS
-const dashboardSections = [
-  document.querySelector(".heading"),
-  document.querySelector(".stats"),
-  document.querySelector(".charts"),
-  document.querySelector(".bottom"),
-  document.querySelector("footer")
-];
-
-// PAGE NAVIGATION
-function openPage(page) {
-  document.querySelectorAll("nav button").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === page);
-  });
-
-  const analyticsPage = document.getElementById("analyticsPage");
-  const aiAssistantPage = document.getElementById("aiAssistantPage");
-  const communityPage = document.getElementById("communityPage");
-  const settingsPage = document.getElementById("settingsPage");
-
-  [analyticsPage, aiAssistantPage, communityPage, settingsPage].forEach(section => {
-    if (section) section.hidden = true;
-  });
-
-  if (page === "Community") {
-    dashboardSections.forEach(section => {
-      if (section) section.hidden = true;
-    });
-
-    if (communityPage) communityPage.hidden = false;
-
-    document.getElementById("title").textContent = "Community";
-    document.getElementById("subtitle").textContent =
-      "Manage your team members and permissions";
-    return;
-  }
-
-  if (page === "AI Assistant") {
-    dashboardSections.forEach(section => {
-      if (section) section.hidden = true;
-    });
-
-    if (aiAssistantPage) aiAssistantPage.hidden = false;
-
-    document.getElementById("title").textContent = "Creator's AI";
-    document.getElementById("subtitle").textContent =
-      "Your personal creative assistant";
-    return;
-  }
-
-  if (page === "Settings") {
-    dashboardSections.forEach(section => {
-      if (section) section.hidden = true;
-    });
-
-    if (settingsPage) settingsPage.hidden = false;
-
-    document.getElementById("title").textContent = "Settings";
-    document.getElementById("subtitle").textContent =
-      "Manage your account and Creator's Shield preferences";
-    return;
-  }
-
-  if (page === "Dashboard") {
-    document.getElementById("title").textContent = "Overview";
-    document.getElementById("subtitle").textContent =
-      "Your content performance across platforms";
-
-    dashboardSections.forEach(section => {
-      if (section) section.hidden = false;
-    });
-
-    return;
-  }
-
-  if (page === "Analytics") {
-    document.getElementById("title").textContent = "Analytics";
-    document.getElementById("subtitle").textContent =
-      "Track your content performance across platforms";
-
-    dashboardSections.forEach(section => {
-      if (section) section.hidden = true;
-    });
-
-    if (analyticsPage) analyticsPage.hidden = false;
-    showToast("Analytics opened");
-  }
+:root {
+  --bg: #07111e;
+  --panel: #0c1b2b;
+  --border: #1a3449;
+  --muted: #8da4b8;
+  --pink: #e68bd2;
+  --orange: #ff713e;
+  --cyan: #49d8e8;
+  --blue: #2ca7e7;
+  --green: #47df9a;
 }
 
-// SETTINGS TAB SWITCHING
-document.querySelectorAll(".settings-tab").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".settings-tab").forEach(tab => {
-      tab.classList.toggle("active", tab === button);
-    });
+body {
+  margin: 0;
+  background: #050d17;
+  color: #f4f8fc;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
 
-    document.querySelectorAll(".settings-panel").forEach(panel => {
-      panel.hidden = true;
-    });
+.app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 235px minmax(0, 1fr);
+  background: var(--bg);
+}
 
-    const selectedPanel = document.getElementById(
-      `settings-${button.dataset.settingsTab}`
+.sidebar {
+  padding: 28px 15px;
+  background: #081421;
+  border-right: 1px solid var(--border);
+}
+
+.sidebar h3 {
+  font-size: 17px;
+  margin: 0 0 35px;
+}
+
+nav {
+  display: grid;
+  gap: 9px;
+}
+
+nav button {
+  padding: 14px;
+  color: #a6b9ca;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+nav button:hover,
+nav button.active {
+  background: #6556c9;
+  color: white;
+}
+
+.main {
+  min-width: 0;
+  padding: 0 28px 20px;
+}
+
+.topbar {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  border-bottom: 1px solid #173044;
+}
+
+#search {
+  width: min(440px, 80%);
+  padding: 13px;
+  color: white;
+  background: #102438;
+  border: 1px solid #18364c;
+  border-radius: 7px;
+  outline: none;
+}
+
+.profile {
+  margin-left: auto;
+  display: flex;
+  
+  align-items: center;
+  gap: 15px;
+}
+
+.profile button {
+  color: white;
+  font-size: 22px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.avatar {
+  background: #e4edf4;
+  color: #182c3d;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: bold;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0 22px;
+}
+
+.heading h1 {
+  font-size: 26px;
+  margin: 0 0 7px;
+}
+
+.heading p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+#period {
+  padding: 11px;
+  background: #0d2031;
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.card {
+  position: relative;
+  padding: 17px;
+  background: linear-gradient(145deg, #10283b, #0b1a29);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.platform {
+  width: 32px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 21px;
+  font-weight: bold;
+  color: white;
+  margin-bottom: 12px;
+}
+
+.insta { background: linear-gradient(135deg, #6955ec, #f44ca5, #ffae55); }
+.yt { background: #ff573d; }
+.xicon { background: #05090e; }
+.fb { background: #268de1; }
+
+.card h2 {
+  font-size: 24px;
+  margin: 0 0 5px;
+}
+
+.card p {
+  color: #9db2c4;
+  font-size: 12px;
+  margin: 0 0 9px;
+}
+
+.card strong {
+  color: var(--green);
+  font-size: 12px;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(240px, .9fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 20px;
+  background: linear-gradient(145deg, #0c1c2c, #0a1826);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.panel h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin: 23px 0 16px;
+  font-size: 10px;
+}
+
+.pink { color: var(--pink); }
+.orange { color: var(--orange); }
+.cyan { color: var(--cyan); }
+.blue { color: var(--blue); }
+.neutral { color: #9cb4c8; }
+.red { color: #ff5b48; }
+
+.chart {
+  height: 220px;
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #8099ad;
+  font-size: 10px;
+  text-align: right;
+}
+
+.chart svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.grid path {
+  stroke: #20384b;
+  stroke-dasharray: 3 5;
+}
+
+.line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.p-line { stroke: var(--pink); }
+.o-line { stroke: var(--orange); }
+.c-line { stroke: var(--cyan); }
+.b-line { stroke: var(--blue); }
+
+.dots circle {
+  fill: var(--pink);
+  stroke: #0c1c2c;
+  stroke-width: 2;
+}
+
+.dates {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0 0 43px;
+  color: #8099ad;
+  font-size: 10px;
+}
+
+.sentiment {
+  display: flex;
+  flex-direction: column;
+}
+
+.donut {
+  width: 155px;
+  height: 155px;
+  margin: 25px auto;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--pink) 0 68%,
+    #91a9bd 68% 90%,
+    #ff5b48 90% 100%
+  );
+  display: grid;
+  place-items: center;
+  transform: rotate(-28deg);
+  position: relative;
+}
+
+.donut::before {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  background: #0b1a29;
+  border-radius: 50%;
+}
+
+.donut div {
+  position: relative;
+  transform: rotate(28deg);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+
+.donut b {
+  font-size: 24px;
+}
+
+.donut small {
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.sentiment-list p {
+  display: flex;
+  justify-content: space-between;
+  color: #a8bbcb;
+  font-size: 12px;
+}
+
+.sentiment-list b {
+  color: white;
+}
+
+.bottom {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.actions button {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 13px 10px;
+  text-align: left;
+  background: #102538;
+  color: white;
+  border: 1px solid #1b3a50;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.actions button:hover {
+  border-color: #6556c9;
+  background: #152d43;
+}
+
+.actions b {
+  font-size: 11px;
+}
+
+.actions small,
+.bottom p small {
+  color: #8ea7ba;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.bottom p {
+  padding: 12px 0;
+  border-bottom: 1px solid #193044;
+  line-height: 1.8;
+}
+
+.bottom p small {
+  display: block;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #7891a6;
+  font-size: 11px;
+  padding-top: 24px;
+}
+
+#toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translate(-50%, 15px);
+  background: #152d40;
+  color: white;
+  border: 1px solid #2b4e65;
+  border-radius: 8px;
+  padding: 12px 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: .2s;
+  z-index: 5;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #9e91ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 1000px) {
+  .app { grid-template-columns: 190px minmax(0, 1fr); }
+  .main { padding-left: 18px; padding-right: 18px; }
+  .charts { grid-template-columns: minmax(0, 1.4fr) minmax(210px, .9fr); }
+  .panel { padding: 15px; }
+  .actions { gap: 6px; }
+}
+
+@media (max-width: 760px) {
+  .app { display: block; }
+  .sidebar {
+    min-height: auto;
+    padding: 16px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar h3 { margin-bottom: 15px; }
+  nav { display: flex; overflow-x: auto; gap: 5px; }
+  nav button { flex-shrink: 0; padding: 10px; font-size: 11px; }
+  .main { padding: 0 14px 18px; }
+  .topbar { height: 62px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .charts, .bottom { grid-template-columns: 1fr; }
+  .sentiment { min-height: 300px; }
+  .heading h1 { font-size: 23px; }
+}
+
+@media (max-width: 420px) {
+  .main { padding-left: 10px; padding-right: 10px; }
+  .heading { align-items: flex-start; }
+  #period { max-width: 120px; font-size: 10px; }
+  .card { padding: 13px; }
+  .card h2 { font-size: 21px; }
+  .panel { padding: 13px; }
+  .chart { height: 175px; }
+  .actions { grid-template-columns: 1fr; }
+  .actions button {
+    display: grid;
+    grid-template-columns: 25px 1fr;
+    align-items: center;
+  }
+  .actions button small { grid-column: 2; }
+  footer { font-size: 9px; }
+}
+
+/* CREATOR'S SHIELD BRAND LOGO */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+}
+
+.brand-logo {
+  width: 34px;
+  height: 34px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+/* CLICKABLE DASHBOARD CARDS */
+.card[data-action],
+.panel[data-action],
+.activity-item {
+  cursor: pointer;
+  transition: transform .2s, border-color .2s, background .2s;
+}
+
+.card[data-action]:hover,
+.panel[data-action]:hover,
+.activity-item:hover {
+  border-color: #6556c9;
+  transform: translateY(-3px);
+}
+
+.card:focus-visible,
+.panel[data-action]:focus-visible,
+.activity-item:focus-visible {
+  outline: 2px solid #9e91ff;
+  outline-offset: 3px;
+}
+
+/* YOUTUBE LOGO */
+.yt {
+  background: transparent;
+  padding: 0;
+  width: 38px;
+  height: 32px;
+}
+
+.yt svg {
+  width: 38px;
+  height: 32px;
+}
+
+/* YOUTUBE FIRST */
+.stats .card:first-child {
+  border-color: #294b68;
+}
+
+/* ACTIVITY CLICKABLE */
+.activity-item {
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+}
+
+.activity-item p {
+  margin-bottom: 0;
+}
+
+/* SMOOTH BUTTON EFFECTS */
+nav button,
+.actions button,
+.profile button {
+  transition: .2s ease;
+}
+
+nav button:hover,
+.actions button:hover {
+  transform: translateX(3px);
+}
+
+/* ANALYTICS PAGE LAYOUT */
+
+.analytics-page {
+  min-height: calc(100vh - 100px);
+  padding: 35px 10px;
+}
+
+/* ANALYTICS PAGE */
+
+[hidden] {
+  display: none !important;
+}
+
+.analytics-heading {
+  margin: 28px 0 22px;
+}
+
+.analytics-heading h1 {
+  font-size: 26px;
+  margin: 0 0 7px;
+}
+
+.analytics-heading p,
+.comparison-subtitle {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* =================================
+   COMMUNITY PAGE DESIGN
+================================= */
+
+#communityPage {
+  width: 100%;
+  color: #f5f8ff;
+  padding-bottom: 30px;
+}
+
+#communityPage[hidden],
+.community-step[hidden] {
+  display: none !important;
+}
+
+.community-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 30px 0;
+  gap: 15px;
+}
+
+.community-header h1 {
+  font-size: 28px;
+  margin: 0 0 8px;
+}
+
+.community-header p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.add-user-btn,
+.community-step button {
+  background: #6554c9;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.add-user-btn:hover,
+.community-step button:hover {
+  background: #7969df;
+  transform: translateY(-1px);
+}
+
+.community-card,
+.community-step {
+  background: linear-gradient(145deg, #102638, #0b1b2a);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 25px;
+  margin-bottom: 20px;
+}
+
+.community-card h2,
+.community-step h2 {
+  margin-top: 0;
+}
+
+.community-card p,
+.community-step p {
+  color: var(--muted);
+}
+
+.community-step {
+  max-width: 750px;
+  margin: 30px auto;
+  padding: 30px;
+}
+
+.community-step h2 {
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+.community-step > input[type="email"],
+.community-step > input[type="text"] {
+  display: block;
+  width: 100%;
+  padding: 14px;
+  margin: 20px 0;
+  background: #071827;
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+}
+
+.community-step input:focus {
+  border-color: #7869e6;
+}
+
+.community-step label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #102638;
+  cursor: pointer;
+}
+
+.community-step input[type="radio"],
+.community-step input[type="checkbox"] {
+  accent-color: #7869e6;
+  width: 17px;
+  height: 17px;
+}
+
+.community-step button {
+  margin-top: 18px;
+  margin-right: 10px;
+}
+
+.community-step button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#verificationStatus {
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+#usersList {
+  overflow-x: auto;
+}
+
+.community-user-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.community-user-row span:last-child {
+  color: #39d99b;
+}
+
+#reviewPermissions {
+  color: #c4d5e5;
+  line-height: 2;
+}
+
+@media(max-width: 650px) {
+  .community-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .community-step {
+    padding: 18px;
+  }
+
+  .community-user-row {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+}
+.platform.insta {
+    background: linear-gradient(
+        45deg,
+        #feda75,
+        #fa7e1e,
+        #d62976,
+        #962fbf,
+        #4f5bd5
     );
-
-    if (selectedPanel) selectedPanel.hidden = false;
-  });
-});
-
-// NAVIGATION BUTTONS
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    const page = button.dataset.page;
-
-    if (page === "Community") {
-      if (typeof showCommunityPage === "function") {
-        showCommunityPage();
-      } else {
-        openPage(page);
-      }
-      return;
-    }
-
-    if (typeof hideCommunityPage === "function") {
-      hideCommunityPage();
-    }
-
-    openPage(page);
-  });
-});
-
-// SEARCH
-const searchInput = document.getElementById("search");
-
-if (searchInput) {
-  searchInput.addEventListener("input", event => {
-    const query = event.target.value.toLowerCase();
-
-    document.querySelectorAll(".card[data-platform]").forEach(card => {
-      card.style.display =
-        card.dataset.platform.includes(query) ? "" : "none";
-    });
-  });
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
 }
 
-// DATE FILTER
-const periodSelect = document.getElementById("period");
+.platform.insta i {
+    font-size: 20px;
+}
+/* CREATOR'S AI CHAT INTERFACE */
 
-if (periodSelect) {
-  periodSelect.addEventListener("change", event => {
-    showToast(
-      event.target.options[event.target.selectedIndex].text + " selected"
-    );
-  });
+#aiAssistantPage {
+  padding: 25px;
+  color: #ffffff;
+  min-height: 75vh;
 }
 
-// NOTIFICATIONS
-const notifyButton = document.getElementById("notify");
-
-if (notifyButton) {
-  notifyButton.addEventListener("click", () => {
-    showToast("You're all caught up!");
-  });
+.ai-header {
+  margin-bottom: 22px;
 }
 
-// BACKEND CONNECTION
+.ai-header h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
 
-async function loadDashboard() {
-  const formatCount = value =>
-    new Intl.NumberFormat("en", {
-      notation: "compact",
-      maximumFractionDigits: 1
-    }).format(Number(value || 0));
+.ai-header p {
+  color: #aaa;
+}
 
-  const setCardState = (card, title, subtitle, detail = "") => {
-    if (!card) return;
+.ai-chat-container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: #171525;
+  border: 1px solid #39314f;
+  border-radius: 14px;
+  padding: 20px;
+}
 
-    const heading = card.querySelector("h2");
-    const paragraph = card.querySelector("p");
-    const strong = card.querySelector("strong");
+.ai-messages {
+  height: 430px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px;
+}
 
-    if (heading) heading.textContent = title;
-    if (paragraph) paragraph.textContent = subtitle;
-    if (strong) strong.textContent = detail;
-  };
+.ai-message {
+  max-width: 80%;
+  padding: 13px 16px;
+  border-radius: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 
-  // YOUTUBE DASHBOARD DATA
-  try {
-    const response = await fetch(
-      `${API_BASE_URL}/api/youtube/analytics`,
-      { credentials: "include" }
-    );
+.ai-message.bot {
+  background: #29243d;
+  align-self: flex-start;
+}
 
-    if (!response.ok) {
-      throw new Error(`YouTube API error: ${response.status}`);
-    }
+.ai-message.user {
+  background: #6338c7;
+  align-self: flex-end;
+}
 
-    const data = await response.json();
+.ai-input-area {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
 
-    const youtubeCard = document.querySelector(
-      '.card[data-platform="youtube"]'
-    );
+#aiUserInput {
+  flex: 1;
+  resize: vertical;
+  min-height: 50px;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #49405e;
+  background: #211d30;
+  color: white;
+  font: inherit;
+}
 
-    if (youtubeCard) {
-      const totalViews = Number(data.channel?.totalViews || 0);
-      const subscribers = Number(data.channel?.subscribers || 0);
+#aiSendBtn {
+  padding: 12px 22px;
+  border: none;
+  border-radius: 9px;
+  background: #7546df;
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+}
 
-      setCardState(
-        youtubeCard,
-        formatCount(totalViews),
-        "Total channel views",
-        `${formatCount(subscribers)} subscribers`
-      );
-    }
+#aiSendBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 
-    window.youtubeAnalyticsData = data;
+#aiStatus {
+  color: #aaa;
+  font-size: 13px;
+  margin-top: 10px;
+}
+/* Slim and subtle page scrollbars */
+html {
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #29445a transparent;
+}
 
-    const rows = [...(data.analytics?.rows || [])]
-      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+body {
+  overflow-x: hidden;
+}
 
-    const labels = rows.map(row => {
-      const date = new Date(`${row[0]}T00:00:00`);
-      return date.toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short"
-      });
-    });
+/* Chrome, Edge and other WebKit browsers */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 6px;
+  height: 0;
+}
 
-    const views = rows.map(row => Number(row[1] || 0));
-    const canvas = document.getElementById("performanceChart");
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: #29445a;
+  border-radius: 10px;
+}
 
-    if (canvas && typeof Chart !== "undefined") {
-      if (window.performanceChartInstance) {
-        window.performanceChartInstance.destroy();
-      }
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* Force thin scrollbars across the page */
+* {
+  scrollbar-width: thin !important;
+  scrollbar-color: #29445a transparent !important;
+}
 
-      window.performanceChartInstance = new Chart(canvas, {
-        type: "line",
-        data: {
-          labels,
-          datasets: [{
-            label: "YouTube views",
-            data: views,
-            borderColor: "#ff713e",
-            backgroundColor: "rgba(255, 113, 62, 0.15)",
-            borderWidth: 3,
-            fill: true,
-            tension: 0.35,
-            pointRadius: 3,
-            pointBackgroundColor: "#ff713e"
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: {
-              beginAtZero: true,
-              ticks: { precision: 0, color: "#8da4b8" },
-              grid: { color: "rgba(141,164,184,0.15)" }
-            },
-            x: {
-              ticks: { color: "#8da4b8" },
-              grid: { display: false }
-            }
-          },
-          plugins: {
-            legend: {
-              labels: { color: "#ffffff" }
-            }
-          }
-        }
-      });
-    }
-  } catch (error) {
-    console.error("YouTube dashboard error:", error);
+*::-webkit-scrollbar {
+  width: 5px !important;
+  height: 5px !important;
+}
 
-    const youtubeCard = document.querySelector(
-      '.card[data-platform="youtube"]'
-    );
+*::-webkit-scrollbar-track {
+  background: transparent !important;
+}
 
-    setCardState(
-      youtubeCard,
-      "--",
-      "YouTube unavailable",
-      "Check Google login"
-    );
+*::-webkit-scrollbar-thumb {
+  background: #29445a !important;
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #49647a !important;
+}
+/* EXPANDING ACCOUNT PROFILE CARD */
+.account-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 1001;
+}
+.account-menu {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 280px;
+  min-height: 150px;
+  padding: 65px 18px 18px;
+  box-sizing: border-box;
+  background: #172331;
+  border: 1px solid #29445a;
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+  transform: scale(0.75);
+  transform-origin: top right;
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.account-menu.open {
+  transform: scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.account-menu p {
+  margin: 0 0 7px;
+  color: #ffffff;
+  font-size: 14px;
+}
+
+#accountName {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+#accountEmail {
+  color: #9aabba;
+  font-size: 12px;
+  margin-bottom: 18px;
+  overflow-wrap: anywhere;
+}
+
+.account-menu button {
+  width: 100%;
+  padding: 11px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #263b50;
+  color: white;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-menu button:hover {
+  background: #34516b;
+}
+
+.account-menu button[hidden] {
+  display: none;
+}
+/* DASHBOARD: live Instagram account summary */
+.card .instagram-extra {
+  display: block;
+  margin-top: 8px;
+  color: #9db2c4;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.card[data-platform="instagram"] strong {
+  display: block;
+  color: var(--green);
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* ================================
+   SETTINGS PAGE
+================================ */
+
+.settings-header {
+  margin: 28px 0 22px;
+}
+
+.settings-header h1 {
+  margin-bottom: 8px;
+}
+
+.settings-header p,
+.settings-content p {
+  color: var(--muted);
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.settings-nav,
+.settings-content {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.settings-nav {
+  display: grid;
+  gap: 8px;
+}
+
+.settings-tab {
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.settings-tab:hover,
+.settings-tab.active {
+  background: #6556c9;
+  color: white;
+}
+
+.settings-panel h2 {
+  margin-top: 0;
+}
+
+.settings-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-item span,
+.settings-item small {
+  color: var(--muted);
+}
+
+.settings-item strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.settings-item select {
+  padding: 9px 12px;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.settings-action {
+  margin-top: 20px;
+  padding: 11px 18px;
+  color: white;
+  background: #d94b61;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.settings-note {
+  margin-top: 18px;
+  font-size: 12px;
+}
+
+/* ================================
+   LIGHT THEME
+================================ */
+
+body.light-theme {
+  --bg: #f3f6fb;
+  --panel: #ffffff;
+  --border: #dce3ed;
+  --muted: #637187;
+  color: #172338;
+  background: #f3f6fb;
+}
+
+body.light-theme .app {
+  background: var(--bg);
+}
+
+body.light-theme .sidebar,
+body.light-theme .settings-nav,
+body.light-theme .settings-content,
+body.light-theme .card,
+body.light-theme .panel,
+body.light-theme .community-card,
+body.light-theme .community-step,
+body.light-theme .ai-chat-container {
+  background: var(--panel);
+  color: #172338;
+  border-color: var(--border);
+}
+
+body.light-theme .main,
+body.light-theme .settings-panel,
+body.light-theme .settings-header {
+  color: #172338;
+}
+
+body.light-theme .topbar {
+  border-color: var(--border);
+}
+
+body.light-theme nav button {
+  color: #526176;
+}
+
+body.light-theme nav button:hover,
+body.light-theme nav button.active,
+body.light-theme .settings-tab:hover,
+body.light-theme .settings-tab.active {
+  color: white;
+}
+
+body.light-theme #search,
+body.light-theme input,
+body.light-theme textarea,
+body.light-theme select {
+  color: #172338;
+  background: #ffffff;
+  border-color: var(--border);
+}
+
+body.light-theme .profile button {
+  color: #172338;
+}
+
+body.light-theme .account-menu {
+  background: #ffffff;
+  border-color: var(--border);
+}
+
+body.light-theme .account-menu p,
+body.light-theme .account-menu #accountName {
+  color: #172338;
+}
+
+body.light-theme .account-menu #accountEmail {
+  color: #637187;
+}
+
+body.light-theme .account-menu button {
+  color: #172338;
+  background: #e8edf5;
+}
+
+body.light-theme .settings-item {
+  border-color: var(--border);
+}
+
+body.light-theme .settings-item select {
+  color: #172338;
+  background: #ffffff;
+}
+
+body.light-theme * {
+  scrollbar-color: #b8c4d3 transparent !important;
+}
+
+body.light-theme *::-webkit-scrollbar-thumb {
+  background: #b8c4d3 !important;
+}
+
+/* SETTINGS RESPONSIVE LAYOUT */
+
+@media (max-width: 700px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
   }
 
-  // INSTAGRAM DASHBOARD DATA
-  try {
-    const [profileResponse, insightsResponse] = await Promise.all([
-      fetch(`${API_BASE_URL}/api/instagram/profile`, {
-        credentials: "include"
-      }),
-      fetch(`${API_BASE_URL}/api/instagram/insights`, {
-        credentials: "include"
-      })
-    ]);
-
-    if (!profileResponse.ok) {
-      throw new Error(`Instagram profile error: ${profileResponse.status}`);
-    }
-
-    const profileData = await profileResponse.json();
-    const profile = profileData.profile || {};
-
-    const instagramCard = document.querySelector(
-      '.card[data-platform="instagram"]'
-    );
-
-    let reach = null;
-    let views = null;
-    let interactions = null;
-
-    if (insightsResponse.ok) {
-      const insightsData = await insightsResponse.json();
-      const metrics = insightsData.insights || [];
-
-      const metricValue = name => {
-        const metric = metrics.find(item => item.name === name);
-        return metric?.total_value?.value ?? null;
-      };
-
-      reach = metricValue("reach");
-      views = metricValue("views");
-      interactions = metricValue("total_interactions");
-    } else {
-      console.warn(
-        "Instagram insights unavailable:",
-        insightsResponse.status
-      );
-    }
-
-    if (instagramCard) {
-      const detail = reach === null
-        ? "Account connected"
-        : `Daily reach: ${formatCount(reach)}`;
-
-      setCardState(
-        instagramCard,
-        formatCount(profile.followers_count),
-        "Instagram followers",
-        detail
-      );
-
-      let extra = instagramCard.querySelector(".instagram-extra");
-
-      if (!extra) {
-        extra = document.createElement("small");
-        extra.className = "instagram-extra";
-        instagramCard.appendChild(extra);
-      }
-
-      const extraParts = [];
-
-      if (views !== null) {
-        extraParts.push(`Daily views: ${formatCount(views)}`);
-      }
-
-      if (interactions !== null) {
-        extraParts.push(`Interactions: ${formatCount(interactions)}`);
-      }
-
-      extra.textContent = extraParts.join(" · ");
-    }
-
-    window.instagramAnalyticsData = {
-      profile: profileData,
-      reach,
-      views,
-      interactions
-    };
-  } catch (error) {
-    console.error("Instagram dashboard error:", error);
-
-    const instagramCard = document.querySelector(
-      '.card[data-platform="instagram"]'
-    );
-
-    setCardState(
-      instagramCard,
-      "--",
-      "Instagram unavailable",
-      "Check account connection"
-    );
-  }
-}
-
-// Load dashboard data
-loadDashboard();
-
-// COMMUNITY PAGE FUNCTIONS
-function showCommunityPage() {
-  openPage("Community");
-}
-
-function hideCommunityPage() {
-  const communityPage = document.getElementById("communityPage");
-  if (communityPage) communityPage.hidden = true;
-}
-
-// COMMUNITY FUNCTIONALITY
-const communityPage = document.getElementById("communityPage");
-
-if (communityPage) {
-  // Existing Community page handlers remain below.
-}
-
-// ===============================
-// CREATOR'S AI
-// ===============================
-
-let aiConversationId = null;
-
-const aiSendBtn = document.getElementById("aiSendBtn");
-const aiUserInput = document.getElementById("aiUserInput");
-const aiMessages = document.getElementById("aiMessages");
-const aiStatus = document.getElementById("aiStatus");
-
-function addAIMessage(message, sender) {
-  if (!aiMessages) return;
-
-  const messageElement = document.createElement("div");
-  messageElement.className = `ai-message ${sender}`;
-  messageElement.textContent = message;
-  aiMessages.appendChild(messageElement);
-  aiMessages.scrollTop = aiMessages.scrollHeight;
-}
-
-async function sendAIMessage() {
-  const query = aiUserInput?.value.trim();
-
-  if (!query || aiSendBtn.disabled) return;
-
-  addAIMessage(query, "user");
-  aiUserInput.value = "";
-  aiSendBtn.disabled = true;
-
-  if (aiStatus) aiStatus.textContent = "Creator's AI is thinking...";
-
-  try {
-    const response = await fetch(
-      `${API_BASE_URL}/api/ai/chat`,
-      {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          query,
-          ...(aiConversationId
-            ? { conversation_id: aiConversationId }
-            : {})
-        })
-      }
-    );
-
-    const data = await response.json();
-
-    if (response.status === 401) {
-      addAIMessage(
-        "Please log in to continue this service.",
-        "bot"
-      );
-      return;
-    }
-
-    if (!response.ok) {
-      throw new Error(data.error || "AI service is unavailable.");
-    }
-
-    aiConversationId = data.conversation_id || null;
-    addAIMessage(data.answer || "I couldn't generate a response.", "bot");
-
-    if (aiStatus) aiStatus.textContent = "";
-  } catch (error) {
-    addAIMessage(
-      error.message || "Something went wrong. Please try again.",
-      "bot"
-    );
-
-    if (aiStatus) aiStatus.textContent = "Message failed.";
-  } finally {
-    if (aiSendBtn) aiSendBtn.disabled = false;
-  }
-}
-
-if (aiSendBtn && aiUserInput) {
-  aiSendBtn.addEventListener("click", sendAIMessage);
-
-  aiUserInput.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      sendAIMessage();
-    }
-  });
-}
-
-// ===============================
-// CREATOR'S SHIELD ACCOUNT MENU
-// ===============================
-
-const accountBtn = document.getElementById("accountBtn");
-const accountMenu = document.getElementById("accountMenu");
-const accountName = document.getElementById("accountName");
-const accountEmail = document.getElementById("accountEmail");
-const accountLoginBtn = document.getElementById("accountLoginBtn");
-const accountLogoutBtn = document.getElementById("accountLogoutBtn");
-
-async function checkAuthStatus() {
-  try {
-    const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
-      method: "GET",
-      credentials: "include"
-    });
-
-    if (!response.ok) {
-      showLoggedOutState();
-      return;
-    }
-
-    const data = await response.json();
-
-    if (data.authenticated && data.user) {
-      showLoggedInState(data.user);
-    } else {
-      showLoggedOutState();
-    }
-  } catch (error) {
-    console.error("Account status error:", error);
-    showLoggedOutState();
-  }
-}
-
-function showLoggedInState(user) {
-  if (accountBtn) {
-    accountBtn.textContent = (user.name || "Account").trim().charAt(0).toUpperCase();
-    accountBtn.title = user.name || "Account";
+  .settings-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  if (accountName) {
-    accountName.textContent = `Logged in as ${user.name || "User"}`;
+  .settings-item {
+    align-items: flex-start;
   }
-
-  if (accountEmail) accountEmail.textContent = user.email || "";
-  if (accountLoginBtn) accountLoginBtn.hidden = true;
-  if (accountLogoutBtn) accountLogoutBtn.hidden = false;
-
-  const settingsUserName = document.getElementById("settingsUserName");
-  const settingsUserEmail = document.getElementById("settingsUserEmail");
-
-  if (settingsUserName) {
-    settingsUserName.textContent = user.name || user.displayName || "User";
-  }
-
-  if (settingsUserEmail) {
-    settingsUserEmail.textContent = user.email || "Not available";
-  }
-}
-
-function showLoggedOutState() {
-  if (accountBtn) {
-    accountBtn.textContent = "Login";
-    accountBtn.title = "Login";
-  }
-
-  if (accountName) accountName.textContent = "You are not logged in";
-  if (accountEmail) accountEmail.textContent = "";
-  if (accountLoginBtn) accountLoginBtn.hidden = false;
-  if (accountLogoutBtn) accountLogoutBtn.hidden = true;
-
-  const settingsUserName = document.getElementById("settingsUserName");
-  const settingsUserEmail = document.getElementById("settingsUserEmail");
-
-  if (settingsUserName) settingsUserName.textContent = "Not logged in";
-  if (settingsUserEmail) settingsUserEmail.textContent = "Not available";
-}
-
-const settingsLogout = document.getElementById("settingsLogout");
-
-if (settingsLogout) {
-  settingsLogout.addEventListener("click", () => {
-    window.location.href = `${API_BASE_URL}/auth/logout`;
-  });
-}
-
-function closeAccountMenu() {
-  if (!accountMenu || !accountBtn) return;
-
-  accountMenu.classList.remove("open");
-  accountBtn.setAttribute("aria-expanded", "false");
-
-  const finishClose = () => {
-    if (!accountMenu.classList.contains("open")) {
-      accountMenu.hidden = true;
-    }
-
-    accountMenu.removeEventListener("transitionend", finishClose);
-  };
-
-  accountMenu.addEventListener("transitionend", finishClose);
-}
-
-if (accountBtn && accountMenu) {
-  accountBtn.addEventListener("click", () => {
-    if (!accountMenu.hidden) {
-      closeAccountMenu();
-      return;
-    }
-
-    accountMenu.hidden = false;
-    accountMenu.classList.add("open");
-    accountBtn.setAttribute("aria-expanded", "true");
-  });
-}
-
-if (accountLoginBtn) {
-  accountLoginBtn.addEventListener("click", () => {
-    window.location.href = `${API_BASE_URL}/auth/google`;
-  });
-}
-
-if (accountLogoutBtn) {
-  accountLogoutBtn.addEventListener("click", () => {
-    window.location.href = `${API_BASE_URL}/auth/logout`;
-  });
-}
-
-document.addEventListener("click", event => {
-  if (
-    accountMenu &&
-    accountBtn &&
-    !event.target.closest(".account-wrapper") &&
-    !accountMenu.hidden
-  ) {
-    closeAccountMenu();
-  }
-});
-
-// Check login status when the page loads
-checkAuthStatus();
-
-// CREATOR'S SHIELD THEME SETTINGS
-const themeSelect = document.getElementById("themeSelect");
-
-function applyTheme(theme) {
-  document.body.classList.toggle("light-theme", theme === "light");
-
-  if (themeSelect) {
-    themeSelect.value = theme;
-  }
-}
-
-const savedTheme = localStorage.getItem("creatorShieldTheme") || "dark";
-applyTheme(savedTheme);
-
-if (themeSelect) {
-  themeSelect.addEventListener("change", () => {
-    const selectedTheme = themeSelect.value;
-
-    localStorage.setItem("creatorShieldTheme", selectedTheme);
-    applyTheme(selectedTheme);
-
-    showToast(`${selectedTheme} theme applied`);
-  });
 }
 
 /* ==========================================
-   CREATOR'S SHIELD - ANALYTICS JS
-   Deployment-safe | Backend-ready
+   CREATOR'S SHIELD - ANALYTICS ENHANCEMENTS
 ========================================== */
 
-(function () {
-  "use strict";
+.analytics-page {
+  box-sizing: border-box;
+}
 
-  function initAnalytics() {
-    const analytics = document.getElementById("analyticsPage");
+.analytics-page *,
+.analytics-page *::before,
+.analytics-page *::after {
+  box-sizing: border-box;
+}
 
-    if (!analytics || analytics.dataset.initialized === "true") {
-      return;
-    }
+.analytics-empty {
+  min-height: 180px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  color: #8da4b8;
+  font-size: 13px;
+}
 
-    const tabs = analytics.querySelectorAll("[data-analytics-tab]");
+.platform-status-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+}
 
-    const views = {
-      overview: analytics.querySelector("#overviewView"),
-      content: analytics.querySelector("#contentView"),
-      audience: analytics.querySelector("#audienceView")
-    };
+.platform-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #0c1b2b;
+  border: 1px solid #1a3449;
+  border-radius: 8px;
+  color: #eaf4ff;
+  font-size: 13px;
+}
 
-    const heading = analytics.querySelector("#analyticsHeading");
-    const description = analytics.querySelector("#analyticsDescription");
+.status-connected {
+  color: #45d6a0;
+  font-size: 12px;
+}
 
-    const platformFilter = analytics.querySelector("#analyticsPlatform");
-    const dateFilter = analytics.querySelector("#analyticsDate");
+.status-pending {
+  color: #ffb86b;
+  font-size: 12px;
+}
 
-    const headings = {
-      overview: [
-        "Performance Overview",
-        "A complete view of your content performance."
-      ],
-      content: [
-        "Content Performance",
-        "Detailed performance of your content across platforms."
-      ],
-      audience: [
-        "Audience Analytics",
-        "Understand who follows and watches your content."
-      ]
-    };
+.analytics-table td[colspan] {
+  text-align: center;
+  padding: 24px;
+  color: #8da4b8;
+}
 
-    const analyticsState = {
-      platform: platformFilter?.value || "all",
-      dateRange: dateFilter?.value || "30"
-    };
+.analytics-panel,
+.analytics-card {
+  overflow-wrap: anywhere;
+}
 
-    function switchTab(tabName) {
-      if (!Object.prototype.hasOwnProperty.call(views, tabName)) {
-        return;
-      }
-
-      const selectedView = views[tabName];
-
-      if (!selectedView) {
-        console.warn("Analytics view missing:", tabName);
-        return;
-      }
-
-      Object.entries(views).forEach(([key, view]) => {
-        if (view) view.hidden = key !== tabName;
-      });
-
-      tabs.forEach(tab => {
-        const active = tab.dataset.analyticsTab === tabName;
-        tab.classList.toggle("active", active);
-        tab.setAttribute("aria-selected", String(active));
-      });
-
-      if (heading) heading.textContent = headings[tabName][0];
-      if (description) description.textContent = headings[tabName][1];
-    }
-
-    tabs.forEach(tab => {
-      tab.addEventListener("click", event => {
-        event.preventDefault();
-        switchTab(tab.dataset.analyticsTab);
-      });
-    });
-
-    function handleFilters() {
-      analyticsState.platform = platformFilter?.value || "all";
-      analyticsState.dateRange = dateFilter?.value || "30";
-
-      analytics.dispatchEvent(
-        new CustomEvent("creator-shield:analytics-filter-change", {
-          detail: { ...analyticsState }
-        })
-      );
-    }
-
-    platformFilter?.addEventListener("change", handleFilters);
-    dateFilter?.addEventListener("change", handleFilters);
-
-    analytics.getAnalyticsFilters = () => ({ ...analyticsState });
-    analytics.dataset.initialized = "true";
-
-    switchTab("overview");
-
-    console.log("Creator's Shield Analytics initialized.");
+@media (max-width: 600px) {
+  .platform-status {
+    padding: 10px;
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initAnalytics, {
-      once: true
-    });
-  } else {
-    initAnalytics();
+  .analytics-header {
+    align-items: flex-start;
   }
-})();
+}
