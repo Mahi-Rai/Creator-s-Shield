@@ -192,14 +192,7 @@ app.get(
     failureRedirect: "/auth/login-failed"
   }),
  (req, res) => {
-  res.json({
-    message: "Google login successful!",
-    user: {
-      id: req.user.id,
-      name: req.user.name,
-      email: req.user.email
-    }
-  });
+  res.redirect("https://mahi-rai.github.io/Creator-s-Shield/");
 }
 );
 // YouTube Channel Analytics API
