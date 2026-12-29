@@ -1334,3 +1334,219 @@ body::-webkit-scrollbar-track {
   font-size: 11px;
   margin-top: 2px;
 }
+
+/* ================================
+   SETTINGS PAGE
+================================ */
+
+.settings-header {
+  margin: 28px 0 22px;
+}
+
+.settings-header h1 {
+  margin-bottom: 8px;
+}
+
+.settings-header p,
+.settings-content p {
+  color: var(--muted);
+}
+
+.settings-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.settings-nav,
+.settings-content {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.settings-nav {
+  display: grid;
+  gap: 8px;
+}
+
+.settings-tab {
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.settings-tab:hover,
+.settings-tab.active {
+  background: #6556c9;
+  color: white;
+}
+
+.settings-panel h2 {
+  margin-top: 0;
+}
+
+.settings-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-item span,
+.settings-item small {
+  color: var(--muted);
+}
+
+.settings-item strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.settings-item select {
+  padding: 9px 12px;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+
+.settings-action {
+  margin-top: 20px;
+  padding: 11px 18px;
+  color: white;
+  background: #d94b61;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.settings-note {
+  margin-top: 18px;
+  font-size: 12px;
+}
+
+/* ================================
+   LIGHT THEME
+================================ */
+
+body.light-theme {
+  --bg: #f3f6fb;
+  --panel: #ffffff;
+  --border: #dce3ed;
+  --muted: #637187;
+  color: #172338;
+  background: #f3f6fb;
+}
+
+body.light-theme .app {
+  background: var(--bg);
+}
+
+body.light-theme .sidebar,
+body.light-theme .settings-nav,
+body.light-theme .settings-content,
+body.light-theme .card,
+body.light-theme .panel,
+body.light-theme .community-card,
+body.light-theme .community-step,
+body.light-theme .ai-chat-container {
+  background: var(--panel);
+  color: #172338;
+  border-color: var(--border);
+}
+
+body.light-theme .main,
+body.light-theme .settings-panel,
+body.light-theme .settings-header {
+  color: #172338;
+}
+
+body.light-theme .topbar {
+  border-color: var(--border);
+}
+
+body.light-theme nav button {
+  color: #526176;
+}
+
+body.light-theme nav button:hover,
+body.light-theme nav button.active,
+body.light-theme .settings-tab:hover,
+body.light-theme .settings-tab.active {
+  color: white;
+}
+
+body.light-theme #search,
+body.light-theme input,
+body.light-theme textarea,
+body.light-theme select {
+  color: #172338;
+  background: #ffffff;
+  border-color: var(--border);
+}
+
+body.light-theme .profile button {
+  color: #172338;
+}
+
+body.light-theme .account-menu {
+  background: #ffffff;
+  border-color: var(--border);
+}
+
+body.light-theme .account-menu p,
+body.light-theme .account-menu #accountName {
+  color: #172338;
+}
+
+body.light-theme .account-menu #accountEmail {
+  color: #637187;
+}
+
+body.light-theme .account-menu button {
+  color: #172338;
+  background: #e8edf5;
+}
+
+body.light-theme .settings-item {
+  border-color: var(--border);
+}
+
+body.light-theme .settings-item select {
+  color: #172338;
+  background: #ffffff;
+}
+
+body.light-theme * {
+  scrollbar-color: #b8c4d3 transparent !important;
+}
+
+body.light-theme *::-webkit-scrollbar-thumb {
+  background: #b8c4d3 !important;
+}
+
+/* SETTINGS RESPONSIVE LAYOUT */
+
+@media (max-width: 700px) {
+  .settings-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-item {
+    align-items: flex-start;
+  }
+}
