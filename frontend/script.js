@@ -1021,3 +1021,138 @@ if (themeSelect) {
     }
   });
 }
+
+/* ==========================================
+   CREATOR'S SHIELD - ANALYTICS JS
+   Deployment-safe | Backend-ready
+========================================== */
+
+(function () {
+  "use strict";
+
+  function initAnalytics() {
+    const analytics = document.getElementById("analyticsPage");
+
+    if (!analytics || analytics.dataset.initialized === "true") {
+      return;
+    }
+
+    const tabs = analytics.querySelectorAll("[data-analytics-tab]");
+
+    const views = {
+      overview: analytics.querySelector("#overviewView"),
+      content: analytics.querySelector("#contentView"),
+      audience: analytics.querySelector("#audienceView")
+    };
+
+    const heading = analytics.querySelector("#analyticsHeading");
+    const description = analytics.querySelector("#analyticsDescription");
+
+    const platformFilter =
+      analytics.querySelector("#analyticsPlatform");
+
+    const dateFilter =
+      analytics.querySelector("#analyticsDate");
+
+    const headings = {
+      overview: [
+        "Performance Overview",
+        "A complete view of your content performance."
+      ],
+      content: [
+        "Content Performance",
+        "Detailed performance of your content across platforms."
+      ],
+      audience: [
+        "Audience Analytics",
+        "Understand who follows and watches your content."
+      ]
+    };
+
+    // Shared Analytics filter state.
+    // This will be reusable when backend APIs are connected.
+    const analyticsState = {
+      platform: platformFilter?.value || "all",
+      dateRange: dateFilter?.value || "30"
+    };
+
+    function switchTab(tabName) {
+      if (!Object.prototype.hasOwnProperty.call(views, tabName)) {
+        return;
+      }
+
+      const selectedView = views[tabName];
+
+      if (!selectedView) {
+        console.warn("Analytics view missing:", tabName);
+        return;
+      }
+
+      Object.entries(views).forEach(([key, view]) => {
+        if (view) {
+          view.hidden = key !== tabName;
+        }
+      });
+
+      tabs.forEach(tab => {
+        const active = tab.dataset.analyticsTab === tabName;
+
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      });
+
+      if (heading) {
+        heading.textContent = headings[tabName][0];
+      }
+
+      if (description) {
+        description.textContent = headings[tabName][1];
+      }
+    }
+
+    // Tab switching
+    tabs.forEach(tab => {
+      tab.addEventListener("click", event => {
+        event.preventDefault();
+        switchTab(tab.dataset.analyticsTab);
+      });
+    });
+
+    // Filter changes
+    function handleFilters() {
+      analyticsState.platform = platformFilter?.value || "all";
+      analyticsState.dateRange = dateFilter?.value || "30";
+
+      // Notify future Analytics API integration.
+      analytics.dispatchEvent(
+        new CustomEvent("creator-shield:analytics-filter-change", {
+          detail: { ...analyticsState }
+        })
+      );
+    }
+
+    platformFilter?.addEventListener("change", handleFilters);
+    dateFilter?.addEventListener("change", handleFilters);
+
+    // Expose read-only access to current filter selections.
+    analytics.getAnalyticsFilters = () => ({ ...analyticsState });
+
+    // Mark initialization to prevent duplicate event listeners.
+    analytics.dataset.initialized = "true";
+
+    // Default tab
+    switchTab("overview");
+
+    console.log("Creator's Shield Analytics initialized.");
+  }
+
+  // Initialize after HTML is available.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAnalytics, {
+      once: true
+    });
+  } else {
+    initAnalytics();
+  }
+
+})();
