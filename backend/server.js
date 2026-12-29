@@ -523,6 +523,73 @@ app.get("/api/instagram/profile", async (req, res) => {
     });
   }
 });
+// Instagram media list
+app.get("/api/instagram/media", async (req, res) => {
+  try {
+    if (!req.isAuthenticated || !req.isAuthenticated()) {
+      return res.status(401).json({
+        error: "Please log in first"
+      });
+    }
+
+    const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+
+    if (!token) {
+      return res.status(500).json({
+        error: "Instagram access token is missing"
+      });
+    }
+
+    const accountsResponse = await fetch(
+      "https://graph.facebook.com/v27.0/me/assigned_instagram_accounts?fields=id,username",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const accountsData = await accountsResponse.json();
+
+    if (!accountsResponse.ok || !accountsData.data?.length) {
+      return res.status(400).json({
+        error: "Could not retrieve Instagram account",
+        details: accountsData
+      });
+    }
+
+    const accountId = accountsData.data[0].id;
+
+    const mediaResponse = await fetch(
+      `https://graph.facebook.com/v27.0/${accountId}/media?fields=id,caption,media_type,media_url,permalink,timestamp&limit=10`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const mediaData = await mediaResponse.json();
+
+    if (!mediaResponse.ok) {
+      return res.status(mediaResponse.status).json({
+        error: "Instagram media request failed",
+        details: mediaData
+      });
+    }
+
+    res.json({
+      connected: true,
+      media: mediaData.data || []
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      error: "Instagram media lookup failed",
+      details: error.message
+    });
+  }
+});
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, "0.0.0.0", () => {
