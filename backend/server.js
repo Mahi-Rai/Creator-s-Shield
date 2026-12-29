@@ -409,6 +409,53 @@ app.post("/api/ai/chat", async (req, res) => {
 // END CREATOR'S AI API
 // ==========================================
 
+// Instagram connected accounts
+app.get("/api/instagram/accounts", async (req, res) => {
+  try {
+    if (!req.isAuthenticated || !req.isAuthenticated()) {
+      return res.status(401).json({
+        error: "Please log in first"
+      });
+    }
+
+    const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+
+    if (!token) {
+      return res.status(500).json({
+        error: "Instagram access token is missing on the server"
+      });
+    }
+
+    const response = await fetch(
+      "https://graph.facebook.com/v27.0/me/assigned_instagram_accounts?fields=id,username",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: "Meta Instagram API request failed",
+        details: data
+      });
+    }
+
+    res.json({
+      connected: true,
+      accounts: data.data || []
+    });
+
+  } catch (error) {
+    res.status(500).json({
+      error: "Instagram account lookup failed",
+      details: error.message
+    });
+  }
+});
 
 const PORT = process.env.PORT || 5000;
 
