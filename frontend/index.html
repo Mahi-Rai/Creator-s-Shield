@@ -52,12 +52,25 @@
     <path d="M10 21h4"/>
   </svg>
 </button>
-         <a
-  href="https://creators-shield-backend.onrender.com/auth/google"
-  class="avatar"
-  id="googleLoginBtn"
-  title="Login with Google"
->M</a>
+   <div class="account-wrapper">
+  <button id="accountBtn" class="avatar" type="button"
+          aria-label="Account" aria-expanded="false">
+    Login
+  </button>
+
+  <div id="accountMenu" class="account-menu" hidden>
+    <p id="accountName"></p>
+    <p id="accountEmail"></p>
+
+    <button id="accountLoginBtn" type="button">
+      Login with Google
+    </button>
+
+    <button id="accountLogoutBtn" type="button" hidden>
+      Log out
+    </button>
+  </div>
+</div>
         </div>
 
       </header>
