@@ -788,10 +788,33 @@ function showLoggedOutState() {
   accountLogoutBtn.hidden = true;
 }
 
+function closeAccountMenu() {
+  accountMenu.classList.remove("open");
+  accountBtn.setAttribute("aria-expanded", "false");
+
+  const finishClose = () => {
+    if (!accountMenu.classList.contains("open")) {
+      accountMenu.hidden = true;
+    }
+    accountMenu.removeEventListener("transitionend", finishClose);
+  };
+
+  accountMenu.addEventListener("transitionend", finishClose);
+}
+
 accountBtn.addEventListener("click", () => {
-  const isOpen = !accountMenu.hidden;
-  accountMenu.hidden = isOpen;
-  accountBtn.setAttribute("aria-expanded", String(!isOpen));
+  if (!accountMenu.hidden) {
+    closeAccountMenu();
+    return;
+  }
+
+  accountMenu.hidden = false;
+
+  requestAnimationFrame(() => {
+    accountMenu.classList.add("open");
+  });
+
+  accountBtn.setAttribute("aria-expanded", "true");
 });
 
 accountLoginBtn.addEventListener("click", () => {
@@ -807,8 +830,7 @@ document.addEventListener("click", (event) => {
     !event.target.closest(".account-wrapper") &&
     !accountMenu.hidden
   ) {
-    accountMenu.hidden = true;
-    accountBtn.setAttribute("aria-expanded", "false");
+    closeAccountMenu();
   }
 });
 
