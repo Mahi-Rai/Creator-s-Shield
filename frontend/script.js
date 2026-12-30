@@ -1166,9 +1166,9 @@ if (themeSelect) {
     const container = document.getElementById("analyticsPerformanceChart");
     if (!container) return;
 
-    if (window.analyticsPerformanceChart) {
-      window.analyticsPerformanceChart.destroy();
-      window.analyticsPerformanceChart = null;
+    if (window.creatorShieldPerformanceChart) {
+      window.creatorShieldPerformanceChart.destroy();
+      window.creatorShieldPerformanceChart = null;
     }
 
     container.innerHTML = "";
@@ -1217,7 +1217,7 @@ if (themeSelect) {
 
     const values = rows.map(row => Number(row[1]) || 0);
 
-    window.analyticsPerformanceChart = new Chart(canvas, {
+    window.creatorShieldPerformanceChart = new Chart(canvas, {
       type: "line",
       data: {
         labels,
