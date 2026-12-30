@@ -764,7 +764,15 @@ async function sendAIMessage() {
   aiUserInput.value = "";
   aiSendBtn.disabled = true;
 
-  if (aiStatus) aiStatus.textContent = "Creator's AI is thinking...";
+  const thinkingElement = document.createElement("div");
+  thinkingElement.className = "ai-thinking";
+  thinkingElement.setAttribute("role", "status");
+  thinkingElement.setAttribute("aria-label", "Creator's AI is thinking");
+  thinkingElement.innerHTML = '<span class="ai-thinking-mark">✦</span><span class="ai-thinking-copy"><strong>Creator\'s AI is thinking<span class="ai-thinking-dots"><i></i><i></i><i></i></span></strong><small>Putting together a helpful response</small></span>';
+  aiMessages.appendChild(thinkingElement);
+  aiMessages.scrollTop = aiMessages.scrollHeight;
+  document.querySelector(".ai-chat-container")?.classList.add("is-thinking");
+  if (aiStatus) aiStatus.textContent = "";
 
   try {
     const response = await fetch(
@@ -810,6 +818,8 @@ async function sendAIMessage() {
 
     if (aiStatus) aiStatus.textContent = "Message failed.";
   } finally {
+    thinkingElement.remove();
+    document.querySelector(".ai-chat-container")?.classList.remove("is-thinking");
     if (aiSendBtn) aiSendBtn.disabled = false;
   }
 }
