@@ -1,4 +1,8 @@
 
+/* Main stylesheet: defines the shared layout, colors, typography, responsive behavior,
+   and visual styling for the Dashboard, Analytics, Community, Settings, and AI pages. */
+
+/* Apply predictable sizing so padding and borders are included in element dimensions. */
 * {
   box-sizing: border-box;
 }
