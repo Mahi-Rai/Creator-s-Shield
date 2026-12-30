@@ -8,6 +8,7 @@ const { google } = require("googleapis");
 
 require("dotenv").config();
 const mongoose = require("mongoose");
+const crypto = require("crypto");
 const communityRoutes = require("./community");
 
 const app = express();
@@ -416,6 +417,46 @@ app.post("/api/ai/chat", async (req, res) => {
 
 // INSTAGRAM API HELPERS
 
+const instagramConnectionSchema = new mongoose.Schema({
+  googleUserId: { type: String, required: true, unique: true, index: true },
+  accessToken: { type: String, required: true },
+  accounts: { type: Array, default: [] },
+  selectedAccountId: { type: String, required: true },
+  username: { type: String, default: null },
+  connectedAt: { type: Date, default: Date.now }
+}, { timestamps: true });
+const InstagramConnection = mongoose.models.InstagramConnection ||
+  mongoose.model("InstagramConnection", instagramConnectionSchema);
+
+function instagramEncryptionKey() {
+  const value = process.env.INSTAGRAM_TOKEN_ENCRYPTION_KEY || "";
+  if (!/^[a-f0-9]{64}$/i.test(value)) {
+    throw new Error("INSTAGRAM_TOKEN_ENCRYPTION_KEY must be a 64-character hex key");
+  }
+  return Buffer.from(value, "hex");
+}
+function encryptInstagramToken(token) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv("aes-256-gcm", instagramEncryptionKey(), iv);
+  const encrypted = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
+  return [iv.toString("hex"), cipher.getAuthTag().toString("hex"), encrypted.toString("hex")].join(":");
+}
+function decryptInstagramToken(payload) {
+  const [ivHex, tagHex, dataHex] = String(payload || "").split(":");
+  const decipher = crypto.createDecipheriv("aes-256-gcm", instagramEncryptionKey(), Buffer.from(ivHex, "hex"));
+  decipher.setAuthTag(Buffer.from(tagHex, "hex"));
+  return Buffer.concat([decipher.update(Buffer.from(dataHex, "hex")), decipher.final()]).toString("utf8");
+}
+async function getUserInstagramConnection(req) {
+  const connection = await InstagramConnection.findOne({ googleUserId: String(req.user.id) }).lean();
+  if (!connection) throw new Error("Instagram is not connected. Connect your Instagram account in Settings.");
+  return {
+    token: decryptInstagramToken(connection.accessToken),
+    account: { id: connection.selectedAccountId, username: connection.username },
+    accounts: connection.accounts || []
+  };
+}
+
 const META_GRAPH_VERSION = process.env.META_GRAPH_VERSION || "v27.0";
 
 function requireGoogleLogin(req, res) {
@@ -678,17 +719,9 @@ app.get("/api/analytics/unified", async (req, res) => {
   })();
 
   const instagramTask = (async () => {
-    const allowedEmail = process.env.INSTAGRAM_ALLOWED_EMAIL;
-    if (!allowedEmail || !req.user?.email ||
-        req.user.email.toLowerCase() !== allowedEmail.toLowerCase()) {
-      throw new Error("This Google account is not authorized for Instagram access");
-    }
-    if (!process.env.INSTAGRAM_ACCESS_TOKEN) {
-      throw new Error("Instagram access token is not configured");
-    }
-
-    const token = process.env.INSTAGRAM_ACCESS_TOKEN;
-    const account = await getInstagramAccount(token);
+    const instagramConnection = await getUserInstagramConnection(req);
+    const token = instagramConnection.token;
+    const account = instagramConnection.account;
     const demographicBreakdowns = ["age", "gender", "country", "city"];
     const [profile, insights, followerHistoryResult, ...demographicResults] = await Promise.all([
       metaGet(account.id, token, { fields: "id,username,followers_count" }),
@@ -805,6 +838,116 @@ app.get("/api/analytics/unified", async (req, res) => {
   });
 
   res.json(result);
+});
+
+
+app.get("/auth/instagram", (req, res, next) => {
+  if (!requireGoogleLogin(req, res)) return;
+  const appId = process.env.META_APP_ID;
+  const configId = process.env.META_LOGIN_CONFIG_ID;
+  const redirectUri = process.env.INSTAGRAM_REDIRECT_URI ||
+    "https://creators-shield-backend.onrender.com/auth/instagram/callback";
+  if (!appId || !configId) {
+    return res.status(503).send("Instagram Unified Login is not configured on the backend.");
+  }
+  const state = crypto.randomBytes(24).toString("hex");
+  req.session.instagramOAuthState = state;
+  req.session.instagramReturnTo = "https://mansaxena01.github.io/Creator-s-Shield/";
+  req.session.save(error => {
+    if (error) return next(error);
+    const url = new URL("https://www.facebook.com/dialog/oauth");
+    url.searchParams.set("client_id", appId);
+    url.searchParams.set("config_id", configId);
+    url.searchParams.set("redirect_uri", redirectUri);
+    url.searchParams.set("response_type", "code");
+    url.searchParams.set("state", state);
+    url.searchParams.set("display", "popup");
+    url.searchParams.set("override_default_response_type", "true");
+    url.searchParams.set("prompt", "login");
+    res.redirect(url.toString());
+  });
+});
+
+app.get("/auth/instagram/callback", async (req, res) => {
+  const returnTo = req.session?.instagramReturnTo ||
+    "https://mansaxena01.github.io/Creator-s-Shield/";
+  try {
+    if (!req.isAuthenticated || !req.isAuthenticated()) {
+      return res.redirect(returnTo + "?instagram=google_login_required");
+    }
+    const expectedState = req.session.instagramOAuthState;
+    delete req.session.instagramOAuthState;
+    delete req.session.instagramReturnTo;
+    if (!expectedState || !req.query.state ||
+        !crypto.timingSafeEqual(Buffer.from(String(expectedState)), Buffer.from(String(req.query.state)))) {
+      return res.redirect(returnTo + "?instagram=state_error");
+    }
+    if (req.query.error || !req.query.code) {
+      return res.redirect(returnTo + "?instagram=authorization_denied");
+    }
+    const appId = process.env.META_APP_ID;
+    const appSecret = process.env.META_APP_SECRET;
+    const redirectUri = process.env.INSTAGRAM_REDIRECT_URI ||
+      "https://creators-shield-backend.onrender.com/auth/instagram/callback";
+    if (!appId || !appSecret) throw new Error("Meta App ID or App Secret is not configured.");
+    const tokenUrl = new URL(`https://graph.facebook.com/${META_GRAPH_VERSION}/oauth/access_token`);
+    tokenUrl.searchParams.set("client_id", appId);
+    tokenUrl.searchParams.set("client_secret", appSecret);
+    tokenUrl.searchParams.set("redirect_uri", redirectUri);
+    tokenUrl.searchParams.set("code", String(req.query.code));
+    const tokenResponse = await fetch(tokenUrl, { signal: AbortSignal.timeout(20000) });
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok || !tokenData.access_token) {
+      throw new Error(tokenData.error?.message || "Meta token exchange failed.");
+    }
+    const assigned = await metaGet("me/assigned_instagram_accounts", tokenData.access_token, {
+      fields: "id,username"
+    });
+    const accounts = assigned.data || [];
+    if (!accounts.length) throw new Error("Meta did not share an Instagram account with this app. Check the Unified Login configuration assets.");
+    if (accounts.length > 1) {
+      throw new Error("More than one Instagram account is shared. Account selection must be configured before connecting.");
+    }
+    const account = accounts[0];
+    const encryptedToken = encryptInstagramToken(tokenData.access_token);
+    await InstagramConnection.findOneAndUpdate(
+      { googleUserId: String(req.user.id) },
+      { $set: {
+        accessToken: encryptedToken,
+        accounts,
+        selectedAccountId: String(account.id),
+        username: account.username || null,
+        connectedAt: new Date()
+      }},
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+    return res.redirect(returnTo + "?instagram=connected");
+  } catch (error) {
+    console.error("Instagram OAuth callback failed:", error.message);
+    return res.redirect(returnTo + "?instagram=error");
+  }
+});
+
+app.get("/api/instagram/status", async (req, res) => {
+  if (!requireGoogleLogin(req, res)) return;
+  try {
+    const connection = await InstagramConnection.findOne({ googleUserId: String(req.user.id) }).lean();
+    res.json({
+      connected: Boolean(connection),
+      username: connection?.username || null,
+      accounts: (connection?.accounts || []).map(account => ({
+        id: account.id, username: account.username
+      }))
+    });
+  } catch (error) {
+    res.status(500).json({ connected: false, error: "Could not load Instagram connection status." });
+  }
+});
+
+app.post("/api/instagram/disconnect", async (req, res) => {
+  if (!requireGoogleLogin(req, res)) return;
+  await InstagramConnection.deleteOne({ googleUserId: String(req.user.id) });
+  res.json({ success: true });
 });
 
 // Get connected Instagram account

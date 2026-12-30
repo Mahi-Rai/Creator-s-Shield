@@ -955,8 +955,34 @@ document.addEventListener("click", event => {
   }
 });
 
+
+async function refreshInstagramConnectionStatus() {
+  const status = document.getElementById("instagramConnectionStatus");
+  const button = document.getElementById("instagramConnectBtn");
+  if (!status || !button) return;
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/instagram/status`, { credentials: "include" });
+    if (!response.ok) throw new Error("Login required");
+    const data = await response.json();
+    status.textContent = data.connected
+      ? `Connected ${data.username ? "as @" + data.username : ""}`
+      : "Not connected";
+    button.textContent = data.connected ? "Reconnect Instagram" : "Connect Instagram";
+  } catch {
+    status.textContent = "Log in with Google first";
+    button.textContent = "Connect Instagram";
+  }
+}
+const instagramConnectBtn = document.getElementById("instagramConnectBtn");
+if (instagramConnectBtn) {
+  instagramConnectBtn.addEventListener("click", () => {
+    window.location.href = `${API_BASE_URL}/auth/instagram`;
+  });
+}
+
 // Check login status when the page loads
 checkAuthStatus();
+refreshInstagramConnectionStatus();
 
 // CREATOR'S SHIELD THEME SETTINGS
 const themeSelect = document.getElementById("themeSelect");
