@@ -1127,6 +1127,12 @@ if (themeSelect) {
 
   function renderMetricCards() {
     const platform = selectedPlatform();
+    const audienceLabel = platform === "youtube"
+      ? "Total Subscribers"
+      : platform === "instagram"
+        ? "Total Followers"
+        : "Subscribers / Followers";
+    setText("#audienceCountLabel", audienceLabel);
 
     ["views", "engagement", "followers", "likes", "comments", "shares"].forEach(metric => {
       setText(`[data-metric="${metric}"]`, displayNumber(metricFor(platform, metric)));
@@ -1217,11 +1223,32 @@ if (themeSelect) {
       return;
     }
 
-    const rows = filteredYouTubeRows();
+    let rows = filteredYouTubeRows();
+    let zeroActivity = false;
+
+    // A connected channel can legitimately return no daily rows when it has
+    // recorded no views in the selected reporting window. Render that as a
+    // flat zero line instead of an empty chart.
+    if (!rows.length && youtubeData()) {
+      const period = window.unifiedAnalyticsData?.period;
+      const start = period?.startDate ? new Date(`${period.startDate}T00:00:00Z`) : null;
+      const end = period?.endDate ? new Date(`${period.endDate}T00:00:00Z`) : null;
+
+      if (start && end && !Number.isNaN(start.getTime()) &&
+          !Number.isNaN(end.getTime()) && end >= start) {
+        rows = [];
+        const cursor = new Date(start);
+        while (cursor <= end && rows.length < 366) {
+          rows.push([cursor.toISOString().slice(0, 10), 0]);
+          cursor.setUTCDate(cursor.getUTCDate() + 1);
+        }
+        zeroActivity = rows.length > 0;
+      }
+    }
 
     if (!rows.length) {
       container.textContent =
-        "No historical YouTube performance data available.";
+        "No historical YouTube performance data available for this period.";
       return;
     }
 
@@ -1252,7 +1279,7 @@ if (themeSelect) {
       data: {
         labels,
         datasets: [{
-          label: "YouTube views",
+          label: zeroActivity ? "YouTube views (no activity reported)" : "YouTube views",
           data: values,
           borderColor: "#ff713e",
           backgroundColor: "rgba(255, 113, 62, 0.15)",
