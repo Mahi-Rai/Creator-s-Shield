@@ -1201,6 +1201,15 @@ if (themeSelect) {
     const breakdownLabels = platform === "instagram"
       ? { likes: "Reach", comments: "Accounts Engaged", shares: "Engagement Rate" }
       : { likes: "Likes", comments: "Comments", shares: "Shares" };
+    const breakdownHeading = document.querySelector("#engagementBreakdown")?.closest(".analytics-panel");
+    if (breakdownHeading) {
+      const title = breakdownHeading.querySelector("h3");
+      const note = breakdownHeading.querySelector("p");
+      if (title) title.textContent = platform === "instagram" ? "Instagram Reach & Engagement" : "Engagement Breakdown";
+      if (note) note.textContent = platform === "instagram"
+        ? "Meta-reported account metrics; engagement rate is calculated."
+        : "Audience interaction summary";
+    }
     ["likes", "comments", "shares"].forEach(metric => {
       const value = platform === "all"
         ? null
