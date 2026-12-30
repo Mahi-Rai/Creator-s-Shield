@@ -1245,58 +1245,58 @@ if (themeSelect) {
   function renderCrossPlatformComparison() {
     const panel = document.getElementById("crossPlatformComparison");
     if (panel) panel.hidden = selectedPlatform() !== "all";
-
     const body = document.getElementById("crossPlatformComparisonTable");
     if (!body) return;
 
-    const youtube = window.unifiedAnalyticsData?.platforms?.youtube;
-    const instagram = window.unifiedAnalyticsData?.platforms?.instagram;
-    const value = (platform, field) => {
-      if (platform?.status !== "connected") return "Not connected";
-      const result = field(platform);
-      return result === null || result === undefined
-        ? "Not available"
-        : displayNumber(result);
-    };
-
-    const rows = [
-      {
-        metric: "Views · selected period",
-        youtube: value(youtube, item => numberOrNull(item.totals?.views)),
-        instagram: value(instagram, item => numberOrNull(item.totals?.views)),
-        note: "Platform view definitions may differ."
-      },
-      {
-        metric: "Current audience",
-        youtube: value(youtube, item => numberOrNull(item.currentAudience?.value)),
-        instagram: value(instagram, item => numberOrNull(item.currentAudience?.value)),
-        note: "YouTube subscribers vs Instagram followers; not period growth."
-      },
-      {
-        metric: "Interactions · selected period",
-        youtube: value(youtube, item => {
-          const totals = item.totals || {};
-          return ["likes", "comments", "shares"].every(key => Number.isFinite(Number(totals[key])))
-            ? Number(totals.likes) + Number(totals.comments) + Number(totals.shares)
-            : null;
-        }),
-        instagram: value(instagram, item => numberOrNull(item.totals?.interactions)),
-        note: "YouTube = likes + comments + shares. Instagram = Meta-reported total interactions; definitions may differ."
-      },
-      {
-        metric: "Reach · selected period",
-        youtube: value(youtube, () => null),
-        instagram: value(instagram, item => numberOrNull(item.totals?.reach)),
-        note: "Reach is not currently returned by the YouTube API integration."
-      }
+    const platforms = [
+      ["YouTube", window.unifiedAnalyticsData?.platforms?.youtube],
+      ["Instagram", window.unifiedAnalyticsData?.platforms?.instagram],
+      ["Facebook", null],
+      ["X", null]
     ];
-
+    const read = (platform, getter) => {
+      if (!platform || platform.status !== "connected") return "Not connected";
+      const result = getter(platform);
+      return result === null || result === undefined ? "Not available" : displayNumber(result);
+    };
+    const youtubeInteractions = item => {
+      const t = item.totals || {};
+      const values = ["likes", "comments", "shares"].map(key => numberOrNull(t[key]));
+      return values.every(value => value !== null) ? values.reduce((sum, value) => sum + value, 0) : null;
+    };
+    const rows = [
+      ["Views · selected period", item => numberOrNull(item.totals?.views), item => numberOrNull(item.totals?.views), null, null,
+        "Views are platform-defined; compare directionally, not as perfectly identical measurements."],
+      ["Current audience", item => numberOrNull(item.currentAudience?.value), item => numberOrNull(item.currentAudience?.value), null, null,
+        "YouTube subscribers and Instagram followers are current audience counts, not period growth."],
+      ["Interactions · selected period", youtubeInteractions, item => numberOrNull(item.totals?.interactions), null, null,
+        "YouTube = likes + comments + shares. Instagram = Meta-reported total interactions; definitions may differ."],
+      ["Reach · selected period", () => null, item => numberOrNull(item.totals?.reach), null, null,
+        "Instagram reach is reported by Meta. Reach is not returned by this YouTube integration."],
+      ["Accounts engaged · selected period", () => null, item => numberOrNull(item.totals?.accountsEngaged), null, null,
+        "Instagram unique accounts engaged; not directly equivalent to YouTube interactions."],
+      ["Watch time · hours", item => {
+        const minutes = numberOrNull(item.totals?.watchMinutes);
+        return minutes === null ? null : minutes / 60;
+      }, () => null, null, null,
+        "YouTube watch time is reported in hours here; the current Instagram account insights response has no equivalent."],
+      ["Subscribers gained · selected period", item => numberOrNull(item.totals?.subscribersGained), () => null, null, null,
+        "YouTube subscriber gains. Instagram follows gained are not currently included in this integration."]
+    ];
     body.innerHTML = "";
-    rows.forEach(row => {
+    rows.forEach(([label, yt, ig, fb, x, note]) => {
       const tr = document.createElement("tr");
-      [row.metric, row.youtube, row.instagram, row.note].forEach(text => {
+      const cells = [
+        label,
+        read(platforms[0][1], yt),
+        read(platforms[1][1], ig),
+        fb === null ? "Not connected" : read(platforms[2][1], fb),
+        x === null ? "Not connected" : read(platforms[3][1], x),
+        note
+      ];
+      cells.forEach(value => {
         const td = document.createElement("td");
-        td.textContent = text;
+        td.textContent = value;
         tr.appendChild(td);
       });
       body.appendChild(tr);
@@ -1363,6 +1363,52 @@ if (themeSelect) {
     container.innerHTML = "";
 
     const platform = selectedPlatform();
+
+    if (platform === "all") {
+      const youtubeRows = filteredYouTubeRows();
+      const instagramRows = (instagramData()?.performanceDaily || [])
+        .slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const youtubeMap = new Map(youtubeRows.map(row => [String(row[0]), Number(row[1]) || 0]));
+      const instagramMap = new Map(instagramRows.map(point => [String(point.date), Number(point.views) || 0]));
+      const dates = [...new Set([...youtubeMap.keys(), ...instagramMap.keys()])].sort();
+      if (!dates.length) {
+        container.textContent = "No comparable daily views history is available. YouTube and Instagram account totals remain available in the comparison table above.";
+        return;
+      }
+      if (typeof Chart === "undefined") {
+        container.textContent = "Chart library is not available.";
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.id = "analyticsPerformanceCanvas";
+      container.appendChild(canvas);
+      window.creatorShieldPerformanceChart = new Chart(canvas, {
+        type: "line",
+        data: {
+          labels: dates.map(date => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short" })),
+          datasets: [{
+            label: "YouTube views",
+            data: dates.map(date => youtubeMap.has(date) ? youtubeMap.get(date) : null),
+            borderColor: "#ff713e", backgroundColor: "rgba(255,113,62,0.12)",
+            borderWidth: 2, tension: 0.3, spanGaps: false
+          }, {
+            label: "Instagram views",
+            data: dates.map(date => instagramMap.has(date) ? instagramMap.get(date) : null),
+            borderColor: "#8b7cf6", backgroundColor: "rgba(139,124,246,0.12)",
+            borderWidth: 2, tension: 0.3, spanGaps: false
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#dbeafe" } } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } },
+            x: { ticks: { maxTicksLimit: 10 } }
+          }
+        }
+      });
+      return;
+    }
 
     if (platform === "instagram") {
       const history = instagramData()?.performanceDaily || [];
