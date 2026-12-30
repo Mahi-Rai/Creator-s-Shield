@@ -455,12 +455,79 @@ async function loadDashboard() {
     const performanceLegend = document.getElementById("performanceLegend");
     const liveViewsLegend = document.getElementById("liveViewsLegend");
     if (performanceLegend) performanceLegend.innerHTML = legendMarkup || "No connected platforms";
-    if (liveViewsLegend) liveViewsLegend.innerHTML = legendMarkup || "No connected platforms";
 
     renderLineChart("performanceChart", "performanceChartInstance", allDates, connectedSeries);
 
-    const recentDates = allDates.slice(-7);
-    renderLineChart("liveViewsChart", "liveViewsChartInstance", recentDates, connectedSeries);
+    // Compare the latest current audience count from each connected platform.
+    // YouTube reports subscribers; Instagram reports followers. Preserve confirmed zero values.
+    const audienceCanvas = document.getElementById("liveViewsChart");
+    if (audienceCanvas && typeof Chart !== "undefined") {
+      if (window.liveViewsChartInstance) window.liveViewsChartInstance.destroy();
+
+      const audiencePlatforms = [
+        {
+          label: "YouTube subscribers",
+          value: youtube?.status === "connected"
+            ? numberOrNull(youtube.currentAudience?.value)
+            : null,
+          color: "#ff0033"
+        },
+        {
+          label: "Instagram followers",
+          value: instagram?.status === "connected"
+            ? numberOrNull(instagram.currentAudience?.value)
+            : null,
+          color: "#d66be8"
+        }
+      ].filter(platform => platform.value !== null);
+
+      if (liveViewsLegend) {
+        liveViewsLegend.textContent = audiencePlatforms.length
+          ? audiencePlatforms.map(platform => platform.label).join(" · ")
+          : "No connected audience data available";
+      }
+
+      window.liveViewsChartInstance = new Chart(audienceCanvas, {
+        type: "bar",
+        data: {
+          labels: audiencePlatforms.map(platform => platform.label),
+          datasets: [{
+            label: "Current audience",
+            data: audiencePlatforms.map(platform => platform.value),
+            backgroundColor: audiencePlatforms.map(platform => platform.color),
+            borderColor: audiencePlatforms.map(platform => platform.color),
+            borderWidth: 1,
+            borderRadius: 8,
+            maxBarThickness: 58
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: "y",
+          scales: {
+            x: {
+              beginAtZero: true,
+              ticks: { precision: 0, color: "#8da4b8" },
+              grid: { color: "rgba(141,164,184,0.15)" }
+            },
+            y: {
+              ticks: { color: "#ffffff" },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: context => context.label + ": " +
+                  new Intl.NumberFormat("en").format(context.parsed.x)
+              }
+            }
+          }
+        }
+      });
+    }
 
     window.dispatchEvent(new Event("creator-shield:data-updated"));
   } catch (error) {
