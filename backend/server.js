@@ -611,14 +611,40 @@ app.get("/api/analytics/unified", async (req, res) => {
     if (!channel) throw new Error("YouTube channel not found");
 
     const analytics = google.youtubeAnalytics({ version: "v2", auth: oauth2Client });
-    const report = await analytics.reports.query({
-      ids: "channel==MINE",
-      startDate: period.startDate,
-      endDate: period.endDate,
-      dimensions: "day",
-      metrics: "views,estimatedMinutesWatched,subscribersGained,subscribersLost",
-      sort: "day"
-    });
+    const [report, topVideosReport] = await Promise.all([
+      analytics.reports.query({
+        ids: "channel==MINE",
+        startDate: period.startDate,
+        endDate: period.endDate,
+        dimensions: "day",
+        metrics: "views,estimatedMinutesWatched,subscribersGained,subscribersLost,likes,comments,shares",
+        sort: "day"
+      }),
+      analytics.reports.query({
+        ids: "channel==MINE",
+        startDate: period.startDate,
+        endDate: period.endDate,
+        dimensions: "video",
+        metrics: "views,likes,comments,shares,estimatedMinutesWatched,averageViewDuration",
+        sort: "-views",
+        maxResults: 10
+      }).catch(error => ({ __error: error.message, rows: [] }))
+    ]);
+
+    const topVideoRows = topVideosReport.rows || [];
+    const videoIds = topVideoRows.map(row => String(row[0])).filter(Boolean);
+    const videoDetails = videoIds.length
+      ? await youtube.videos.list({
+          part: ["snippet", "contentDetails"],
+          id: videoIds.join(",")
+        }).catch(error => {
+          console.error("YouTube video metadata lookup failed:", error.message);
+          return { data: { items: [] } };
+        })
+      : { data: { items: [] } };
+    const videoMetadata = new Map(
+      (videoDetails.data.items || []).map(video => [video.id, video])
+    );
 
     const [demographicReport, countryReport, cityReport] = await Promise.all([
       analytics.reports.query({
@@ -693,6 +719,19 @@ app.get("/api/analytics/unified", async (req, res) => {
     };
 
     const rows = report.data.rows || [];
+    const youtubeTotals = rows.reduce((totals, row) => ({
+      views: totals.views + Number(row[1] || 0),
+      watchMinutes: totals.watchMinutes + Number(row[2] || 0),
+      subscribersGained: totals.subscribersGained + Number(row[3] || 0),
+      subscribersLost: totals.subscribersLost + Number(row[4] || 0),
+      likes: totals.likes + Number(row[5] || 0),
+      comments: totals.comments + Number(row[6] || 0),
+      shares: totals.shares + Number(row[7] || 0)
+    }), {
+      views: 0, watchMinutes: 0, subscribersGained: 0,
+      subscribersLost: 0, likes: 0, comments: 0, shares: 0
+    });
+
     result.platforms.youtube = {
       status: "connected",
       period,
@@ -707,14 +746,31 @@ app.get("/api/analytics/unified", async (req, res) => {
         views: Number(row[1] || 0),
         watchMinutes: Number(row[2] || 0),
         subscribersGained: Number(row[3] || 0),
-        subscribersLost: Number(row[4] || 0)
+        subscribersLost: Number(row[4] || 0),
+        likes: Number(row[5] || 0),
+        comments: Number(row[6] || 0),
+        shares: Number(row[7] || 0)
       })),
-      totals: rows.reduce((totals, row) => ({
-        views: totals.views + Number(row[1] || 0),
-        watchMinutes: totals.watchMinutes + Number(row[2] || 0),
-        subscribersGained: totals.subscribersGained + Number(row[3] || 0),
-        subscribersLost: totals.subscribersLost + Number(row[4] || 0)
-      }), { views: 0, watchMinutes: 0, subscribersGained: 0, subscribersLost: 0 })
+      totals: youtubeTotals,
+      content: topVideoRows.map(row => {
+        const id = String(row[0]);
+        const metadata = videoMetadata.get(id);
+        return {
+          id,
+          title: metadata?.snippet?.title || "YouTube video",
+          thumbnail: metadata?.snippet?.thumbnails?.medium?.url ||
+            metadata?.snippet?.thumbnails?.default?.url || null,
+          url: `https://www.youtube.com/watch?v=${id}`,
+          publishedAt: metadata?.snippet?.publishedAt || null,
+          views: Number(row[1] || 0),
+          likes: Number(row[2] || 0),
+          comments: Number(row[3] || 0),
+          shares: Number(row[4] || 0),
+          watchMinutes: Number(row[5] || 0),
+          averageViewDurationSeconds: Number(row[6] || 0)
+        };
+      }),
+      contentNote: topVideosReport.__error || null
     };
   })();
 
