@@ -153,54 +153,152 @@ document.querySelectorAll("[data-page]").forEach(button => {
   });
 });
 
-// Search the content on the current page and allow direct navigation to app sections.
+// Provide searchable suggestions across Creator's Shield without hiding or altering page content.
 // SEARCH
 const searchInput = document.getElementById("search");
 
 if (searchInput) {
-  const searchableSelector = [
-    ".card[data-platform]",
-    ".panel",
-    ".analytics-card",
-    ".analytics-panel",
-    ".community-card",
-    ".community-step",
-    ".settings-panel"
-  ].join(", ");
+  const searchHost = document.createElement("div");
+  searchHost.style.cssText = "position:relative;width:min(440px,80%);flex:0 1 440px;";
+  searchInput.parentNode.insertBefore(searchHost, searchInput);
+  searchHost.appendChild(searchInput);
+  searchInput.style.width = "100%";
+  searchInput.setAttribute("autocomplete", "off");
+  searchInput.setAttribute("aria-autocomplete", "list");
+  searchInput.setAttribute("aria-expanded", "false");
 
-  const resetSearchResults = () => {
-    document.querySelectorAll(searchableSelector).forEach(item => {
-      item.style.display = "";
-    });
+  const searchDropdown = document.createElement("div");
+  searchDropdown.id = "creatorShieldSearchResults";
+  searchDropdown.hidden = true;
+  searchDropdown.setAttribute("role", "listbox");
+  searchDropdown.style.cssText = [
+    "position:absolute","top:calc(100% + 9px)","left:0","right:0","z-index:1000",
+    "max-height: min(420px, 65vh)","overflow-y:auto","padding:7px",
+    "border:1px solid rgba(190,160,255,.24)","border-radius:13px",
+    "background:rgba(17,20,37,.98)","box-shadow:0 18px 48px rgba(0,0,0,.42)",
+    "backdrop-filter:blur(18px)","color:#f5f2ff"
+  ].join(";");
+  searchHost.appendChild(searchDropdown);
+
+  const searchTargets = [
+    { selector: ".card[data-platform]", page: "Dashboard", label: "Platform" },
+    { selector: ".panel", page: "Dashboard", label: "Dashboard" },
+    { selector: ".analytics-card", page: "Analytics", label: "Analytics" },
+    { selector: ".analytics-panel", page: "Analytics", label: "Analytics" },
+    { selector: ".community-card, .community-step", page: "Community", label: "Community" },
+    { selector: ".settings-panel", page: "Settings", label: "Settings" }
+  ];
+
+  const closeSearch = () => {
+    searchDropdown.hidden = true;
+    searchInput.setAttribute("aria-expanded", "false");
   };
 
-  searchInput.addEventListener("input", event => {
-    const query = event.target.value.trim().toLowerCase();
-    resetSearchResults();
+  const openSearch = () => {
+    searchDropdown.hidden = false;
+    searchInput.setAttribute("aria-expanded", "true");
+  };
 
-    if (!query) return;
+  const navigateToResult = result => {
+    const navButton = document.querySelector('nav button[data-page="' + result.page + '"]');
+    if (navButton) navButton.click();
+    searchInput.value = "";
+    closeSearch();
+    if (result.element) {
+      window.setTimeout(() => {
+        result.element.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+    }
+  };
 
-    document.querySelectorAll(searchableSelector).forEach(item => {
-      if (item.closest("[hidden]")) return;
-      const matches = item.textContent.toLowerCase().includes(query);
-      item.style.display = matches ? "" : "none";
+  const renderSearchResults = query => {
+    searchDropdown.replaceChildren();
+    if (!query) {
+      closeSearch();
+      return [];
+    }
+
+    const results = [];
+    document.querySelectorAll("nav button[data-page]").forEach(button => {
+      const label = button.dataset.page;
+      if (label.toLowerCase().includes(query)) {
+        results.push({ title: label, subtitle: "Open page", page: label, element: null });
+      }
     });
+
+    searchTargets.forEach(group => {
+      document.querySelectorAll(group.selector).forEach(element => {
+        const title = (element.querySelector("h1,h2,h3,h4")?.textContent || "").trim();
+        const body = (element.innerText || element.textContent || "").replace(/\\s+/g, " ").trim();
+        const searchable = (title + " " + body).toLowerCase();
+        if (!searchable.includes(query)) return;
+        if (results.some(item => item.element === element)) return;
+        results.push({
+          title: title || group.label,
+          subtitle: group.label + " · " + body.slice(0, 105),
+          page: group.page,
+          element
+        });
+      });
+    });
+
+    const unique = results.slice(0, 8);
+    if (!unique.length) {
+      const empty = document.createElement("div");
+      empty.textContent = "No results found";
+      empty.style.cssText = "padding:13px 12px;color:#aab4c8;font-size:13px;";
+      searchDropdown.appendChild(empty);
+    } else {
+      unique.forEach((result, index) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.setAttribute("role", "option");
+        option.style.cssText = "display:block;width:100%;text-align:left;padding:10px 12px;margin:2px 0;border:0;border-radius:9px;background:transparent;color:inherit;cursor:pointer;";
+        option.addEventListener("mouseenter", () => option.style.background = "rgba(160,120,230,.18)");
+        option.addEventListener("mouseleave", () => option.style.background = "transparent");
+        const heading = document.createElement("span");
+        heading.textContent = result.title;
+        heading.style.cssText = "display:block;font-size:13px;font-weight:600;";
+        const detail = document.createElement("small");
+        detail.textContent = result.subtitle;
+        detail.style.cssText = "display:block;margin-top:3px;color:#aab4c8;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;";
+        option.append(heading, detail);
+        option.addEventListener("click", () => navigateToResult(result));
+        searchDropdown.appendChild(option);
+      });
+    }
+    openSearch();
+    return unique;
+  };
+
+  let currentResults = [];
+  searchInput.addEventListener("input", () => {
+    currentResults = renderSearchResults(searchInput.value.trim().toLowerCase());
   });
 
   searchInput.addEventListener("keydown", event => {
-    if (event.key !== "Enter") return;
-
-    const query = searchInput.value.trim().toLowerCase();
-    if (!query) return;
-
-    const pageButton = Array.from(document.querySelectorAll("nav button[data-page]"))
-      .find(button => button.dataset.page.toLowerCase().includes(query));
-
-    if (pageButton) {
-      pageButton.click();
+    if (event.key === "Escape") {
       searchInput.value = "";
-      resetSearchResults();
+      currentResults = [];
+      closeSearch();
+    } else if (event.key === "Enter" && currentResults.length) {
+      event.preventDefault();
+      navigateToResult(currentResults[0]);
+    } else if (event.key === "ArrowDown") {
+      const first = searchDropdown.querySelector('[role="option"]');
+      if (first) {
+        event.preventDefault();
+        first.focus();
+      }
     }
+  });
+
+  document.addEventListener("click", event => {
+    if (!searchHost.contains(event.target)) closeSearch();
+  });
+
+  searchInput.addEventListener("focus", () => {
+    if (searchInput.value.trim()) currentResults = renderSearchResults(searchInput.value.trim().toLowerCase());
   });
 }
 
