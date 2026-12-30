@@ -203,13 +203,19 @@ async function loadUnifiedAnalytics(days = 30) {
       subscribers: youtube.currentAudience?.value ?? null,
       totalViews: youtube.totals?.views ?? null
     },
+    totals: youtube.totals || {},
+    content: youtube.content || [],
+    contentNote: youtube.contentNote || null,
     analytics: {
       rows: (youtube.daily || []).map(item => [
         item.date,
         item.views,
         item.watchMinutes,
         item.subscribersGained,
-        item.subscribersLost
+        item.subscribersLost,
+        item.likes,
+        item.comments,
+        item.shares
       ])
     },
     demographics: youtube.demographics || null
@@ -1105,8 +1111,17 @@ if (themeSelect) {
 
   function metricFor(platform, metric) {
     if (platform === "youtube") {
+      const totals = youtubeData()?.totals || {};
       if (metric === "views") return youtubeViews();
       if (metric === "followers") return youtubeSubscribers();
+      if (metric === "likes") return numberOrNull(totals.likes);
+      if (metric === "comments") return numberOrNull(totals.comments);
+      if (metric === "shares") return numberOrNull(totals.shares);
+      if (metric === "engagement") {
+        return ["likes", "comments", "shares"].every(key => numberOrNull(totals[key]) !== null)
+          ? Number(totals.likes) + Number(totals.comments) + Number(totals.shares)
+          : null;
+      }
       return null;
     }
 
@@ -1157,7 +1172,13 @@ if (themeSelect) {
     });
 
     ["likes", "comments", "shares"].forEach(metric => {
-      setText(`[data-breakdown="${metric}"]`, "Not available");
+      const value = platform === "youtube"
+        ? metricFor("youtube", metric)
+        : null;
+      setText(
+        `[data-breakdown="${metric}"]`,
+        displayNumber(value)
+      );
     });
   }
 
