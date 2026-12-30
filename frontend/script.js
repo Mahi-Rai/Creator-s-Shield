@@ -389,93 +389,12 @@ async function loadDashboard() {
     const performanceLegend = document.getElementById("performanceLegend");
     const liveViewsLegend = document.getElementById("liveViewsLegend");
     if (performanceLegend) performanceLegend.innerHTML = legendMarkup || "No connected platforms";
+    if (liveViewsLegend) liveViewsLegend.innerHTML = legendMarkup || "No connected platforms";
 
     renderLineChart("performanceChart", "performanceChartInstance", allDates, connectedSeries);
 
-    // Compare current subscribers and followers using the same successful API response.
-    // Keep confirmed zero counts visible; omit platforms that are not connected.
-    const audienceCanvas = document.getElementById("liveViewsChart");
-    if (audienceCanvas && typeof Chart !== "undefined") {
-      if (window.liveViewsChartInstance) window.liveViewsChartInstance.destroy();
-
-      const audiencePlatforms = [
-        {
-          label: "YouTube subscribers",
-          value: youtube?.status === "connected"
-            ? numberOrNull(youtube.currentAudience?.value)
-            : null,
-          color: "#ff365f"
-        },
-        {
-          label: "Instagram followers",
-          value: instagram?.status === "connected"
-            ? numberOrNull(instagram.currentAudience?.value)
-            : null,
-          color: "#bd72ff"
-        }
-      ].filter(platform => platform.value !== null);
-
-      if (liveViewsLegend) {
-        liveViewsLegend.textContent = audiencePlatforms.length
-          ? audiencePlatforms.map(platform => platform.label).join("  ·  ")
-          : "No connected audience data available";
-      }
-
-      window.liveViewsChartInstance = new Chart(audienceCanvas, {
-        type: "bar",
-        data: {
-          labels: audiencePlatforms.map(platform => platform.label),
-          datasets: [{
-            label: "Current audience",
-            data: audiencePlatforms.map(platform => platform.value),
-            backgroundColor: audiencePlatforms.map(platform => platform.color),
-            borderColor: audiencePlatforms.map(platform => platform.color),
-            borderWidth: 1,
-            borderRadius: 12,
-            borderSkipped: false,
-            barPercentage: 0.62,
-            categoryPercentage: 0.72,
-            maxBarThickness: 52
-          }]
-        },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: { duration: 650, easing: "easeOutQuart" },
-          layout: { padding: { right: 12, left: 4, top: 4, bottom: 4 } },
-          scales: {
-            x: {
-              beginAtZero: true,
-              grace: "12%",
-              ticks: {
-                precision: 0,
-                color: "#9aabc3",
-                callback: value => new Intl.NumberFormat("en").format(value)
-              },
-              grid: { color: "rgba(141,164,184,0.13)", drawBorder: false }
-            },
-            y: {
-              ticks: { color: "#f1f5ff", font: { size: 11, weight: "600" } },
-              grid: { display: false }
-            }
-          },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: "rgba(12, 20, 39, 0.96)",
-              titleColor: "#ffffff",
-              bodyColor: "#dbe5f5",
-              padding: 12,
-              displayColors: true,
-              callbacks: {
-                label: context => " " + new Intl.NumberFormat("en").format(context.parsed.x)
-              }
-            }
-          }
-        }
-      });
-    }
+    const recentDates = allDates.slice(-7);
+    renderLineChart("liveViewsChart", "liveViewsChartInstance", recentDates, connectedSeries);
 
     window.dispatchEvent(new Event("creator-shield:data-updated"));
   } catch (error) {
