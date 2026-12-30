@@ -564,7 +564,11 @@ async function loadDashboard() {
     }
 
     if (audienceCanvas && typeof Chart !== "undefined") {
+      const audienceChartContainer = audienceCanvas.closest(".chart");
+      const existingAudienceMessage = audienceChartContainer?.querySelector(".audience-empty-state");
       if (audienceData.length) {
+        audienceCanvas.style.display = "";
+        existingAudienceMessage?.remove();
         window.audienceComparisonChartInstance = new Chart(audienceCanvas, {
           type: "bar",
           data: {
@@ -637,9 +641,12 @@ async function loadDashboard() {
         const message = hasConnectedPlatform
           ? "Audience count is not available from the connected platform API."
           : "Connect YouTube or Instagram to compare your audience.";
-        const chartContainer = audienceCanvas.closest(".chart");
-        if (chartContainer) {
-          chartContainer.innerHTML = `<div class="analytics-empty">${message}</div>`;
+        audienceCanvas.style.display = "none";
+        if (audienceChartContainer) {
+          const emptyState = existingAudienceMessage || document.createElement("div");
+          emptyState.className = "analytics-empty audience-empty-state";
+          emptyState.textContent = message;
+          if (!emptyState.isConnected) audienceChartContainer.appendChild(emptyState);
         }
       }
     }
