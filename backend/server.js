@@ -882,6 +882,7 @@ app.get("/api/analytics/unified", async (req, res) => {
       status: "connected",
       period,
       username: profile.username || account.username || null,
+      mediaCount: Number(profile.media_count || 0),
       currentAudience: {
         value: Number(profile.followers_count || 0),
         label: "followers",
@@ -920,8 +921,14 @@ app.get("/api/analytics/unified", async (req, res) => {
         comments: Number.isFinite(Number(media.comments_count)) ? Number(media.comments_count) : null,
         shares: null
       })),
-      contentNote: mediaResult.__mediaError || null,
-      contentLimit: 50
+      contentNote: mediaResult.__mediaError ||
+        ((mediaResult.data || []).length === 0 && Number(profile.media_count || 0) > 0
+          ? "Instagram reports " + Number(profile.media_count) + " published media items, but the media edge returned an empty list. Check the connected account's media permissions and Meta app access."
+          : (mediaResult.data || []).length === 0
+            ? "Instagram reports no published media for this connected professional account."
+            : null),
+      contentLimit: 50,
+      contentReturned: (mediaResult.data || []).length
     };
   })();
 
