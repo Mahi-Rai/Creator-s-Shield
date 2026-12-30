@@ -225,7 +225,8 @@ async function loadUnifiedAnalytics(days = 30) {
     interactions: instagram.totals?.interactions ?? null,
     accountsEngaged: instagram.totals?.accountsEngaged ?? null,
     daily: instagram.daily || [],
-    dailyNote: instagram.dailyNote || null
+    dailyNote: instagram.dailyNote || null,
+    demographics: instagram.demographics || null
   } : null;
 
   return data;
@@ -1360,6 +1361,33 @@ if (themeSelect) {
           : "Historical follower growth is not available for this platform.";
       }
     }
+
+    const demographicTargets = {
+      age: "audienceAgeList",
+      gender: "audienceGenderList",
+      country: "audienceCountryList",
+      city: "audienceCityList"
+    };
+    Object.entries(demographicTargets).forEach(([key, elementId]) => {
+      const element = document.getElementById(elementId);
+      if (!element) return;
+      const demographic = platform === "instagram" ? instagramData()?.demographics?.[key] : null;
+      if (demographic?.available && Array.isArray(demographic.results) && demographic.results.length) {
+        const maxValue = Math.max(...demographic.results.map(item => Number(item.value) || 0), 1);
+        element.innerHTML = demographic.results.slice(0, 8).map(item => {
+          const label = String(item.label).replace(/[&<>"']/g, char => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+          })[char]);
+          const value = Number(item.value);
+          const width = Math.max(0, Math.min(100, value / maxValue * 100));
+          return `<div class="audience-demographic-row"><div class="audience-demographic-meta"><span>${label}</span><strong>${displayNumber(value)}</strong></div><div class="audience-demographic-track"><span style="width:${width}%"></span></div></div>`;
+        }).join("");
+      } else {
+        element.textContent = platform !== "instagram"
+          ? "Select Instagram to view follower demographics."
+          : (demographic?.note || "Meta has not provided this audience breakdown. Check account eligibility and Instagram insights permissions.");
+      }
+    });
 
     [
       "ageDistribution",
