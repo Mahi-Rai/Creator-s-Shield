@@ -1374,8 +1374,18 @@ if (themeSelect) {
           borderWidth: 3,
           fill: true,
           tension: 0.35,
-          pointRadius: 3,
+          pointRadius: 2,
           pointBackgroundColor: "#ff713e"
+        }, {
+          label: "Likes + comments + shares",
+          data: rows.map(row => Number(row[5] || 0) + Number(row[6] || 0) + Number(row[7] || 0)),
+          borderColor: "#36c5f0",
+          backgroundColor: "rgba(54, 197, 240, 0.08)",
+          borderWidth: 2,
+          fill: false,
+          tension: 0.3,
+          pointRadius: 1,
+          yAxisID: "engagement"
         }]
       },
       options: {
@@ -1384,8 +1394,16 @@ if (themeSelect) {
         scales: {
           y: {
             beginAtZero: true,
+            position: "left",
             ticks: { precision: 0 }
-          }
+          },
+          engagement: {
+            beginAtZero: true,
+            position: "right",
+            grid: { drawOnChartArea: false },
+            ticks: { precision: 0 }
+          },
+          x: { ticks: { maxTicksLimit: 10 } }
         }
       }
     });
@@ -1396,8 +1414,42 @@ if (themeSelect) {
     const rankingTable = document.getElementById("contentRankingTable");
 
     if (topContentTable) {
-      topContentTable.innerHTML =
-        '<tr><td colspan="5">Content-level analytics are not provided by the current API response.</td></tr>';
+      const videos = youtubeData()?.content || [];
+      topContentTable.innerHTML = "";
+
+      if (videos.length) {
+        videos.slice(0, 5).forEach(video => {
+          const row = document.createElement("tr");
+          const titleCell = document.createElement("td");
+          const link = document.createElement("a");
+          link.href = video.url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = video.title || "YouTube video";
+          titleCell.appendChild(link);
+
+          const platformCell = document.createElement("td");
+          platformCell.textContent = "YouTube";
+          const viewsCell = document.createElement("td");
+          viewsCell.textContent = displayNumber(video.views);
+          const likesCell = document.createElement("td");
+          likesCell.textContent = displayNumber(video.likes);
+          const engagementCell = document.createElement("td");
+          engagementCell.textContent = displayNumber(
+            Number(video.likes || 0) + Number(video.comments || 0) + Number(video.shares || 0)
+          );
+          row.append(titleCell, platformCell, viewsCell, likesCell, engagementCell);
+          topContentTable.appendChild(row);
+        });
+      } else {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = youtubeData()?.contentNote ||
+          "No YouTube video-level analytics were returned for this period.";
+        row.appendChild(cell);
+        topContentTable.appendChild(row);
+      }
     }
 
     if (rankingTable) {
