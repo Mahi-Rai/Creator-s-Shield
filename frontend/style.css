@@ -1813,3 +1813,82 @@ footer { color: #89829d; }
   .analytics-tabs { width: 100%; }
   .analytics-tab { flex: 1; }
 }
+
+
+/* GLASS PALETTE REFINEMENT — deep navy, violet and cyan */
+:root {
+  --bg: #0a1022;
+  --panel: rgba(17, 25, 48, .68);
+  --border: rgba(130, 157, 220, .19);
+  --muted: #9aa8c4;
+  --pink: #b77bff;
+  --orange: #8d83ff;
+  --cyan: #58e0e5;
+  --blue: #719aff;
+  --green: #68d9c0;
+  --glass-bg: linear-gradient(145deg, rgba(30, 43, 75, .72), rgba(13, 21, 42, .64));
+  --glass-border: 1px solid rgba(132, 161, 224, .2);
+  --glass-shadow: 0 18px 48px rgba(0,0,0,.28), inset 0 1px 0 rgba(224,238,255,.09);
+}
+body {
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(92,75,164,.19), transparent 34rem),
+    radial-gradient(ellipse at 86% 18%, rgba(39,137,164,.13), transparent 32rem),
+    radial-gradient(ellipse at 50% 100%, rgba(49,71,135,.12), transparent 38rem),
+    #080e20;
+}
+.sidebar {
+  background: rgba(12, 19, 39, .82);
+  border-right-color: rgba(133,159,220,.16);
+}
+nav button:hover, nav button.active {
+  background: linear-gradient(110deg, rgba(126,91,205,.27), rgba(54,145,177,.16));
+  border-color: rgba(130,174,226,.26);
+  box-shadow: 0 0 22px rgba(91,126,205,.13), inset 0 1px 0 rgba(230,241,255,.08);
+}
+#search, #period, #analyticsPlatform, #analyticsDate {
+  background: rgba(17, 27, 51, .78);
+  border-color: rgba(132,160,220,.2);
+}
+.card, .analytics-card {
+  background: linear-gradient(145deg, rgba(31,44,75,.78), rgba(15,23,45,.72));
+  border-color: rgba(133,159,220,.2);
+}
+.card::before, .analytics-card::before, .panel::before, .analytics-panel::before {
+  background: linear-gradient(125deg, rgba(224,240,255,.075), transparent 30%, transparent 70%, rgba(83,196,218,.035));
+}
+.card:hover, .analytics-card:hover, .analytics-panel:hover, .panel:hover {
+  border-color: rgba(105,205,220,.32);
+  box-shadow: 0 18px 50px rgba(0,0,0,.32), 0 0 25px rgba(77,155,205,.09), inset 0 1px 0 rgba(230,241,255,.1);
+}
+.analytics-tabs {
+  background: rgba(14,22,43,.72);
+  border-color: rgba(132,160,220,.17);
+}
+.analytics-tab:hover, .analytics-tab.active {
+  background: linear-gradient(110deg, rgba(125,91,205,.27), rgba(55,150,178,.17));
+  border-color: rgba(130,174,226,.24);
+  box-shadow: 0 0 18px rgba(91,126,205,.12), inset 0 1px 0 rgba(230,241,255,.08);
+}
+.analytics-table th { background: rgba(91,119,180,.13); color: #c2d4f0; }
+.analytics-table td { border-bottom-color: rgba(132,160,220,.1); }
+.analytics-table tr:hover td { background: rgba(83,153,190,.06); }
+.actions button, .community-step label {
+  background: rgba(24,36,64,.72);
+  border-color: rgba(132,160,220,.18);
+}
+.actions button:hover, .community-step label:hover {
+  background: rgba(39,62,91,.68);
+  border-color: rgba(89,194,211,.34);
+  box-shadow: 0 0 20px rgba(65,159,190,.11);
+}
+.add-user-btn, .community-step button, #aiSendBtn {
+  background: linear-gradient(115deg, #7866c9, #368eaa);
+  box-shadow: 0 8px 24px rgba(71,112,181,.22), inset 0 1px 0 rgba(255,255,255,.2);
+}
+.account-menu {
+  background: rgba(17,26,49,.96);
+  border-color: rgba(132,160,220,.2);
+}
+.account-menu button { background: rgba(57,83,123,.28); border-color: rgba(132,160,220,.14); }
+#toast { background: rgba(17,26,49,.96); border-color: rgba(132,160,220,.24); }
