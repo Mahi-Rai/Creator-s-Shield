@@ -1,12 +1,16 @@
 
+// Load Express for API routing, Mongoose for MongoDB models, and crypto for secure OTP hashing.
 const express = require("express");
 const mongoose = require("mongoose");
 const crypto = require("crypto");
 
+// Create a separate router for all Community-related API endpoints.
 const router = express.Router();
 
+// Read the designated project owner's email from deployment configuration.
 const OWNER_EMAIL = (process.env.OWNER_EMAIL || "").toLowerCase().trim();
 
+// Define the roles and page permissions that can be assigned to community members.
 const ALLOWED_ROLES = ["Admin", "Editor", "Moderator", "Viewer"];
 const ALLOWED_PERMISSIONS = [
   "dashboard",
@@ -18,6 +22,7 @@ const ALLOWED_PERMISSIONS = [
   "settings"
 ];
 
+// MongoDB structure for a community member, including their role, permissions, and inviter.
 const memberSchema = new mongoose.Schema(
   {
     email: {
@@ -39,6 +44,8 @@ const memberSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// MongoDB structure for pending email invitations. It stores a hashed OTP, expiry time,
+// verification status, and attempt count rather than storing the OTP in plain text.
 const invitationSchema = new mongoose.Schema(
   {
     email: { type: String, required: true, lowercase: true, trim: true },
@@ -52,6 +59,7 @@ const invitationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Reuse existing Mongoose models when available; otherwise create the models from the schemas.
 const Member =
   mongoose.models.CommunityMember ||
   mongoose.model("CommunityMember", memberSchema);
@@ -60,6 +68,7 @@ const Invitation =
   mongoose.models.CommunityInvitation ||
   mongoose.model("CommunityInvitation", invitationSchema);
 
+// Middleware that protects Community routes by requiring an active Google login.
 function requireLogin(req, res, next) {
   if (!req.isAuthenticated || !req.isAuthenticated()) {
     return res.status(401).json({
@@ -70,6 +79,8 @@ function requireLogin(req, res, next) {
   next();
 }
 
+// Find the signed-in user in the community member list. The configured owner is automatically
+// created/updated as Owner and receives all available Community permissions.
 async function getCurrentMember(req) {
   const email = req.user?.email?.toLowerCase().trim();
 
@@ -92,6 +103,8 @@ async function getCurrentMember(req) {
   return Member.findOne({ email });
 }
 
+// Authorization middleware: only Owner and Admin roles can manage Community members.
+// The verified member record is attached to the request for later route handlers.
 async function requireManager(req, res, next) {
   try {
     const member = await getCurrentMember(req);
@@ -110,10 +123,12 @@ async function requireManager(req, res, next) {
   }
 }
 
+// Hash a one-time password before saving it, so the original code is not stored in MongoDB.
 function hashOtp(otp) {
   return crypto.createHash("sha256").update(otp).digest("hex");
 }
 
+// Accept only email strings that match the Gmail address format used by invitations.
 function validEmail(email) {
   return (
     typeof email === "string" &&
@@ -121,7 +136,8 @@ function validEmail(email) {
   );
 }
 
-// Send OTP through Resend HTTPS API
+// Send the invitation verification code using Resend's email API.
+// The API key is read from the backend environment and is not exposed to the frontend.
 async function sendOtpEmail(email, otp) {
   if (!process.env.RESEND_API_KEY) {
     throw new Error("Resend API key is not configured.");
@@ -156,6 +172,7 @@ async function sendOtpEmail(email, otp) {
   return result;
 }
 
+// Owner-only diagnostic endpoint used to check whether the Resend email service is configured.
 router.post("/test-email", requireLogin, requireManager, async (req, res) => {
   try {
     if (req.communityMember.role !== "Owner") {
@@ -182,6 +199,7 @@ router.post("/test-email", requireLogin, requireManager, async (req, res) => {
   }
 });
 
+// Return the saved community member list to an authenticated Owner or Admin.
 // Get community members
 router.get("/members", requireLogin, requireManager, async (req, res) => {
   try {
@@ -197,6 +215,8 @@ router.get("/members", requireLogin, requireManager, async (req, res) => {
   }
 });
 
+// Create and email a six-digit invitation code. This route checks the email, prevents duplicate
+// members, applies a resend cooldown, and stores only the hashed code with an expiry time.
 // Send invitation OTP
 router.post("/send-otp", requireLogin, requireManager, async (req, res) => {
   try {
@@ -264,6 +284,8 @@ router.post("/send-otp", requireLogin, requireManager, async (req, res) => {
   }
 });
 
+// Check the submitted invitation code, expiry, and attempt limit. A successful check marks
+// the invitation as verified so it can be used to add the member.
 // Verify invitation OTP
 router.post("/verify-otp", requireLogin, requireManager, async (req, res) => {
   try {
@@ -329,6 +351,8 @@ router.post("/verify-otp", requireLogin, requireManager, async (req, res) => {
   }
 });
 
+// Add a new member only after their email invitation has been verified. Validate the role
+// and permissions, then save the member and remove the used invitation record.
 // Add verified member
 router.post("/members", requireLogin, requireManager, async (req, res) => {
   try {
@@ -405,6 +429,8 @@ router.post("/members", requireLogin, requireManager, async (req, res) => {
   }
 });
 
+// Update an existing member's role and/or page permissions while protecting Owner accounts
+// and restricting Admin management to the Owner.
 // Update a member's role and permissions
 router.patch("/members/:id", requireLogin, requireManager, async (req, res) => {
   try {
@@ -468,6 +494,7 @@ router.patch("/members/:id", requireLogin, requireManager, async (req, res) => {
   }
 });
 
+// Remove a selected member while preventing deletion of the Owner and protecting Admin accounts.
 // Remove a community member
 router.delete("/members/:id", requireLogin, requireManager, async (req, res) => {
   try {
@@ -501,4 +528,5 @@ router.delete("/members/:id", requireLogin, requireManager, async (req, res) => 
   }
 });
 
+// Export the Community router so server.js can mount it under /api/community.
 module.exports = router;
