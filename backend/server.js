@@ -782,7 +782,7 @@ app.get("/api/analytics/unified", async (req, res) => {
     const insightsSince = String(Math.floor(startDate.getTime() / 1000));
     // Meta's until parameter is exclusive; advance one day to include period.endDate.
     const insightsUntil = String(Math.floor((endDate.getTime() + 86400000) / 1000));
-    const [profile, insights, followerHistoryResult, performanceHistoryResult, ...demographicResults] = await Promise.all([
+    const [profile, insights, mediaResult, followerHistoryResult, performanceHistoryResult, ...demographicResults] = await Promise.all([
       metaGet(account.id, token, { fields: "id,username,followers_count,media_count" }),
       metaGet(`${account.id}/insights`, token, {
         metric: "reach,views,accounts_engaged,total_interactions",
@@ -791,6 +791,10 @@ app.get("/api/analytics/unified", async (req, res) => {
         since: insightsSince,
         until: insightsUntil
       }),
+      metaGet(`${account.id}/media`, token, {
+        fields: "id,caption,media_type,media_product_type,permalink,timestamp,like_count,comments_count",
+        limit: "50"
+      }).catch(error => ({ __mediaError: error.message, data: [] })),
       metaGet(`${account.id}/insights`, token, {
         metric: "active_follower_count",
         period: "day",
@@ -903,7 +907,21 @@ app.get("/api/analytics/unified", async (req, res) => {
         accountsEngaged: metricTotals.accounts_engaged,
         reach: metricTotals.reach,
         reachNote: "Reach is reported as a period total by Meta; it is not calculated by summing daily reach."
-      }
+      },
+      content: (mediaResult.data || []).map(media => ({
+        id: media.id,
+        title: media.caption || "Instagram media",
+        type: media.media_product_type || media.media_type || "OTHER",
+        mediaType: media.media_type || null,
+        permalink: media.permalink || null,
+        timestamp: media.timestamp || null,
+        views: null,
+        likes: Number.isFinite(Number(media.like_count)) ? Number(media.like_count) : null,
+        comments: Number.isFinite(Number(media.comments_count)) ? Number(media.comments_count) : null,
+        shares: null
+      })),
+      contentNote: mediaResult.__mediaError || null,
+      contentLimit: 50
     };
   })();
 
