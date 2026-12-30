@@ -596,14 +596,13 @@
 
       <section class="charts">
 
-        <!-- PERFORMANCE -->
-        <article class="panel performance" data-action="analytics" role="button" tabindex="0">
+        <!-- Compare daily views reported by each connected social platform. -->
+        <article class="panel performance">
 
           <h3>Performance Trend</h3>
+          <p>Daily views across connected platforms</p>
 
-          <div class="legend">
-            <span class="orange">● YouTube</span>
-          </div>
+          <div class="legend" id="performanceLegend"></div>
 
           <div class="chart">
             <canvas id="performanceChart"></canvas>
@@ -611,49 +610,32 @@
 
         </article>
 
-        <!-- AUDIENCE SENTIMENT -->
-        <article class="panel sentiment">
+        <!-- Show the latest available daily view counts and refresh them periodically. -->
+        <article class="panel live-views">
 
-          <h3>Audience Sentiment</h3>
+          <h3>Live Views</h3>
+          <p>Latest available platform data · refreshes periodically</p>
 
-          <div class="sentiment-coming">
-            <h2>Yet to Come</h2>
-            <p>Sentiment Analysis Coming Soon</p>
+          <div class="legend" id="liveViewsLegend"></div>
+
+          <div class="chart">
+            <canvas id="liveViewsChart"></canvas>
           </div>
 
         </article>
 
       </section>
 
-      <!-- Quick actions provide shortcuts to commonly used application tasks. -->
-<!-- QUICK ACTIONS -->
-
+      <!-- Audience Response replaces the former Quick Actions panel. -->
       <section class="bottom">
 
-        <article class="panel">
+        <article class="panel sentiment">
 
-          <h3>Quick Actions</h3>
+          <h3>Audience Response</h3>
 
-          <div class="actions">
-
-            <button data-page="Community">
-              ▣
-              <b>Manage Community</b>
-              <small>Manage your community</small>
-            </button>
-
-            <button data-page="Protection">
-              ⬡
-              <b>Protect Content</b>
-              <small>Check content matches</small>
-            </button>
-
-            <button data-page="Verification">
-              ◉
-              <b>Verify Media</b>
-              <small>Analyze an image</small>
-            </button>
-
+          <div class="sentiment-coming">
+            <h2>Yet to Come</h2>
+            <p>Audience Response Coming Soon</p>
           </div>
 
         </article>
