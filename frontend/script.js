@@ -1085,7 +1085,8 @@ if (themeSelect) {
       if (metric === "views") return instagramViews();
       if (metric === "followers") return instagramFollowers();
       if (metric === "reach") return instagramReach();
-      if (metric === "engagement") return instagramInteractions();
+      if (metric === "engagement" || metric === "interactions") return instagramInteractions();
+      if (metric === "accountsEngaged") return numberOrNull(instagramData()?.accountsEngaged);
       return null;
     }
 
@@ -1287,28 +1288,13 @@ if (themeSelect) {
 
   function renderAudienceView() {
     const platform = selectedPlatform();
-    const followers = metricFor(platform, "followers");
-    const reach = metricFor(platform, "reach");
 
-    setText(
-      '[data-audience-metric="followers"]',
-      displayNumber(followers)
-    );
-
-    setText(
-      '[data-audience-metric="newFollowers"]',
-      "Not available"
-    );
-
-    setText(
-      '[data-audience-metric="viewDuration"]',
-      "Not available"
-    );
-
-    setText(
-      '[data-audience-metric="reach"]',
-      displayNumber(reach)
-    );
+    ["followers", "reach", "views", "accountsEngaged", "interactions"].forEach(metric => {
+      setText(
+        `[data-audience-metric="${metric}"]`,
+        displayNumber(metricFor(platform, metric))
+      );
+    });
 
     const audienceChart = document.getElementById("audienceGrowthChart");
 
