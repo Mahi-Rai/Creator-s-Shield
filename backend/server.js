@@ -616,7 +616,7 @@ app.get("/api/analytics/unified", async (req, res) => {
 
     const token = process.env.INSTAGRAM_ACCESS_TOKEN;
     const account = await getInstagramAccount(token);
-    const [profile, insights] = await Promise.all([
+    const [profile, insights, followerHistoryResult] = await Promise.all([
       metaGet(account.id, token, { fields: "id,username,followers_count" }),
       metaGet(`${account.id}/insights`, token, {
         metric: "reach,views,accounts_engaged,total_interactions",
@@ -624,8 +624,26 @@ app.get("/api/analytics/unified", async (req, res) => {
         metric_type: "total_value",
         since: String(Math.floor(startDate.getTime() / 1000)),
         until: String(Math.floor(endDate.getTime() / 1000))
-      })
+      }),
+      metaGet(`${account.id}/insights`, token, {
+        metric: "active_follower_count",
+        period: "day",
+        metric_type: "time_series",
+        since: String(Math.floor(startDate.getTime() / 1000)),
+        until: String(Math.floor(endDate.getTime() / 1000))
+      }).catch(error => ({ __historyError: error.message }))
     ]);
+
+    // active_follower_count is a daily follower snapshot, distinct from follows gained.
+    // Keep it optional so unsupported permissions/metrics do not break other analytics.
+    const followerHistoryMetric = (followerHistoryResult.data || [])
+      .find(metric => metric.name === "active_follower_count");
+    const followerGrowth = (followerHistoryMetric?.values || [])
+      .filter(point => point?.end_time && Number.isFinite(Number(point.value)))
+      .map(point => ({
+        date: point.end_time.slice(0, 10),
+        followers: Number(point.value)
+      }));
 
     // Meta returns account-level period totals in total_value.value.
     // Do not fabricate daily history from these totals.
@@ -645,9 +663,11 @@ app.get("/api/analytics/unified", async (req, res) => {
         label: "followers",
         type: "current"
       },
-      daily: [],
-      dailyAvailable: false,
-      dailyNote: "Meta returned period totals, not daily historical values, for this request.",
+      daily: followerGrowth,
+      dailyAvailable: followerGrowth.length > 0,
+      dailyNote: followerGrowth.length
+        ? null
+        : (followerHistoryResult.__historyError || "Meta did not return daily follower history for this account and period."),
       totals: {
         views: metricTotals.views,
         interactions: metricTotals.total_interactions,
