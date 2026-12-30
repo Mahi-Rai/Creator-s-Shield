@@ -499,6 +499,164 @@ function sendInstagramError(res, error) {
 // INSTAGRAM ACCOUNT API
 // ==========================================
 
+// Unified cross-platform analytics endpoint.
+// Keeps period metrics separate from current audience size and reports
+// platform-specific definitions instead of pretending every metric is identical.
+app.get("/api/analytics/unified", async (req, res) => {
+  if (!requireGoogleLogin(req, res)) return;
+
+  const allowedRanges = [7, 30, 90, 365];
+  const requestedDays = Number.parseInt(req.query.days, 10);
+  const days = allowedRanges.includes(requestedDays) ? requestedDays : 30;
+
+  // Use the same UTC reporting window for both platform requests.
+  const endDate = new Date();
+  endDate.setUTCDate(endDate.getUTCDate() - 2);
+  const startDate = new Date(endDate);
+  startDate.setUTCDate(startDate.getUTCDate() - (days - 1));
+
+  const formatDate = date => date.toISOString().slice(0, 10);
+  const period = {
+    days,
+    startDate: formatDate(startDate),
+    endDate: formatDate(endDate)
+  };
+
+  const result = {
+    period,
+    metricDefinitions: {
+      views: "Platform-reported content views during the selected period. Definitions can differ by platform; compare side by side, not as an identical measure.",
+      reach: "Accounts reached. Daily unique reach values are not summed because the same account may be reached on multiple days.",
+      interactions: "Platform-reported interactions. Included interaction types can differ by platform.",
+      audience: "Current subscribers or followers, not audience gained during the selected period."
+    },
+    platforms: {
+      youtube: { status: "pending", period, currentAudience: null, daily: [], totals: {} },
+      instagram: { status: "pending", period, currentAudience: null, daily: [], totals: {} }
+    }
+  };
+
+  const youtubeTask = (async () => {
+    const oauth2Client = new google.auth.OAuth2(
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.GOOGLE_CLIENT_SECRET,
+      process.env.GOOGLE_CALLBACK_URL
+    );
+    oauth2Client.setCredentials({
+      access_token: req.user.youtubeAccessToken,
+      refresh_token: req.user.youtubeRefreshToken
+    });
+
+    const youtube = google.youtube({ version: "v3", auth: oauth2Client });
+    const channelResponse = await youtube.channels.list({
+      part: ["snippet", "statistics"],
+      mine: true
+    });
+    const channel = channelResponse.data.items?.[0];
+    if (!channel) throw new Error("YouTube channel not found");
+
+    const analytics = google.youtubeAnalytics({ version: "v2", auth: oauth2Client });
+    const report = await analytics.reports.query({
+      ids: "channel==MINE",
+      startDate: period.startDate,
+      endDate: period.endDate,
+      dimensions: "day",
+      metrics: "views,estimatedMinutesWatched,subscribersGained,subscribersLost",
+      sort: "day"
+    });
+
+    const rows = report.data.rows || [];
+    result.platforms.youtube = {
+      status: "connected",
+      period,
+      currentAudience: {
+        value: Number(channel.statistics.subscriberCount || 0),
+        label: "subscribers",
+        type: "current"
+      },
+      daily: rows.map(row => ({
+        date: row[0],
+        views: Number(row[1] || 0),
+        watchMinutes: Number(row[2] || 0),
+        subscribersGained: Number(row[3] || 0),
+        subscribersLost: Number(row[4] || 0)
+      })),
+      totals: rows.reduce((totals, row) => ({
+        views: totals.views + Number(row[1] || 0),
+        watchMinutes: totals.watchMinutes + Number(row[2] || 0),
+        subscribersGained: totals.subscribersGained + Number(row[3] || 0),
+        subscribersLost: totals.subscribersLost + Number(row[4] || 0)
+      }), { views: 0, watchMinutes: 0, subscribersGained: 0, subscribersLost: 0 })
+    };
+  })();
+
+  const instagramTask = (async () => {
+    const allowedEmail = process.env.INSTAGRAM_ALLOWED_EMAIL;
+    if (!allowedEmail || !req.user?.email ||
+        req.user.email.toLowerCase() !== allowedEmail.toLowerCase()) {
+      throw new Error("This Google account is not authorized for Instagram access");
+    }
+    if (!process.env.INSTAGRAM_ACCESS_TOKEN) {
+      throw new Error("Instagram access token is not configured");
+    }
+
+    const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+    const account = await getInstagramAccount(token);
+    const [profile, insights] = await Promise.all([
+      metaGet(account.id, token, { fields: "id,username,followers_count" }),
+      metaGet(`${account.id}/insights`, token, {
+        metric: "reach,views,accounts_engaged,total_interactions",
+        period: "day",
+        since: String(Math.floor(startDate.getTime() / 1000)),
+        until: String(Math.floor(endDate.getTime() / 1000))
+      })
+    ]);
+
+    const dailyByDate = new Map();
+    for (const metric of insights.data || []) {
+      for (const item of metric.values || []) {
+        if (!item.end_time) continue;
+        const date = String(item.end_time).slice(0, 10);
+        if (!dailyByDate.has(date)) dailyByDate.set(date, { date });
+        dailyByDate.get(date)[metric.name] = Number(item.value || 0);
+      }
+    }
+
+    const daily = [...dailyByDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+    const sumMetric = name => daily.reduce((sum, item) => sum + Number(item[name] || 0), 0);
+
+    result.platforms.instagram = {
+      status: "connected",
+      period,
+      username: profile.username || account.username || null,
+      currentAudience: {
+        value: Number(profile.followers_count || 0),
+        label: "followers",
+        type: "current"
+      },
+      daily,
+      totals: {
+        views: sumMetric("views"),
+        interactions: sumMetric("total_interactions"),
+        accountsEngaged: sumMetric("accounts_engaged"),
+        reach: null,
+        reachNote: "Daily reach is available, but a period-unique reach total is not calculated by adding daily values."
+      }
+    };
+  })();
+
+  const settled = await Promise.allSettled([youtubeTask, instagramTask]);
+  ["youtube", "instagram"].forEach((name, index) => {
+    const outcome = settled[index];
+    if (outcome.status === "rejected") {
+      result.platforms[name].status = "unavailable";
+      result.platforms[name].error = outcome.reason?.message || "Platform data unavailable";
+    }
+  });
+
+  res.json(result);
+});
+
 // Get connected Instagram account
 app.get("/api/instagram/accounts", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
