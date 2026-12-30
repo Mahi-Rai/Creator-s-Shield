@@ -1162,6 +1162,9 @@ if (themeSelect) {
   }
 
   function renderCrossPlatformComparison() {
+    const panel = document.getElementById("crossPlatformComparison");
+    if (panel) panel.hidden = selectedPlatform() !== "all";
+
     const body = document.getElementById("crossPlatformComparisonTable");
     if (!body) return;
 
