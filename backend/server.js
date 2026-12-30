@@ -613,18 +613,14 @@ app.get("/api/analytics/unified", async (req, res) => {
       })
     ]);
 
-    const dailyByDate = new Map();
-    for (const metric of insights.data || []) {
-      for (const item of metric.values || []) {
-        if (!item.end_time) continue;
-        const date = String(item.end_time).slice(0, 10);
-        if (!dailyByDate.has(date)) dailyByDate.set(date, { date });
-        dailyByDate.get(date)[metric.name] = Number(item.value || 0);
-      }
-    }
-
-    const daily = [...dailyByDate.values()].sort((a, b) => a.date.localeCompare(b.date));
-    const sumMetric = name => daily.reduce((sum, item) => sum + Number(item[name] || 0), 0);
+    // Meta returns account-level period totals in total_value.value.
+    // Do not fabricate daily history from these totals.
+    const metricTotals = Object.fromEntries(
+      (insights.data || []).map(metric => [
+        metric.name,
+        metric.total_value?.value ?? null
+      ])
+    );
 
     result.platforms.instagram = {
       status: "connected",
@@ -635,13 +631,15 @@ app.get("/api/analytics/unified", async (req, res) => {
         label: "followers",
         type: "current"
       },
-      daily,
+      daily: [],
+      dailyAvailable: false,
+      dailyNote: "Meta returned period totals, not daily historical values, for this request.",
       totals: {
-        views: sumMetric("views"),
-        interactions: sumMetric("total_interactions"),
-        accountsEngaged: sumMetric("accounts_engaged"),
-        reach: null,
-        reachNote: "Daily reach is available, but a period-unique reach total is not calculated by adding daily values."
+        views: metricTotals.views,
+        interactions: metricTotals.total_interactions,
+        accountsEngaged: metricTotals.accounts_engaged,
+        reach: metricTotals.reach,
+        reachNote: "Reach is reported as a period total by Meta; it is not calculated by summing daily reach."
       }
     };
   })();
