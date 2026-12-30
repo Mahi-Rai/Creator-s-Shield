@@ -1366,6 +1366,7 @@ if (themeSelect) {
   dateFilter?.addEventListener("change", async () => {
     try {
       await loadUnifiedAnalytics(selectedDays());
+      renderAll();
     } catch (error) {
       console.error("Could not refresh analytics period:", error);
       showToast("Could not update analytics period");
