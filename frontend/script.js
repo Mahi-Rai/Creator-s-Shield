@@ -1180,6 +1180,22 @@ if (themeSelect) {
         displayNumber(value)
       );
     });
+
+    analyticsPage.querySelectorAll("[data-extra-platform]").forEach(card => {
+      card.hidden = platform !== card.dataset.extraPlatform;
+    });
+    const youtubeTotals = youtubeData()?.totals || {};
+    setText(
+      '[data-extra-metric="watchHours"]',
+      youtubeData() ? (Number(youtubeTotals.watchMinutes || 0) / 60).toLocaleString("en-IN", { maximumFractionDigits: 1 }) : "Not available"
+    );
+    setText('[data-extra-metric="subscribersGained"]', displayNumber(numberOrNull(youtubeTotals.subscribersGained)));
+    setText('[data-extra-metric="subscribersLost"]', displayNumber(numberOrNull(youtubeTotals.subscribersLost)));
+
+    const engagementNote = analyticsPage.querySelector('[data-change="engagement"]');
+    if (engagementNote && platform === "youtube") {
+      engagementNote.textContent = "Likes + comments + shares in selected period";
+    }
   }
 
   function renderCrossPlatformComparison() {
