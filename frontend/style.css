@@ -2358,3 +2358,37 @@ nav button:hover, nav button.active {
   margin-top:4px;
   max-width:min(76%,650px);
 }
+
+
+/* Compact welcome message with clickable conversation starters */
+.ai-welcome-message p { margin:0 0 10px; }
+.ai-welcome-message p:last-child { margin:12px 0 0; }
+.ai-welcome-message strong { color:#f1f6ff; }
+.ai-starter-questions {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:5px;
+  margin:0 0 2px;
+}
+.ai-starter-question {
+  padding:3px 8px;
+  color:#b9d9ed;
+  text-align:left;
+  font:inherit;
+  font-size:13px;
+  line-height:1.4;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:7px;
+  cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease;
+}
+.ai-starter-question:hover,
+.ai-starter-question:focus-visible {
+  color:#f4fbff;
+  background:rgba(88,157,190,.13);
+  border-color:rgba(115,190,215,.2);
+  outline:none;
+  transform:translateX(3px);
+}
