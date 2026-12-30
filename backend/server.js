@@ -616,7 +616,8 @@ app.get("/api/analytics/unified", async (req, res) => {
 
     const token = process.env.INSTAGRAM_ACCESS_TOKEN;
     const account = await getInstagramAccount(token);
-    const [profile, insights, followerHistoryResult] = await Promise.all([
+    const demographicBreakdowns = ["age", "gender", "country", "city"];
+    const [profile, insights, followerHistoryResult, ...demographicResults] = await Promise.all([
       metaGet(account.id, token, { fields: "id,username,followers_count" }),
       metaGet(`${account.id}/insights`, token, {
         metric: "reach,views,accounts_engaged,total_interactions",
@@ -631,7 +632,16 @@ app.get("/api/analytics/unified", async (req, res) => {
         metric_type: "time_series",
         since: String(Math.floor(startDate.getTime() / 1000)),
         until: String(Math.floor(endDate.getTime() / 1000))
-      }).catch(error => ({ __historyError: error.message }))
+      }).catch(error => ({ __historyError: error.message })),
+      ...demographicBreakdowns.map(breakdown =>
+        metaGet(`${account.id}/insights`, token, {
+          metric: "follower_demographics",
+          period: "lifetime",
+          metric_type: "total_value",
+          timeframe: "this_month",
+          breakdown
+        }).catch(error => ({ __demographicError: error.message }))
+      )
     ]);
 
     // active_follower_count is a daily follower snapshot, distinct from follows gained.
@@ -644,6 +654,27 @@ app.get("/api/analytics/unified", async (req, res) => {
         date: point.end_time.slice(0, 10),
         followers: Number(point.value)
       }));
+
+    const demographics = {};
+    demographicBreakdowns.forEach((breakdown, index) => {
+      const response = demographicResults[index];
+      if (response.__demographicError) {
+        demographics[breakdown] = { available: false, note: response.__demographicError, results: [] };
+        return;
+      }
+      const metric = (response.data || []).find(item => item.name === "follower_demographics");
+      const breakdowns = metric?.total_value?.breakdowns || [];
+      const results = breakdowns.flatMap(group => group.results || []).map(item => ({
+        label: String(item.dimension_values?.[item.dimension_values.length - 1] ?? "Unknown"),
+        value: Number(item.value)
+      })).filter(item => item.label !== "Unknown" && Number.isFinite(item.value))
+        .sort((a, b) => b.value - a.value);
+      demographics[breakdown] = {
+        available: results.length > 0,
+        note: results.length ? null : "Meta did not return demographic data for this breakdown.",
+        results
+      };
+    });
 
     // Meta returns account-level period totals in total_value.value.
     // Do not fabricate daily history from these totals.
@@ -668,6 +699,11 @@ app.get("/api/analytics/unified", async (req, res) => {
       dailyNote: followerGrowth.length
         ? null
         : (followerHistoryResult.__historyError || "Meta did not return daily follower history for this account and period."),
+      demographics: {
+        timeframe: "this_month",
+        note: "Follower demographics are based on Meta's this_month reporting window and may not sum to the current follower count.",
+        ...demographics
+      },
       totals: {
         views: metricTotals.views,
         interactions: metricTotals.total_interactions,
