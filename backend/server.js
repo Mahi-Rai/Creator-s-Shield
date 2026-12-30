@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const session = require("express-session");
@@ -11,11 +12,14 @@ const communityRoutes = require("./community");
 
 const app = express();
 
+const FRONTEND_ORIGINS = [
+  "http://localhost:5500",
+  "https://mansaxena01.github.io",
+  "https://creator-s-shield.onrender.com"
+];
+
 app.use(cors({
-  origin: [
-    "http://localhost:5500",
-    "https://mahi-rai.github.io"
-  ],
+  origin: FRONTEND_ORIGINS,
   credentials: true
 }));
 
@@ -70,6 +74,7 @@ passport.use(
 app.get("/", (req, res) => {
   res.send("Creators Shield Backend is running!");
 });
+
 // Dashboard Overview API
 app.get("/api/dashboard/overview", async (req, res) => {
   try {
@@ -171,19 +176,25 @@ app.get("/api/dashboard/performance", (req, res) => {
   res.json(performanceData);
 });
 
-// Start Google login
-app.get(
-  "/auth/google",
-  passport.authenticate("google", {
-    scope: [
-      "profile",
-      "email",
-      "https://www.googleapis.com/auth/youtube.readonly",
-      "https://www.googleapis.com/auth/yt-analytics.readonly"
-    ],
-    prompt: "select_account"
-  })
-);
+// Start Google login. Only redirect back to explicitly allowed frontend origins.
+app.get("/auth/google", (req, res, next) => {
+  const requestedReturnTo = req.query.returnTo;
+  req.session.authReturnTo = FRONTEND_ORIGINS.includes(requestedReturnTo)
+    ? requestedReturnTo
+    : "https://mansaxena01.github.io";
+  req.session.save(error => {
+    if (error) return next(error);
+    passport.authenticate("google", {
+      scope: [
+        "profile",
+        "email",
+        "https://www.googleapis.com/auth/youtube.readonly",
+        "https://www.googleapis.com/auth/yt-analytics.readonly"
+      ],
+      prompt: "select_account"
+    })(req, res, next);
+  });
+});
 
 // Google login callback
 app.get(
@@ -192,7 +203,9 @@ app.get(
     failureRedirect: "/auth/login-failed"
   }),
   (req, res) => {
-    res.redirect("https://mahi-rai.github.io/Creator-s-Shield/");
+    const returnTo = req.session.authReturnTo || "https://mansaxena01.github.io";
+    delete req.session.authReturnTo;
+    res.redirect(returnTo);
   }
 );
 
@@ -239,11 +252,16 @@ app.get("/api/youtube/analytics", async (req, res) => {
       auth: oauth2Client
     });
 
+    // Fetch a supported reporting window for analytics date filters.
+    const allowedRanges = [7, 30, 90, 365];
+    const requestedDays = Number.parseInt(req.query.days, 10);
+    const days = allowedRanges.includes(requestedDays) ? requestedDays : 365;
+
     const endDate = new Date();
     endDate.setDate(endDate.getDate() - 2);
 
     const startDate = new Date(endDate);
-    startDate.setDate(startDate.getDate() - 27);
+    startDate.setDate(startDate.getDate() - (days - 1));
 
     const formatDate = (date) =>
       date.toISOString().split("T")[0];
@@ -275,6 +293,7 @@ app.get("/api/youtube/analytics", async (req, res) => {
     });
   }
 });
+
 // Authentication status
 app.get("/api/auth/me", (req, res) => {
   if (!req.isAuthenticated || !req.isAuthenticated()) {
@@ -300,8 +319,11 @@ app.get("/auth/logout", (req, res, next) => {
       return next(err);
     }
 
+    const returnTo = FRONTEND_ORIGINS.includes(req.query.returnTo)
+      ? req.query.returnTo
+      : "https://mansaxena01.github.io";
     req.session.destroy(() => {
-      res.redirect("https://mahi-rai.github.io/Creator-s-Shield/");
+      res.redirect(returnTo);
     });
   });
 });
@@ -486,9 +508,167 @@ function sendInstagramError(res, error) {
     error: error.message || "Instagram request failed"
   });
 }
+
 // ==========================================
 // INSTAGRAM ACCOUNT API
 // ==========================================
+
+// Unified cross-platform analytics endpoint.
+// Keeps period metrics separate from current audience size and reports
+// platform-specific definitions instead of pretending every metric is identical.
+app.get("/api/analytics/unified", async (req, res) => {
+  if (!requireGoogleLogin(req, res)) return;
+
+  const allowedRanges = [7, 30, 90, 365];
+  const requestedDays = Number.parseInt(req.query.days, 10);
+  const days = allowedRanges.includes(requestedDays) ? requestedDays : 30;
+
+  // Use the same UTC reporting window for both platform requests.
+  const endDate = new Date();
+  endDate.setUTCDate(endDate.getUTCDate() - 2);
+  const startDate = new Date(endDate);
+  startDate.setUTCDate(startDate.getUTCDate() - (days - 1));
+
+  const formatDate = date => date.toISOString().slice(0, 10);
+  const period = {
+    days,
+    startDate: formatDate(startDate),
+    endDate: formatDate(endDate)
+  };
+
+  const result = {
+    period,
+    metricDefinitions: {
+      views: "Platform-reported content views during the selected period. Definitions can differ by platform; compare side by side, not as an identical measure.",
+      reach: "Accounts reached. Daily unique reach values are not summed because the same account may be reached on multiple days.",
+      interactions: "Platform-reported interactions. Included interaction types can differ by platform.",
+      audience: "Current subscribers or followers, not audience gained during the selected period."
+    },
+    platforms: {
+      youtube: { status: "pending", period, currentAudience: null, daily: [], totals: {} },
+      instagram: { status: "pending", period, currentAudience: null, daily: [], totals: {} }
+    }
+  };
+
+  const youtubeTask = (async () => {
+    const oauth2Client = new google.auth.OAuth2(
+      process.env.GOOGLE_CLIENT_ID,
+      process.env.GOOGLE_CLIENT_SECRET,
+      process.env.GOOGLE_CALLBACK_URL
+    );
+    oauth2Client.setCredentials({
+      access_token: req.user.youtubeAccessToken,
+      refresh_token: req.user.youtubeRefreshToken
+    });
+
+    const youtube = google.youtube({ version: "v3", auth: oauth2Client });
+    const channelResponse = await youtube.channels.list({
+      part: ["snippet", "statistics"],
+      mine: true
+    });
+    const channel = channelResponse.data.items?.[0];
+    if (!channel) throw new Error("YouTube channel not found");
+
+    const analytics = google.youtubeAnalytics({ version: "v2", auth: oauth2Client });
+    const report = await analytics.reports.query({
+      ids: "channel==MINE",
+      startDate: period.startDate,
+      endDate: period.endDate,
+      dimensions: "day",
+      metrics: "views,estimatedMinutesWatched,subscribersGained,subscribersLost",
+      sort: "day"
+    });
+
+    const rows = report.data.rows || [];
+    result.platforms.youtube = {
+      status: "connected",
+      period,
+      currentAudience: {
+        value: Number(channel.statistics.subscriberCount || 0),
+        label: "subscribers",
+        type: "current"
+      },
+      daily: rows.map(row => ({
+        date: row[0],
+        views: Number(row[1] || 0),
+        watchMinutes: Number(row[2] || 0),
+        subscribersGained: Number(row[3] || 0),
+        subscribersLost: Number(row[4] || 0)
+      })),
+      totals: rows.reduce((totals, row) => ({
+        views: totals.views + Number(row[1] || 0),
+        watchMinutes: totals.watchMinutes + Number(row[2] || 0),
+        subscribersGained: totals.subscribersGained + Number(row[3] || 0),
+        subscribersLost: totals.subscribersLost + Number(row[4] || 0)
+      }), { views: 0, watchMinutes: 0, subscribersGained: 0, subscribersLost: 0 })
+    };
+  })();
+
+  const instagramTask = (async () => {
+    const allowedEmail = process.env.INSTAGRAM_ALLOWED_EMAIL;
+    if (!allowedEmail || !req.user?.email ||
+        req.user.email.toLowerCase() !== allowedEmail.toLowerCase()) {
+      throw new Error("This Google account is not authorized for Instagram access");
+    }
+    if (!process.env.INSTAGRAM_ACCESS_TOKEN) {
+      throw new Error("Instagram access token is not configured");
+    }
+
+    const token = process.env.INSTAGRAM_ACCESS_TOKEN;
+    const account = await getInstagramAccount(token);
+    const [profile, insights] = await Promise.all([
+      metaGet(account.id, token, { fields: "id,username,followers_count" }),
+      metaGet(`${account.id}/insights`, token, {
+        metric: "reach,views,accounts_engaged,total_interactions",
+        period: "day",
+        metric_type: "total_value",
+        since: String(Math.floor(startDate.getTime() / 1000)),
+        until: String(Math.floor(endDate.getTime() / 1000))
+      })
+    ]);
+
+    // Meta returns account-level period totals in total_value.value.
+    // Do not fabricate daily history from these totals.
+    const metricTotals = Object.fromEntries(
+      (insights.data || []).map(metric => [
+        metric.name,
+        metric.total_value?.value ?? null
+      ])
+    );
+
+    result.platforms.instagram = {
+      status: "connected",
+      period,
+      username: profile.username || account.username || null,
+      currentAudience: {
+        value: Number(profile.followers_count || 0),
+        label: "followers",
+        type: "current"
+      },
+      daily: [],
+      dailyAvailable: false,
+      dailyNote: "Meta returned period totals, not daily historical values, for this request.",
+      totals: {
+        views: metricTotals.views,
+        interactions: metricTotals.total_interactions,
+        accountsEngaged: metricTotals.accounts_engaged,
+        reach: metricTotals.reach,
+        reachNote: "Reach is reported as a period total by Meta; it is not calculated by summing daily reach."
+      }
+    };
+  })();
+
+  const settled = await Promise.allSettled([youtubeTask, instagramTask]);
+  ["youtube", "instagram"].forEach((name, index) => {
+    const outcome = settled[index];
+    if (outcome.status === "rejected") {
+      result.platforms[name].status = "unavailable";
+      result.platforms[name].error = outcome.reason?.message || "Platform data unavailable";
+    }
+  });
+
+  res.json(result);
+});
 
 // Get connected Instagram account
 app.get("/api/instagram/accounts", async (req, res) => {
@@ -844,11 +1024,10 @@ async function startServer() {
 
     await mongoose.connect(process.env.MONGODB_URI);
     console.log("MongoDB connected successfully.");
-    app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on port ${PORT}`);
-});
 
-  
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server running on port ${PORT}`);
+    });
   } catch (error) {
     console.error("Server startup failed:", error.message);
     process.exit(1);

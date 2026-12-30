@@ -182,6 +182,54 @@ if (notifyButton) {
 }
 
 // BACKEND CONNECTION
+async function loadUnifiedAnalytics(days = 30) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/analytics/unified?days=${encodeURIComponent(days)}`,
+    { credentials: "include" }
+  );
+
+  if (!response.ok) {
+    throw new Error(`Unified analytics API error: ${response.status}`);
+  }
+
+  const data = await response.json();
+  window.unifiedAnalyticsData = data;
+
+  const youtube = data.platforms?.youtube;
+  const instagram = data.platforms?.instagram;
+
+  window.youtubeAnalyticsData = youtube?.status === "connected" ? {
+    channel: {
+      subscribers: youtube.currentAudience?.value ?? null,
+      totalViews: youtube.totals?.views ?? null
+    },
+    analytics: {
+      rows: (youtube.daily || []).map(item => [
+        item.date,
+        item.views,
+        item.watchMinutes,
+        item.subscribersGained,
+        item.subscribersLost
+      ])
+    }
+  } : null;
+
+  window.instagramAnalyticsData = instagram?.status === "connected" ? {
+    profile: {
+      profile: {
+        followers_count: instagram.currentAudience?.value ?? null
+      }
+    },
+    views: instagram.totals?.views ?? null,
+    reach: instagram.totals?.reach ?? null,
+    interactions: instagram.totals?.interactions ?? null,
+    accountsEngaged: instagram.totals?.accountsEngaged ?? null,
+    daily: instagram.daily || []
+  } : null;
+
+  return data;
+}
+
 async function loadDashboard() {
   const formatCount = value =>
     new Intl.NumberFormat("en", {
@@ -191,73 +239,68 @@ async function loadDashboard() {
 
   const setCardState = (card, title, subtitle, detail = "") => {
     if (!card) return;
-
     const heading = card.querySelector("h2");
     const paragraph = card.querySelector("p");
     const strong = card.querySelector("strong");
-
     if (heading) heading.textContent = title;
     if (paragraph) paragraph.textContent = subtitle;
     if (strong) strong.textContent = detail;
   };
 
-  // YOUTUBE DASHBOARD DATA
   try {
-    const response = await fetch(
-      `${API_BASE_URL}/api/youtube/analytics`,
-      { credentials: "include" }
-    );
+    const data = await loadUnifiedAnalytics(30);
+    const youtube = data.platforms?.youtube;
+    const instagram = data.platforms?.instagram;
 
-    if (!response.ok) {
-      throw new Error(`YouTube API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    const youtubeCard = document.querySelector(
-      '.card[data-platform="youtube"]'
-    );
-
-    if (youtubeCard) {
-      const totalViews = Number(data.channel?.totalViews || 0);
-      const subscribers = Number(data.channel?.subscribers || 0);
-
+    const youtubeCard = document.querySelector('.card[data-platform="youtube"]');
+    if (youtube?.status === "connected") {
       setCardState(
         youtubeCard,
-        formatCount(totalViews),
-        "Total channel views",
-        `${formatCount(subscribers)} subscribers`
+        formatCount(youtube.totals?.views),
+        "YouTube views (last 30 days)",
+        `${formatCount(youtube.currentAudience?.value)} subscribers`
       );
+    } else {
+      setCardState(youtubeCard, "--", "YouTube unavailable", "Check Google login");
     }
 
-    window.youtubeAnalyticsData = data;
+    const instagramCard = document.querySelector('.card[data-platform="instagram"]');
+    if (instagram?.status === "connected") {
+      setCardState(
+        instagramCard,
+        formatCount(instagram.currentAudience?.value),
+        "Instagram followers",
+        `30-day views: ${formatCount(instagram.totals?.views)}`
+      );
+      let extra = instagramCard?.querySelector(".instagram-extra");
+      if (instagramCard && !extra) {
+        extra = document.createElement("small");
+        extra.className = "instagram-extra";
+        instagramCard.appendChild(extra);
+      }
+      if (extra) {
+        extra.textContent = `30-day reach: ${instagram.totals?.reach ?? "Not available"} · Interactions: ${instagram.totals?.interactions ?? "Not available"}`;
+      }
+    } else {
+      setCardState(instagramCard, "--", "Instagram unavailable", "Check account connection");
+    }
 
-    const rows = [...(data.analytics?.rows || [])]
-      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
-
-    const labels = rows.map(row => {
-      const date = new Date(`${row[0]}T00:00:00`);
-      return date.toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short"
-      });
-    });
-
-    const views = rows.map(row => Number(row[1] || 0));
+    const rows = (youtube?.daily || []).slice().sort((a, b) =>
+      String(a.date).localeCompare(String(b.date))
+    );
     const canvas = document.getElementById("performanceChart");
 
     if (canvas && typeof Chart !== "undefined") {
-      if (window.performanceChartInstance) {
-        window.performanceChartInstance.destroy();
-      }
-
+      if (window.performanceChartInstance) window.performanceChartInstance.destroy();
       window.performanceChartInstance = new Chart(canvas, {
         type: "line",
         data: {
-          labels,
+          labels: rows.map(row => new Date(`${row.date}T00:00:00`).toLocaleDateString("en-IN", {
+            day: "numeric", month: "short"
+          })),
           datasets: [{
-            label: "YouTube views",
-            data: views,
+            label: "YouTube views (last 30 days)",
+            data: rows.map(row => Number(row.views || 0)),
             borderColor: "#ff713e",
             backgroundColor: "rgba(255, 113, 62, 0.15)",
             borderWidth: 3,
@@ -271,140 +314,24 @@ async function loadDashboard() {
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            y: {
-              beginAtZero: true,
-              ticks: { precision: 0, color: "#8da4b8" },
-              grid: { color: "rgba(141,164,184,0.15)" }
-            },
-            x: {
-              ticks: { color: "#8da4b8" },
-              grid: { display: false }
-            }
+            y: { beginAtZero: true, ticks: { precision: 0, color: "#8da4b8" }, grid: { color: "rgba(141,164,184,0.15)" } },
+            x: { ticks: { color: "#8da4b8" }, grid: { display: false } }
           },
-          plugins: {
-            legend: {
-              labels: { color: "#ffffff" }
-            }
-          }
+          plugins: { legend: { labels: { color: "#ffffff" } } }
         }
       });
     }
+
+    window.dispatchEvent(new Event("creator-shield:data-updated"));
   } catch (error) {
-    console.error("YouTube dashboard error:", error);
-
-    const youtubeCard = document.querySelector(
-      '.card[data-platform="youtube"]'
-    );
-
-    setCardState(
-      youtubeCard,
-      "--",
-      "YouTube unavailable",
-      "Check Google login"
-    );
+    console.error("Unified dashboard analytics error:", error);
+    setCardState(document.querySelector('.card[data-platform="youtube"]'), "--", "Analytics unavailable", "Check login and try again");
+    setCardState(document.querySelector('.card[data-platform="instagram"]'), "--", "Analytics unavailable", "Check account connection");
+    window.unifiedAnalyticsData = null;
+    window.youtubeAnalyticsData = null;
+    window.instagramAnalyticsData = null;
+    window.dispatchEvent(new Event("creator-shield:data-updated"));
   }
-
-  // INSTAGRAM DASHBOARD DATA
-  try {
-    const [profileResponse, insightsResponse] = await Promise.all([
-      fetch(`${API_BASE_URL}/api/instagram/profile`, {
-        credentials: "include"
-      }),
-      fetch(`${API_BASE_URL}/api/instagram/insights`, {
-        credentials: "include"
-      })
-    ]);
-
-    if (!profileResponse.ok) {
-      throw new Error(`Instagram profile error: ${profileResponse.status}`);
-    }
-
-    const profileData = await profileResponse.json();
-    const profile = profileData.profile || {};
-
-    const instagramCard = document.querySelector(
-      '.card[data-platform="instagram"]'
-    );
-
-    let reach = null;
-    let views = null;
-    let interactions = null;
-
-    if (insightsResponse.ok) {
-      const insightsData = await insightsResponse.json();
-      const metrics = insightsData.insights || [];
-
-      const metricValue = name => {
-        const metric = metrics.find(item => item.name === name);
-        return metric?.total_value?.value ?? null;
-      };
-
-      reach = metricValue("reach");
-      views = metricValue("views");
-      interactions = metricValue("total_interactions");
-    } else {
-      console.warn(
-        "Instagram insights unavailable:",
-        insightsResponse.status
-      );
-    }
-
-    if (instagramCard) {
-      const detail = reach === null
-        ? "Account connected"
-        : `Daily reach: ${formatCount(reach)}`;
-
-      setCardState(
-        instagramCard,
-        formatCount(profile.followers_count),
-        "Instagram followers",
-        detail
-      );
-
-      let extra = instagramCard.querySelector(".instagram-extra");
-
-      if (!extra) {
-        extra = document.createElement("small");
-        extra.className = "instagram-extra";
-        instagramCard.appendChild(extra);
-      }
-
-      const extraParts = [];
-
-      if (views !== null) {
-        extraParts.push(`Daily views: ${formatCount(views)}`);
-      }
-
-      if (interactions !== null) {
-        extraParts.push(`Interactions: ${formatCount(interactions)}`);
-      }
-
-      extra.textContent = extraParts.join(" · ");
-    }
-
-    window.instagramAnalyticsData = {
-      profile: profileData,
-      reach,
-      views,
-      interactions
-    };
-  } catch (error) {
-    console.error("Instagram dashboard error:", error);
-
-    const instagramCard = document.querySelector(
-      '.card[data-platform="instagram"]'
-    );
-
-    setCardState(
-      instagramCard,
-      "--",
-      "Instagram unavailable",
-      "Check account connection"
-    );
-  }
-
-  // Refresh Analytics after connected-platform requests finish.
-  window.dispatchEvent(new Event("creator-shield:data-updated"));
 }
 
 // Load dashboard data
@@ -965,7 +892,8 @@ const settingsLogout = document.getElementById("settingsLogout");
 
 if (settingsLogout) {
   settingsLogout.addEventListener("click", () => {
-    window.location.href = `${API_BASE_URL}/auth/logout`;
+    const returnTo = encodeURIComponent(window.location.origin);
+    window.location.href = `${API_BASE_URL}/auth/logout?returnTo=${returnTo}`;
   });
 }
 
@@ -1001,13 +929,15 @@ if (accountBtn && accountMenu) {
 
 if (accountLoginBtn) {
   accountLoginBtn.addEventListener("click", () => {
-    window.location.href = `${API_BASE_URL}/auth/google`;
+    const returnTo = encodeURIComponent(window.location.origin);
+    window.location.href = `${API_BASE_URL}/auth/google?returnTo=${returnTo}`;
   });
 }
 
 if (accountLogoutBtn) {
   accountLogoutBtn.addEventListener("click", () => {
-    window.location.href = `${API_BASE_URL}/auth/logout`;
+    const returnTo = encodeURIComponent(window.location.origin);
+    window.location.href = `${API_BASE_URL}/auth/logout?returnTo=${returnTo}`;
   });
 }
 
@@ -1161,13 +1091,8 @@ if (themeSelect) {
 
     if (platform === "facebook" || platform === "x") return null;
 
-    const values = [
-      metricFor("youtube", metric),
-      metricFor("instagram", metric)
-    ].filter(value => value !== null);
-
-    if (!values.length) return null;
-    return values.reduce((total, value) => total + value, 0);
+    // Platform metrics have different definitions and must not be added together.
+    return null;
   }
 
   function renderMetricCards() {
@@ -1241,9 +1166,9 @@ if (themeSelect) {
     const container = document.getElementById("analyticsPerformanceChart");
     if (!container) return;
 
-    if (window.analyticsPerformanceChart) {
-      window.analyticsPerformanceChart.destroy();
-      window.analyticsPerformanceChart = null;
+    if (window.creatorShieldPerformanceChart) {
+      window.creatorShieldPerformanceChart.destroy();
+      window.creatorShieldPerformanceChart = null;
     }
 
     container.innerHTML = "";
@@ -1292,7 +1217,7 @@ if (themeSelect) {
 
     const values = rows.map(row => Number(row[1]) || 0);
 
-    window.analyticsPerformanceChart = new Chart(canvas, {
+    window.creatorShieldPerformanceChart = new Chart(canvas, {
       type: "line",
       data: {
         labels,
@@ -1441,7 +1366,15 @@ if (themeSelect) {
   });
 
   platformFilter?.addEventListener("change", renderAll);
-  dateFilter?.addEventListener("change", renderAll);
+  dateFilter?.addEventListener("change", async () => {
+    try {
+      await loadUnifiedAnalytics(selectedDays());
+      renderAll();
+    } catch (error) {
+      console.error("Could not refresh analytics period:", error);
+      showToast("Could not update analytics period");
+    }
+  });
 
   window.addEventListener("creator-shield:data-updated", renderAll);
 

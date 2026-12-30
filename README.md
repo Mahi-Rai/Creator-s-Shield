@@ -25,8 +25,8 @@ Creator's Shield aims to provide content creators with tools for analytics, cont
 
 ## Live Project
 
-[Open Creator's Shield](https://mahi-rai.github.io/Creator-s-Shield/)
+[Open Creator's Shield](https://mansaxena01.github.io/Creator-s-Shield/)
 
 ## Repository
 
-[GitHub Repository](https://github.com/Mahi-Rai/Creator-s-Shield)
+[GitHub Repository](https://github.com/mansaxena01/Creator-s-Shield)
