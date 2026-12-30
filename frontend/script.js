@@ -1304,6 +1304,19 @@ if (themeSelect) {
         ? (instagramData()?.daily || [])
         : [];
       const hasHistory = instagramHistory.length > 0;
+      const followerValues = instagramHistory
+        .map(point => Number(point.followers))
+        .filter(value => Number.isFinite(value));
+      const summaryAvailable = platform === "instagram" && followerValues.length > 0;
+
+      setText("#followerStartValue", summaryAvailable ? displayNumber(followerValues[0]) : "—");
+      setText("#followerPeakValue", summaryAvailable ? displayNumber(Math.max(...followerValues)) : "—");
+      if (summaryAvailable) {
+        const netChange = followerValues[followerValues.length - 1] - followerValues[0];
+        setText("#followerNetChange", netChange > 0 ? `+${displayNumber(netChange)}` : displayNumber(netChange));
+      } else {
+        setText("#followerNetChange", "—");
+      }
 
       if (window.creatorShieldAudienceGrowthChart) {
         window.creatorShieldAudienceGrowthChart.destroy();
