@@ -173,10 +173,21 @@ if (searchInput) {
 const periodSelect = document.getElementById("period");
 
 if (periodSelect) {
-  periodSelect.addEventListener("change", event => {
-    showToast(
-      event.target.options[event.target.selectedIndex].text + " selected"
-    );
+  periodSelect.addEventListener("change", async event => {
+    const selectedDays = {
+      today: 7,
+      "7days": 7,
+      "20days": 30,
+      "30days": 30,
+      year: 365
+    }[event.target.value] || 30;
+    showToast(event.target.options[event.target.selectedIndex].text + " selected");
+    try {
+      await loadDashboard(selectedDays);
+    } catch (error) {
+      console.error("Could not refresh dashboard period:", error);
+      showToast("Could not update dashboard data");
+    }
   });
 }
 
@@ -257,7 +268,7 @@ async function loadUnifiedAnalytics(days = 30) {
 
 // Load dashboard analytics, update platform summary cards, and draw the dashboard performance chart.
 // If the API request fails, show unavailable states rather than displaying stale data.
-async function loadDashboard() {
+async function loadDashboard(days = 30) {
   const formatCount = value =>
     new Intl.NumberFormat("en", {
       notation: "compact",
@@ -275,7 +286,7 @@ async function loadDashboard() {
   };
 
   try {
-    const data = await loadUnifiedAnalytics(30);
+    const data = await loadUnifiedAnalytics(days);
     const youtube = data.platforms?.youtube;
     const instagram = data.platforms?.instagram;
 
@@ -284,7 +295,7 @@ async function loadDashboard() {
       setCardState(
         youtubeCard,
         formatCount(youtube.totals?.views),
-        "YouTube views (last 30 days)",
+        `YouTube views (${days}-day period)`,
         `${formatCount(youtube.currentAudience?.value)} subscribers`
       );
     } else {
@@ -297,7 +308,7 @@ async function loadDashboard() {
         instagramCard,
         formatCount(instagram.currentAudience?.value),
         "Instagram followers",
-        `30-day views: ${formatCount(instagram.totals?.views)}`
+        `${days}-day views: ${formatCount(instagram.totals?.views)}`
       );
       let extra = instagramCard?.querySelector(".instagram-extra");
       if (instagramCard && !extra) {
@@ -306,48 +317,95 @@ async function loadDashboard() {
         instagramCard.appendChild(extra);
       }
       if (extra) {
-        extra.textContent = `30-day reach: ${instagram.totals?.reach ?? "Not available"} · Interactions: ${instagram.totals?.interactions ?? "Not available"}`;
+        extra.textContent = `${days}-day reach: ${instagram.totals?.reach ?? "Not available"} · Interactions: ${instagram.totals?.interactions ?? "Not available"}`;
       }
     } else {
       setCardState(instagramCard, "--", "Instagram unavailable", "Check account connection");
     }
 
-    const rows = (youtube?.daily || []).slice().sort((a, b) =>
-      String(a.date).localeCompare(String(b.date))
-    );
-    const canvas = document.getElementById("performanceChart");
+    const youtubeDaily = (youtube?.daily || []).map(row => ({
+      date: row.date,
+      views: Number(row.views || 0)
+    }));
+    const instagramDaily = (instagram?.performanceDaily || []).map(row => ({
+      date: row.date,
+      views: Number(row.views || 0)
+    }));
+    const connectedSeries = [
+      {
+        key: "youtube",
+        label: "YouTube",
+        rows: youtubeDaily,
+        color: "#ff713e",
+        connected: youtube?.status === "connected"
+      },
+      {
+        key: "instagram",
+        label: "Instagram",
+        rows: instagramDaily,
+        color: "#d66be8",
+        connected: instagram?.status === "connected"
+      }
+    ].filter(platform => platform.connected);
 
-    if (canvas && typeof Chart !== "undefined") {
-      if (window.performanceChartInstance) window.performanceChartInstance.destroy();
-      window.performanceChartInstance = new Chart(canvas, {
+    const allDates = [...new Set(connectedSeries.flatMap(platform =>
+      platform.rows.map(row => row.date)
+    ))].sort();
+    const dateLabel = date => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+      day: "numeric", month: "short"
+    });
+    const makeDataset = platform => {
+      const values = new Map(platform.rows.map(row => [row.date, row.views]));
+      return {
+        label: platform.label,
+        data: allDates.map(date => values.has(date) ? values.get(date) : null),
+        borderColor: platform.color,
+        backgroundColor: platform.color + "22",
+        borderWidth: 3,
+        fill: false,
+        tension: 0.3,
+        spanGaps: false,
+        pointRadius: 2,
+        pointBackgroundColor: platform.color
+      };
+    };
+    const chartOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0, color: "#8da4b8" }, grid: { color: "rgba(141,164,184,0.15)" } },
+        x: { ticks: { color: "#8da4b8" }, grid: { display: false } }
+      },
+      plugins: { legend: { labels: { color: "#ffffff" } } }
+    };
+
+    const renderLineChart = (canvasId, instanceName, dates, platforms) => {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || typeof Chart === "undefined") return;
+      if (window[instanceName]) window[instanceName].destroy();
+      window[instanceName] = new Chart(canvas, {
         type: "line",
         data: {
-          labels: rows.map(row => new Date(`${row.date}T00:00:00`).toLocaleDateString("en-IN", {
-            day: "numeric", month: "short"
-          })),
-          datasets: [{
-            label: "YouTube views (last 30 days)",
-            data: rows.map(row => Number(row.views || 0)),
-            borderColor: "#ff713e",
-            backgroundColor: "rgba(255, 113, 62, 0.15)",
-            borderWidth: 3,
-            fill: true,
-            tension: 0.35,
-            pointRadius: 3,
-            pointBackgroundColor: "#ff713e"
-          }]
+          labels: dates.map(dateLabel),
+          datasets: platforms.map(makeDataset)
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { beginAtZero: true, ticks: { precision: 0, color: "#8da4b8" }, grid: { color: "rgba(141,164,184,0.15)" } },
-            x: { ticks: { color: "#8da4b8" }, grid: { display: false } }
-          },
-          plugins: { legend: { labels: { color: "#ffffff" } } }
-        }
+        options: chartOptions
       });
-    }
+    };
+
+    const legendMarkup = connectedSeries.map(platform =>
+      `<span style="color:${platform.color}">● ${platform.label}</span>`
+    ).join("");
+    const performanceLegend = document.getElementById("performanceLegend");
+    const liveViewsLegend = document.getElementById("liveViewsLegend");
+    if (performanceLegend) performanceLegend.innerHTML = legendMarkup || "No connected platforms";
+    if (liveViewsLegend) liveViewsLegend.innerHTML = legendMarkup || "No connected platforms";
+
+    renderLineChart("performanceChart", "performanceChartInstance", allDates, connectedSeries);
+
+    const recentDates = allDates.slice(-7);
+    renderLineChart("liveViewsChart", "liveViewsChartInstance", recentDates, connectedSeries);
 
     window.dispatchEvent(new Event("creator-shield:data-updated"));
   } catch (error) {
