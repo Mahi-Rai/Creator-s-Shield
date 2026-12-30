@@ -1175,7 +1175,9 @@ if (themeSelect) {
         `[data-metric="${metric}"]`,
         isCrossPlatformMetric
           ? "Compare below"
-          : displayNumber(value)
+          : platform === "instagram" && metric === "shares"
+            ? (value === null ? "Not available" : `${displayNumber(value)}%`)
+            : displayNumber(value)
       );
 
       const change = analyticsPage.querySelector(`[data-change="${metric}"]`);
@@ -1503,9 +1505,19 @@ if (themeSelect) {
 
     if (topContentTable) {
       const videos = youtubeData()?.content || [];
+      const platform = selectedPlatform();
       topContentTable.innerHTML = "";
 
-      if (videos.length) {
+      if (platform !== "youtube") {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = platform === "instagram"
+          ? "Instagram media-level ranking is not included in this overview phase."
+          : "Select YouTube to view YouTube's top content. Cross-platform content ranking will be handled in the All Platforms phase.";
+        row.appendChild(cell);
+        topContentTable.appendChild(row);
+      } else if (videos.length) {
         videos.slice(0, 5).forEach(video => {
           const row = document.createElement("tr");
           const titleCell = document.createElement("td");
