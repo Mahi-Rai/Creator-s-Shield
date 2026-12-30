@@ -1550,3 +1550,52 @@ body.light-theme *::-webkit-scrollbar-thumb {
   .analytics-filter-controls { flex-direction: column; }
   .analytics-filter-controls select { width: 100%; }
 }
+
+
+/* Instagram audience demographic breakdowns */
+.audience-demographics {
+  margin-top: 16px;
+}
+.audience-demographic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 16px;
+  color: var(--muted, #8da4b8);
+  font-size: 12px;
+}
+.audience-demographic-row {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.audience-demographic-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.audience-demographic-meta span {
+  overflow-wrap: anywhere;
+}
+.audience-demographic-meta strong {
+  color: #f4f8fc;
+  font-variant-numeric: tabular-nums;
+}
+.audience-demographic-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(159,178,200,.14);
+}
+.audience-demographic-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #8b7cf6;
+}
+@media (max-width: 700px) {
+  .audience-demographics {
+    grid-template-columns: 1fr;
+  }
+}
