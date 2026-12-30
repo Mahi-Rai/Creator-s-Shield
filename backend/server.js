@@ -1,4 +1,6 @@
 
+// Load the libraries used by the backend: Express for HTTP routes, CORS for frontend access,
+// Passport for login, Google APIs for YouTube data, and supporting database/security tools.
 const express = require("express");
 const cors = require("cors");
 const session = require("express-session");
@@ -6,19 +8,23 @@ const passport = require("passport");
 const GoogleStrategy = require("passport-google-oauth20").Strategy;
 const { google } = require("googleapis");
 
+// Read deployment secrets and configuration from environment variables (not hard-coded in source).
 require("dotenv").config();
 const mongoose = require("mongoose");
 const crypto = require("crypto");
 const communityRoutes = require("./community");
 
+// Create the Express application that receives frontend requests and serves API responses.
 const app = express();
 
+// Allow browser requests only from the listed frontend origins; credentials are needed for session cookies.
 const FRONTEND_ORIGINS = [
   "http://localhost:5500",
   "https://mansaxena01.github.io",
   "https://creator-s-shield.onrender.com"
 ];
 
+// Default destination used after authentication when no approved return URL is supplied.
 const FRONTEND_RETURN_URL = "https://mansaxena01.github.io/Creator-s-Shield/";
 
 app.use(cors({
@@ -26,9 +32,12 @@ app.use(cors({
   credentials: true
 }));
 
+// Parse incoming JSON request bodies and configure Express to work behind the hosting proxy.
 app.use(express.json());
 app.set("trust proxy", 1);
 
+// Configure server-side login sessions. Cookie settings support secure cross-site requests
+// between the hosted frontend and backend.
 app.use(session({
   secret: process.env.SESSION_SECRET,
   resave: false,
@@ -41,10 +50,12 @@ app.use(session({
   }
 }));
 
+// Enable Passport authentication and restore the logged-in user from the session on each request.
 app.use(passport.initialize());
 app.use(passport.session());
 app.use("/api/community", communityRoutes);
 
+// Store the authenticated user information in the session so login persists between requests.
 passport.serializeUser((user, done) => {
   done(null, user);
 });
@@ -53,6 +64,8 @@ passport.deserializeUser((user, done) => {
   done(null, user);
 });
 
+// Configure Google OAuth: request the user's profile and YouTube permissions, then keep the
+// returned tokens and basic profile details in the authenticated session.
 passport.use(
   new GoogleStrategy(
     {
@@ -74,10 +87,13 @@ passport.use(
   )
 );
 
+// Basic health-check route. Opening the backend root URL confirms that the server is responding.
 app.get("/", (req, res) => {
   res.send("Creators Shield Backend is running!");
 });
 
+// Dashboard overview endpoint: combines YouTube channel statistics with the currently
+// hard-coded sample figures for the other platforms to build the overview response.
 // Dashboard Overview API
 app.get("/api/dashboard/overview", async (req, res) => {
   try {
@@ -156,6 +172,8 @@ app.get("/api/dashboard/overview", async (req, res) => {
   }
 });
 
+// Performance trend endpoint: currently returns sample chart values for the dashboard;
+// these arrays are predefined in this route rather than fetched from platform APIs.
 // Dashboard Performance Trend API
 app.get("/api/dashboard/performance", (req, res) => {
   const performanceData = {
@@ -179,7 +197,8 @@ app.get("/api/dashboard/performance", (req, res) => {
   res.json(performanceData);
 });
 
-// Start Google login. Only redirect back to explicitly allowed frontend origins.
+// Start Google OAuth login. Validate the requested return URL, save it in the session,
+// and request profile plus read-only YouTube permissions from Google.
 app.get("/auth/google", (req, res, next) => {
   const requestedReturnTo = req.query.returnTo;
   req.session.authReturnTo =
@@ -201,7 +220,8 @@ app.get("/auth/google", (req, res, next) => {
   });
 });
 
-// Google login callback
+// Google redirects here after consent. Passport validates the response and the user is
+// returned to the previously approved frontend URL.
 app.get(
   "/auth/google/callback",
   passport.authenticate("google", {
@@ -214,7 +234,8 @@ app.get(
   }
 );
 
-// YouTube Channel Analytics API
+// YouTube analytics endpoint: checks the signed-in session, retrieves the user's channel,
+// requests daily performance metrics for an allowed date range, and returns channel details.
 app.get("/api/youtube/analytics", async (req, res) => {
   try {
     if (!req.isAuthenticated || !req.isAuthenticated()) {
@@ -299,7 +320,8 @@ app.get("/api/youtube/analytics", async (req, res) => {
   }
 });
 
-// Authentication status
+// Return whether a Google session is active and, if so, the basic details of the signed-in user.
+// The frontend uses this endpoint to decide whether login is required.
 app.get("/api/auth/me", (req, res) => {
   if (!req.isAuthenticated || !req.isAuthenticated()) {
     return res.status(401).json({
@@ -317,7 +339,7 @@ app.get("/api/auth/me", (req, res) => {
   });
 });
 
-// Google logout
+// Sign the user out of Passport, destroy the session cookie data, and return to the frontend.
 app.get("/auth/logout", (req, res, next) => {
   req.logout((err) => {
     if (err) {
@@ -335,10 +357,14 @@ app.get("/auth/logout", (req, res, next) => {
   });
 });
 
+// Destination used by Passport when Google authentication does not succeed.
 app.get("/auth/login-failed", (req, res) => {
   res.status(401).send("Google login failed");
 });
 
+// Creator's AI endpoint: accepts a message from an authenticated user, validates the input,
+// forwards it to the Dify chatbot service, and returns the AI answer and conversation identifiers.
+// The Dify secret stays on the backend and is never sent to the browser.
 // CREATOR'S AI - DIFY CHATBOT API
 app.post("/api/ai/chat", async (req, res) => {
   try {
@@ -421,8 +447,12 @@ app.post("/api/ai/chat", async (req, res) => {
   }
 });
 
+// Instagram connection model and helper functions: store connected account details,
+// encrypt/decrypt its access token, and centralize login, permission, and Meta API handling.
 // INSTAGRAM API HELPERS
 
+// MongoDB schema for the Instagram connection belonging to a Google-authenticated user.
+// The access token is stored encrypted; account metadata supports connection/status features.
 const instagramConnectionSchema = new mongoose.Schema({
   googleUserId: { type: String, required: true, unique: true, index: true },
   accessToken: { type: String, required: true },
@@ -434,6 +464,7 @@ const instagramConnectionSchema = new mongoose.Schema({
 const InstagramConnection = mongoose.models.InstagramConnection ||
   mongoose.model("InstagramConnection", instagramConnectionSchema);
 
+// Read and validate the 256-bit encryption key used to protect saved Instagram access tokens.
 function instagramEncryptionKey() {
   const value = process.env.INSTAGRAM_TOKEN_ENCRYPTION_KEY || "";
   if (!/^[a-f0-9]{64}$/i.test(value)) {
@@ -441,18 +472,23 @@ function instagramEncryptionKey() {
   }
   return Buffer.from(value, "hex");
 }
+// Encrypt an Instagram access token with AES-256-GCM and store the IV, authentication tag,
+// and encrypted data together so the token can later be safely decrypted.
 function encryptInstagramToken(token) {
   const iv = crypto.randomBytes(12);
   const cipher = crypto.createCipheriv("aes-256-gcm", instagramEncryptionKey(), iv);
   const encrypted = Buffer.concat([cipher.update(token, "utf8"), cipher.final()]);
   return [iv.toString("hex"), cipher.getAuthTag().toString("hex"), encrypted.toString("hex")].join(":");
 }
+// Reverse the token-encryption process when the backend needs to call Meta on the user's behalf.
 function decryptInstagramToken(payload) {
   const [ivHex, tagHex, dataHex] = String(payload || "").split(":");
   const decipher = crypto.createDecipheriv("aes-256-gcm", instagramEncryptionKey(), Buffer.from(ivHex, "hex"));
   decipher.setAuthTag(Buffer.from(tagHex, "hex"));
   return Buffer.concat([decipher.update(Buffer.from(dataHex, "hex")), decipher.final()]).toString("utf8");
 }
+// Load the current Google user's saved Instagram connection and return its decrypted token
+// plus the selected account details. Throws an error if no connection exists.
 async function getUserInstagramConnection(req) {
   const connection = await InstagramConnection.findOne({ googleUserId: String(req.user.id) }).lean();
   if (!connection) throw new Error("Instagram is not connected. Connect your Instagram account in Settings.");
@@ -465,6 +501,7 @@ async function getUserInstagramConnection(req) {
 
 const META_GRAPH_VERSION = process.env.META_GRAPH_VERSION || "v27.0";
 
+// Reusable authentication guard: stop the request with HTTP 401 unless Google login is active.
 function requireGoogleLogin(req, res) {
   if (!req.isAuthenticated || !req.isAuthenticated()) {
     res.status(401).json({
@@ -475,6 +512,8 @@ function requireGoogleLogin(req, res) {
   return true;
 }
 
+// Additional guard for the legacy Instagram endpoints: check the configured allowed email
+// and confirm that the required Meta access token exists before calling the API.
 function requireInstagramAccess(req, res) {
   const allowedEmail = process.env.INSTAGRAM_ALLOWED_EMAIL;
 
@@ -505,6 +544,8 @@ function requireInstagramAccess(req, res) {
   return true;
 }
 
+// Shared helper for Meta Graph API GET requests. It builds query parameters, sends the token
+// securely in the Authorization header, and turns Meta error responses into JavaScript errors.
 async function metaGet(path, token, params = {}) {
   const url = new URL(
     `https://graph.facebook.com/${META_GRAPH_VERSION}/${path}`
@@ -534,6 +575,7 @@ async function metaGet(path, token, params = {}) {
   return data;
 }
 
+// Ask Meta for the Instagram professional account assigned to the connected Meta identity.
 async function getInstagramAccount(token) {
   const data = await metaGet(
     "me/assigned_instagram_accounts",
@@ -548,6 +590,7 @@ async function getInstagramAccount(token) {
   return data.data[0];
 }
 
+// Send a consistent JSON error response for Instagram/Meta API failures.
 function sendInstagramError(res, error) {
   console.error("Instagram API error:", error.message);
 
@@ -560,6 +603,8 @@ function sendInstagramError(res, error) {
 // INSTAGRAM ACCOUNT API
 // ==========================================
 
+// Unified cross-platform analytics endpoint: returns YouTube and Instagram metrics in one
+// consistent response, while retaining each platform's metric definitions and availability.
 // Unified cross-platform analytics endpoint.
 // Keeps period metrics separate from current audience size and reports
 // platform-specific definitions instead of pretending every metric is identical.
@@ -597,6 +642,8 @@ app.get("/api/analytics/unified", async (req, res) => {
     }
   };
 
+  // Fetch YouTube channel details, time-series analytics, content metadata, and audience
+  // demographics. This task is isolated so an Instagram failure does not erase YouTube data.
   const youtubeTask = (async () => {
     const oauth2Client = new google.auth.OAuth2(
       process.env.GOOGLE_CLIENT_ID,
@@ -801,6 +848,8 @@ app.get("/api/analytics/unified", async (req, res) => {
     };
   })();
 
+  // Fetch Instagram profile, account insights, media, daily history, and demographic data.
+  // Optional Meta reports are handled separately so unavailable metrics do not break all results.
   const instagramTask = (async () => {
     const instagramConnection = await getUserInstagramConnection(req);
     const token = instagramConnection.token;
@@ -959,6 +1008,8 @@ app.get("/api/analytics/unified", async (req, res) => {
     };
   })();
 
+  // Wait for both platform requests. Mark only the failed platform as unavailable and
+  // preserve successful data from the other platform before returning the combined response.
   const settled = await Promise.allSettled([youtubeTask, instagramTask]);
   ["youtube", "instagram"].forEach((name, index) => {
     const outcome = settled[index];
@@ -972,6 +1023,8 @@ app.get("/api/analytics/unified", async (req, res) => {
 });
 
 
+// Begin Instagram/Meta OAuth login. Save a random state value in the session to protect
+// the callback against forged authorization responses, then redirect the user to Meta.
 app.get("/auth/instagram", (req, res, next) => {
   if (!requireGoogleLogin(req, res)) return;
   const appId = process.env.META_APP_ID;
@@ -999,6 +1052,8 @@ app.get("/auth/instagram", (req, res, next) => {
   });
 });
 
+// Handle Meta's OAuth callback: verify the session and state, exchange the authorization code
+// for an access token, find the assigned Instagram account, encrypt the token, and save the link.
 app.get("/auth/instagram/callback", async (req, res) => {
   const returnTo = req.session?.instagramReturnTo ||
     "https://mansaxena01.github.io/Creator-s-Shield/";
@@ -1059,6 +1114,7 @@ app.get("/auth/instagram/callback", async (req, res) => {
   }
 });
 
+// Tell the frontend whether the signed-in Google user has an Instagram account connected.
 app.get("/api/instagram/status", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
   try {
@@ -1075,12 +1131,14 @@ app.get("/api/instagram/status", async (req, res) => {
   }
 });
 
+// Disconnect Instagram for the current user by deleting that user's saved connection record.
 app.post("/api/instagram/disconnect", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
   await InstagramConnection.deleteOne({ googleUserId: String(req.user.id) });
   res.json({ success: true });
 });
 
+// Legacy Instagram account lookup endpoint using the configured server-side Meta token.
 // Get connected Instagram account
 app.get("/api/instagram/accounts", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
@@ -1100,6 +1158,7 @@ app.get("/api/instagram/accounts", async (req, res) => {
   }
 });
 
+// Legacy endpoint that returns the connected Instagram professional account profile details.
 // Get Instagram profile
 app.get("/api/instagram/profile", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
@@ -1126,6 +1185,7 @@ app.get("/api/instagram/profile", async (req, res) => {
   }
 });
 
+// Legacy endpoint that retrieves recent Instagram media and its basic metadata.
 // Get latest Instagram media
 app.get("/api/instagram/media", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
@@ -1154,6 +1214,7 @@ app.get("/api/instagram/media", async (req, res) => {
   }
 });
 
+// Legacy endpoint that retrieves account-level Instagram insight metrics from Meta.
 // Get Instagram account insights
 app.get("/api/instagram/insights", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
@@ -1182,6 +1243,7 @@ app.get("/api/instagram/insights", async (req, res) => {
   }
 });
 
+// Legacy endpoint that validates media ownership and retrieves insights for one media item.
 // Get individual media insights
 app.get("/api/instagram/media/:mediaId/insights", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
@@ -1237,9 +1299,13 @@ app.get("/api/instagram/media/:mediaId/insights", async (req, res) => {
 });
 
 // ==========================================
+// Reel publishing routes: create a Meta media container, check processing status, and publish
+// the Reel only after Meta reports that the container is ready.
 // INSTAGRAM REEL PUBLISHING
 // ==========================================
 
+// Step 1: validate the public video URL and caption, then ask Meta to create a Reel container.
+// The returned creation_id is used by the status and publish routes.
 // Create Reel publishing container
 app.post("/api/instagram/reels/container", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
@@ -1319,6 +1385,7 @@ app.post("/api/instagram/reels/container", async (req, res) => {
   }
 });
 
+// Step 2: query Meta to check whether the uploaded Reel container has finished processing.
 // Check Reel container status
 app.get("/api/instagram/reels/container/:creationId", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
@@ -1350,6 +1417,7 @@ app.get("/api/instagram/reels/container/:creationId", async (req, res) => {
   }
 });
 
+// Step 3: publish the processed Reel. The route refuses to publish until Meta reports FINISHED.
 // Publish a ready Reel
 app.post("/api/instagram/reels/publish", async (req, res) => {
   if (!requireGoogleLogin(req, res)) return;
@@ -1422,6 +1490,8 @@ app.post("/api/instagram/reels/publish", async (req, res) => {
 });
 
 // ==========================================
+// Start-up sequence: connect to MongoDB first, then listen for incoming HTTP requests.
+// If database configuration or connection fails, log the error and stop the process.
 // SERVER START
 // ==========================================
 
