@@ -1,5 +1,7 @@
+# Workflow name shown in the GitHub Actions interface.
 name: Deploy Creators Shield Frontend
 
+# Allow manual runs and automatically run when relevant frontend files change on main.
 on:
   workflow_dispatch:
   push:
@@ -9,35 +11,42 @@ on:
       - 'frontend/**'
       - '.github/workflows/deploy.yml'
 
+# Grant only the permissions required to publish the site through GitHub Pages.
 permissions:
   contents: read
   pages: write
   id-token: write
 
+# Prevent overlapping Pages deployments; a newer run can replace an older in-progress run.
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
   deploy:
+    # Publish into the GitHub Pages environment and expose the resulting page URL.
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
 
     steps:
+      # Download the repository contents for this workflow run.
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Prepare GitHub Pages settings and deployment metadata.
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      # Package only the frontend directory as the Pages deployment artifact.
       - name: Upload frontend
         uses: actions/upload-pages-artifact@v3
         with:
           path: './frontend'
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
+      # Publish the uploaded artifact and make its page URL available to the environment.
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
