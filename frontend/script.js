@@ -1344,7 +1344,14 @@ if (themeSelect) {
 
   function renderAudienceView() {
     const platform = selectedPlatform();
-    setText("#audienceCountLabel", platform === "youtube" ? "Total Subscribers" : "Total Followers");
+    setText(
+      "#audienceCountLabel",
+      platform === "youtube"
+        ? "Total Subscribers"
+        : platform === "instagram"
+          ? "Total Followers"
+          : "Subscribers / Followers"
+    );
 
     const growthDescription = document.querySelector("#audienceGrowthChart")?.parentElement?.querySelector("p");
     if (growthDescription) {
