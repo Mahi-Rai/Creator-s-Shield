@@ -420,11 +420,314 @@ function hideCommunityPage() {
   if (communityPage) communityPage.hidden = true;
 }
 
+
 // COMMUNITY FUNCTIONALITY
 const communityPage = document.getElementById("communityPage");
 
 if (communityPage) {
-  // Existing Community page handlers remain below.
+  const communityApi = `${API_BASE_URL}/api/community`;
+
+  const openAddUser = document.getElementById("openAddUser");
+  const usersList = document.getElementById("usersList");
+  const userEmail = document.getElementById("userEmail");
+  const userOtp = document.getElementById("userOtp");
+  const sendOtpBtn = document.getElementById("sendOtpBtn");
+  const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+  const otpArea = document.getElementById("otpArea");
+  const verificationStatus = document.getElementById("verificationStatus");
+  const gmailNext = document.getElementById("gmailNext");
+  const roleNext = document.getElementById("roleNext");
+  const permissionNext = document.getElementById("permissionNext");
+  const finishAddUser = document.getElementById("finishAddUser");
+
+  let verifiedEmail = "";
+
+  const steps = [1, 2, 3, 4].map(number =>
+    document.getElementById(`communityStep${number}`)
+  );
+
+  function showCommunityStep(number) {
+    steps.forEach((step, index) => {
+      if (step) step.hidden = index + 1 !== number;
+    });
+  }
+
+  async function communityRequest(path, options = {}) {
+    const response = await fetch(`${communityApi}${path}`, {
+      credentials: "include",
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...(options.headers || {})
+      }
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.error || `Request failed (${response.status})`);
+    }
+
+    return data;
+  }
+
+  function createMemberElement(member) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "community-member";
+
+    const details = document.createElement("div");
+
+    const name = document.createElement("strong");
+    name.textContent = member.name || member.email;
+
+    const email = document.createElement("p");
+    email.textContent = member.email;
+
+    const role = document.createElement("small");
+    role.textContent = `Role: ${member.role}`;
+
+    details.append(name, email, role);
+
+    const permissions = document.createElement("small");
+    permissions.textContent =
+      `Permissions: ${(member.permissions || []).join(", ") || "None"}`;
+
+    wrapper.append(details, permissions);
+
+    if (member.role !== "Owner") {
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.textContent = "Remove";
+
+      removeButton.addEventListener("click", async () => {
+        if (!confirm(`Remove ${member.email} from Community?`)) return;
+
+        try {
+          await communityRequest(`/members/${member._id}`, {
+            method: "DELETE"
+          });
+
+          showToast("Member removed successfully");
+          await loadCommunityMembers();
+        } catch (error) {
+          showToast(error.message);
+        }
+      });
+
+      wrapper.appendChild(removeButton);
+    }
+
+    return wrapper;
+  }
+
+  async function loadCommunityMembers() {
+    if (!usersList) return;
+
+    usersList.textContent = "Loading members...";
+
+    try {
+      const data = await communityRequest("/members");
+
+      usersList.innerHTML = "";
+
+      if (!data.members || data.members.length === 0) {
+        usersList.textContent = "No users added yet.";
+        return;
+      }
+
+      data.members.forEach(member => {
+        usersList.appendChild(createMemberElement(member));
+      });
+    } catch (error) {
+      usersList.textContent = error.message;
+    }
+  }
+
+  openAddUser?.addEventListener("click", () => {
+    verifiedEmail = "";
+
+    if (userEmail) userEmail.value = "";
+    if (userOtp) userOtp.value = "";
+    if (otpArea) otpArea.hidden = true;
+    if (gmailNext) gmailNext.disabled = true;
+    if (verificationStatus) verificationStatus.textContent = "";
+
+    showCommunityStep(1);
+  });
+
+  sendOtpBtn?.addEventListener("click", async () => {
+    const email = userEmail?.value.trim().toLowerCase();
+
+    if (!email) {
+      showToast("Enter a Gmail address first");
+      return;
+    }
+
+    sendOtpBtn.disabled = true;
+    sendOtpBtn.textContent = "Sending...";
+
+    try {
+      const data = await communityRequest("/send-otp", {
+        method: "POST",
+        body: JSON.stringify({ email })
+      });
+
+      if (otpArea) otpArea.hidden = false;
+      if (verificationStatus) {
+        verificationStatus.textContent = data.message || "OTP sent.";
+      }
+
+      showToast("Verification code sent");
+    } catch (error) {
+      showToast(error.message);
+      if (verificationStatus) verificationStatus.textContent = error.message;
+    } finally {
+      sendOtpBtn.disabled = false;
+      sendOtpBtn.textContent = "Send OTP";
+    }
+  });
+
+  verifyOtpBtn?.addEventListener("click", async () => {
+    const email = userEmail?.value.trim().toLowerCase();
+    const otp = userOtp?.value.trim();
+
+    if (!email || !otp) {
+      showToast("Enter your email and OTP");
+      return;
+    }
+
+    verifyOtpBtn.disabled = true;
+    verifyOtpBtn.textContent = "Verifying...";
+
+    try {
+      const data = await communityRequest("/verify-otp", {
+        method: "POST",
+        body: JSON.stringify({ email, otp })
+      });
+
+      verifiedEmail = email;
+
+      if (verificationStatus) {
+        verificationStatus.textContent = data.message || "Email verified.";
+      }
+
+      if (gmailNext) gmailNext.disabled = false;
+
+      showToast("Email verified successfully");
+    } catch (error) {
+      showToast(error.message);
+      if (verificationStatus) verificationStatus.textContent = error.message;
+    } finally {
+      verifyOtpBtn.disabled = false;
+      verifyOtpBtn.textContent = "Verify OTP";
+    }
+  });
+
+  gmailNext?.addEventListener("click", () => {
+    if (!verifiedEmail) {
+      showToast("Verify the email first");
+      return;
+    }
+
+    showCommunityStep(2);
+  });
+
+  roleNext?.addEventListener("click", () => {
+    const selectedRole = document.querySelector(
+      'input[name="userRole"]:checked'
+    );
+
+    if (!selectedRole) {
+      showToast("Select a role");
+      return;
+    }
+
+    showCommunityStep(3);
+  });
+
+  permissionNext?.addEventListener("click", () => {
+    const selectedRole = document.querySelector(
+      'input[name="userRole"]:checked'
+    );
+
+    const selectedPermissions = [
+      ...document.querySelectorAll(
+        "#communityStep3 input[type='checkbox']:checked"
+      )
+    ].map(input => input.value);
+
+    const reviewEmail = document.getElementById("reviewEmail");
+    const reviewRole = document.getElementById("reviewRole");
+    const reviewPermissions = document.getElementById("reviewPermissions");
+
+    if (reviewEmail) reviewEmail.textContent = verifiedEmail;
+    if (reviewRole) reviewRole.textContent = selectedRole?.value || "Viewer";
+
+    if (reviewPermissions) {
+      reviewPermissions.innerHTML = "";
+
+      selectedPermissions.forEach(permission => {
+        const item = document.createElement("li");
+        item.textContent = permission;
+        reviewPermissions.appendChild(item);
+      });
+    }
+
+    showCommunityStep(4);
+  });
+
+  document.querySelectorAll(".backStep").forEach(button => {
+    button.addEventListener("click", () => {
+      showCommunityStep(Number(button.dataset.back));
+    });
+  });
+
+  finishAddUser?.addEventListener("click", async () => {
+    const selectedRole = document.querySelector(
+      'input[name="userRole"]:checked'
+    );
+
+    const permissions = [
+      ...document.querySelectorAll(
+        "#communityStep3 input[type='checkbox']:checked"
+      )
+    ].map(input => input.value);
+
+    if (!verifiedEmail || !selectedRole) {
+      showToast("Complete the verification and role selection first");
+      return;
+    }
+
+    finishAddUser.disabled = true;
+    finishAddUser.textContent = "Adding...";
+
+    try {
+      await communityRequest("/members", {
+        method: "POST",
+        body: JSON.stringify({
+          email: verifiedEmail,
+          role: selectedRole.value,
+          permissions
+        })
+      });
+
+      showToast("Community member added successfully");
+
+      steps.forEach(step => {
+        if (step) step.hidden = true;
+      });
+
+      verifiedEmail = "";
+      await loadCommunityMembers();
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      finishAddUser.disabled = false;
+      finishAddUser.textContent = "Add User";
+    }
+  });
+
+  loadCommunityMembers();
 }
 
 // CREATOR'S AI
