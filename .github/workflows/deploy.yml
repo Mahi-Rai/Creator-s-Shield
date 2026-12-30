@@ -1,6 +1,7 @@
 name: Deploy Creators Shield Frontend
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
