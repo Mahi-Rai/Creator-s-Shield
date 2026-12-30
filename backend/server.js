@@ -632,10 +632,28 @@ app.get("/api/analytics/unified", async (req, res) => {
     ]);
 
     const topVideoRows = topVideosReport.data?.rows || topVideosReport.rows || [];
-    const videoIds = topVideoRows.map(row => String(row[0])).filter(Boolean);
+    const analyticsByVideoId = new Map(topVideoRows.map(row => [String(row[0]), row]));
+
+    // List uploaded videos independently of Analytics reporting so videos with
+    // zero views still appear in the Content tab.
+    const uploadsPlaylistId = channel.contentDetails?.relatedPlaylists?.uploads;
+    const uploadsResponse = uploadsPlaylistId
+      ? await youtube.playlistItems.list({
+          part: ["contentDetails"],
+          playlistId: uploadsPlaylistId,
+          maxResults: 50
+        }).catch(error => {
+          console.error("YouTube uploads lookup failed:", error.message);
+          return { data: { items: [] } };
+        })
+      : { data: { items: [] } };
+    const uploadedVideoIds = (uploadsResponse.data.items || [])
+      .map(item => item.contentDetails?.videoId)
+      .filter(Boolean);
+    const videoIds = [...new Set([...uploadedVideoIds, ...topVideoRows.map(row => String(row[0])).filter(Boolean)])];
     const videoDetails = videoIds.length
       ? await youtube.videos.list({
-          part: ["snippet", "contentDetails"],
+          part: ["snippet", "contentDetails", "statistics"],
           id: videoIds.join(",")
         }).catch(error => {
           console.error("YouTube video metadata lookup failed:", error.message);
@@ -752,9 +770,10 @@ app.get("/api/analytics/unified", async (req, res) => {
         shares: Number(row[7] || 0)
       })),
       totals: youtubeTotals,
-      content: topVideoRows.map(row => {
-        const id = String(row[0]);
+      content: videoIds.map(id => {
         const metadata = videoMetadata.get(id);
+        const analyticsRow = analyticsByVideoId.get(id);
+        const statistics = metadata?.statistics || {};
         return {
           id,
           title: metadata?.snippet?.title || "YouTube video",
@@ -762,15 +781,17 @@ app.get("/api/analytics/unified", async (req, res) => {
             metadata?.snippet?.thumbnails?.default?.url || null,
           url: `https://www.youtube.com/watch?v=${id}`,
           publishedAt: metadata?.snippet?.publishedAt || null,
-          views: Number(row[1] || 0),
-          likes: Number(row[2] || 0),
-          comments: Number(row[3] || 0),
-          shares: Number(row[4] || 0),
-          watchMinutes: Number(row[5] || 0),
-          averageViewDurationSeconds: Number(row[6] || 0)
+          views: Number(analyticsRow?.[1] ?? statistics.viewCount ?? 0),
+          likes: Number(analyticsRow?.[2] ?? statistics.likeCount ?? 0),
+          comments: Number(analyticsRow?.[3] ?? statistics.commentCount ?? 0),
+          shares: Number(analyticsRow?.[4] || 0),
+          watchMinutes: Number(analyticsRow?.[5] || 0),
+          averageViewDurationSeconds: Number(analyticsRow?.[6] || 0)
         };
       }),
-      contentNote: topVideosReport.__error || null
+      contentNote: topVideosReport.__error || null,
+      contentReturned: videoIds.length,
+      contentSource: "uploads_playlist_and_video_statistics"
     };
   })();
 
