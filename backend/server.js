@@ -12,11 +12,14 @@ const communityRoutes = require("./community");
 
 const app = express();
 
+const FRONTEND_ORIGINS = [
+  "http://localhost:5500",
+  "https://mansaxena01.github.io",
+  "https://creator-s-shield.onrender.com"
+];
+
 app.use(cors({
-  origin: [
-    "http://localhost:5500",
-    "https://mansaxena01.github.io"
-  ],
+  origin: FRONTEND_ORIGINS,
   credentials: true
 }));
 
@@ -173,19 +176,25 @@ app.get("/api/dashboard/performance", (req, res) => {
   res.json(performanceData);
 });
 
-// Start Google login
-app.get(
-  "/auth/google",
-  passport.authenticate("google", {
-    scope: [
-      "profile",
-      "email",
-      "https://www.googleapis.com/auth/youtube.readonly",
-      "https://www.googleapis.com/auth/yt-analytics.readonly"
-    ],
-    prompt: "select_account"
-  })
-);
+// Start Google login. Only redirect back to explicitly allowed frontend origins.
+app.get("/auth/google", (req, res, next) => {
+  const requestedReturnTo = req.query.returnTo;
+  req.session.authReturnTo = FRONTEND_ORIGINS.includes(requestedReturnTo)
+    ? requestedReturnTo
+    : "https://mansaxena01.github.io";
+  req.session.save(error => {
+    if (error) return next(error);
+    passport.authenticate("google", {
+      scope: [
+        "profile",
+        "email",
+        "https://www.googleapis.com/auth/youtube.readonly",
+        "https://www.googleapis.com/auth/yt-analytics.readonly"
+      ],
+      prompt: "select_account"
+    })(req, res, next);
+  });
+});
 
 // Google login callback
 app.get(
@@ -194,7 +203,9 @@ app.get(
     failureRedirect: "/auth/login-failed"
   }),
   (req, res) => {
-    res.redirect("https://mansaxena01.github.io/Creator-s-Shield/");
+    const returnTo = req.session.authReturnTo || "https://mansaxena01.github.io";
+    delete req.session.authReturnTo;
+    res.redirect(returnTo);
   }
 );
 
@@ -308,8 +319,11 @@ app.get("/auth/logout", (req, res, next) => {
       return next(err);
     }
 
+    const returnTo = FRONTEND_ORIGINS.includes(req.query.returnTo)
+      ? req.query.returnTo
+      : "https://mansaxena01.github.io";
     req.session.destroy(() => {
-      res.redirect("https://mansaxena01.github.io/Creator-s-Shield/");
+      res.redirect(returnTo);
     });
   });
 });
