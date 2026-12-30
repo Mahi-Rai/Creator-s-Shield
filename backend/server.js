@@ -15,7 +15,7 @@ const app = express();
 app.use(cors({
   origin: [
     "http://localhost:5500",
-    "https://mahi-rai.github.io"
+    "https://mansaxena01.github.io"
   ],
   credentials: true
 }));
@@ -194,7 +194,7 @@ app.get(
     failureRedirect: "/auth/login-failed"
   }),
   (req, res) => {
-    res.redirect("https://mahi-rai.github.io/Creator-s-Shield/");
+    res.redirect("https://mansaxena01.github.io/Creator-s-Shield/");
   }
 );
 
@@ -309,7 +309,7 @@ app.get("/auth/logout", (req, res, next) => {
     }
 
     req.session.destroy(() => {
-      res.redirect("https://mahi-rai.github.io/Creator-s-Shield/");
+      res.redirect("https://mansaxena01.github.io/Creator-s-Shield/");
     });
   });
 });
