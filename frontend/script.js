@@ -439,7 +439,14 @@ if (communityPage) {
   const roleNext = document.getElementById("roleNext");
   const permissionNext = document.getElementById("permissionNext");
   const finishAddUser = document.getElementById("finishAddUser");
+const editMemberPanel = document.getElementById("editMemberPanel");
+const editMemberEmail = document.getElementById("editMemberEmail");
+const editMemberRole = document.getElementById("editMemberRole");
+const editPermissionInputs = document.querySelectorAll(".editPermission");
+const cancelEditMember = document.getElementById("cancelEditMember");
+const saveEditMember = document.getElementById("saveEditMember");
 
+let editingMemberId = null;
   let verifiedEmail = "";
 
   const steps = [1, 2, 3, 4].map(number =>
@@ -471,54 +478,79 @@ if (communityPage) {
     return data;
   }
 
-  function createMemberElement(member) {
-    const wrapper = document.createElement("div");
-    wrapper.className = "community-member";
+  
+function createMemberElement(member) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "community-member";
 
-    const details = document.createElement("div");
+  const details = document.createElement("div");
 
-    const name = document.createElement("strong");
-    name.textContent = member.name || member.email;
+  const name = document.createElement("strong");
+  name.textContent = member.name || member.email;
 
-    const email = document.createElement("p");
-    email.textContent = member.email;
+  const email = document.createElement("p");
+  email.textContent = member.email;
 
-    const role = document.createElement("small");
-    role.textContent = `Role: ${member.role}`;
+  const role = document.createElement("small");
+  role.textContent = `Role: ${member.role}`;
 
-    details.append(name, email, role);
+  details.append(name, email, role);
 
-    const permissions = document.createElement("small");
-    permissions.textContent =
-      `Permissions: ${(member.permissions || []).join(", ") || "None"}`;
+  const permissions = document.createElement("small");
+  permissions.textContent =
+    `Permissions: ${(member.permissions || []).join(", ") || "None"}`;
 
-    wrapper.append(details, permissions);
+  wrapper.append(details, permissions);
 
-    if (member.role !== "Owner") {
-      const removeButton = document.createElement("button");
-      removeButton.type = "button";
-      removeButton.textContent = "Remove";
+  if (member.role !== "Owner") {
+    // EDIT BUTTON
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = "Edit";
 
-      removeButton.addEventListener("click", async () => {
-        if (!confirm(`Remove ${member.email} from Community?`)) return;
+    editButton.addEventListener("click", () => {
+      editingMemberId = member._id;
 
-        try {
-          await communityRequest(`/members/${member._id}`, {
-            method: "DELETE"
-          });
+      editMemberEmail.textContent = member.email;
+      editMemberRole.value = member.role;
 
-          showToast("Member removed successfully");
-          await loadCommunityMembers();
-        } catch (error) {
-          showToast(error.message);
-        }
+      editPermissionInputs.forEach(input => {
+        input.checked = (member.permissions || []).includes(input.value);
       });
 
-      wrapper.appendChild(removeButton);
-    }
+      document.querySelectorAll(".community-step").forEach(step => {
+        step.hidden = true;
+      });
 
-    return wrapper;
+      editMemberPanel.hidden = false;
+    });
+
+    // REMOVE BUTTON
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "Remove";
+
+    removeButton.addEventListener("click", async () => {
+      if (!confirm(`Remove ${member.email} from Community?`)) return;
+
+      try {
+        await communityRequest(`/members/${member._id}`, {
+          method: "DELETE"
+        });
+
+        showToast("Member removed successfully");
+        await loadCommunityMembers();
+      } catch (error) {
+        showToast(error.message);
+      }
+    });
+
+    wrapper.append(editButton, removeButton);
   }
+
+  return wrapper;
+}
+
 
   async function loadCommunityMembers() {
     if (!usersList) return;
