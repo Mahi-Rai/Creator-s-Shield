@@ -824,6 +824,14 @@ async function sendAIMessage() {
   }
 }
 
+document.querySelectorAll(".ai-starter-question").forEach(button => {
+  button.addEventListener("click", () => {
+    if (!aiUserInput || !aiSendBtn || aiSendBtn.disabled) return;
+    aiUserInput.value = button.dataset.aiPrompt || button.textContent.trim();
+    sendAIMessage();
+  });
+});
+
 if (aiSendBtn && aiUserInput) {
   aiSendBtn.addEventListener("click", sendAIMessage);
 
