@@ -607,6 +607,7 @@ app.get("/api/analytics/unified", async (req, res) => {
       metaGet(`${account.id}/insights`, token, {
         metric: "reach,views,accounts_engaged,total_interactions",
         period: "day",
+        metric_type: "total_value",
         since: String(Math.floor(startDate.getTime() / 1000)),
         until: String(Math.floor(endDate.getTime() / 1000))
       })
