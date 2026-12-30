@@ -236,7 +236,7 @@ app.get("/api/youtube/analytics", async (req, res) => {
     });
 
     const channelResponse = await youtube.channels.list({
-      part: ["snippet", "statistics"],
+      part: ["snippet", "statistics", "contentDetails"],
       mine: true
     });
 
