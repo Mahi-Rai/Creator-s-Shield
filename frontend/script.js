@@ -224,7 +224,8 @@ async function loadUnifiedAnalytics(days = 30) {
     reach: instagram.totals?.reach ?? null,
     interactions: instagram.totals?.interactions ?? null,
     accountsEngaged: instagram.totals?.accountsEngaged ?? null,
-    daily: instagram.daily || []
+    daily: instagram.daily || [],
+    dailyNote: instagram.dailyNote || null
   } : null;
 
   return data;
@@ -1299,8 +1300,52 @@ if (themeSelect) {
     const audienceChart = document.getElementById("audienceGrowthChart");
 
     if (audienceChart) {
-      audienceChart.textContent =
-        "Historical follower growth data is not available from the current API response.";
+      const instagramHistory = platform === "instagram"
+        ? (instagramData()?.daily || [])
+        : [];
+      const hasHistory = instagramHistory.length > 0;
+
+      if (window.creatorShieldAudienceGrowthChart) {
+        window.creatorShieldAudienceGrowthChart.destroy();
+        window.creatorShieldAudienceGrowthChart = null;
+      }
+
+      if (hasHistory && typeof Chart !== "undefined") {
+        audienceChart.innerHTML = '<canvas id="audienceGrowthCanvas" aria-label="Instagram follower count by day"></canvas>';
+        const canvas = document.getElementById("audienceGrowthCanvas");
+        window.creatorShieldAudienceGrowthChart = new Chart(canvas, {
+          type: "line",
+          data: {
+            labels: instagramHistory.map(point => point.date),
+            datasets: [{
+              label: "Followers",
+              data: instagramHistory.map(point => point.followers),
+              borderColor: "#8b7cf6",
+              backgroundColor: "rgba(139, 124, 246, 0.16)",
+              borderWidth: 2,
+              pointRadius: 2,
+              pointHoverRadius: 5,
+              fill: true,
+              tension: 0.3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: "#dbeafe" } }
+            },
+            scales: {
+              x: { ticks: { color: "#9fb2c8" }, grid: { color: "rgba(159,178,200,0.08)" } },
+              y: { beginAtZero: false, ticks: { color: "#9fb2c8" }, grid: { color: "rgba(159,178,200,0.08)" } }
+            }
+          }
+        });
+      } else {
+        audienceChart.textContent = platform === "instagram"
+          ? (instagramData()?.dailyNote || "Daily follower history is not available from Meta for this account and period.")
+          : "Historical follower growth is not available for this platform.";
+      }
     }
 
     [
