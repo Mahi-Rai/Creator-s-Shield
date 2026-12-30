@@ -2350,3 +2350,11 @@ nav button:hover, nav button.active {
  .ai-quick-hint { display:none; }
  .ai-quick-start p { font-size:12px;line-height:1.45; }
 }
+
+
+/* Revert quick-start card to the original in-chat greeting bubble */
+.ai-quick-start { display:none !important; }
+.ai-messages .ai-message.bot:first-child {
+  margin-top:4px;
+  max-width:min(76%,650px);
+}
