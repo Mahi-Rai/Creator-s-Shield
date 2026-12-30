@@ -211,7 +211,8 @@ async function loadUnifiedAnalytics(days = 30) {
         item.subscribersGained,
         item.subscribersLost
       ])
-    }
+    },
+    demographics: youtube.demographics || null
   } : null;
 
   window.instagramAnalyticsData = instagram?.status === "connected" ? {
@@ -1371,7 +1372,9 @@ if (themeSelect) {
     Object.entries(demographicTargets).forEach(([key, elementId]) => {
       const element = document.getElementById(elementId);
       if (!element) return;
-      const demographic = platform === "instagram" ? instagramData()?.demographics?.[key] : null;
+      const demographic = platform === "instagram"
+        ? instagramData()?.demographics?.[key]
+        : platform === "youtube" ? youtubeData()?.demographics?.[key] : null;
       if (demographic?.available && Array.isArray(demographic.results) && demographic.results.length) {
         const maxValue = Math.max(...demographic.results.map(item => Number(item.value) || 0), 1);
         element.innerHTML = demographic.results.slice(0, 8).map(item => {
@@ -1380,12 +1383,15 @@ if (themeSelect) {
           })[char]);
           const value = Number(item.value);
           const width = Math.max(0, Math.min(100, value / maxValue * 100));
-          return `<div class="audience-demographic-row"><div class="audience-demographic-meta"><span>${label}</span><strong>${displayNumber(value)}</strong></div><div class="audience-demographic-track"><span style="width:${width}%"></span></div></div>`;
+          const suffix = demographic.unit === "percentage" ? "%" : "";
+          return `<div class="audience-demographic-row"><div class="audience-demographic-meta"><span>${label}</span><strong>${displayNumber(value)}${suffix}</strong></div><div class="audience-demographic-track"><span style="width:${width}%"></span></div></div>`;
         }).join("");
       } else {
-        element.textContent = platform !== "instagram"
-          ? "Select Instagram to view follower demographics."
-          : (demographic?.note || "Meta has not provided this audience breakdown. Check account eligibility and Instagram insights permissions.");
+        element.textContent = demographic?.note || (platform === "youtube"
+          ? "YouTube has not provided this audience breakdown for the selected period."
+          : platform === "instagram"
+            ? "Meta has not provided this audience breakdown. Check account eligibility and Instagram insights permissions."
+            : "Select YouTube or Instagram to view audience demographics.");
       }
     });
 
