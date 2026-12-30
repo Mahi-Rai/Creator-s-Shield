@@ -779,8 +779,8 @@ app.get("/api/analytics/unified", async (req, res) => {
     const token = instagramConnection.token;
     const account = instagramConnection.account;
     const demographicBreakdowns = ["age", "gender", "country", "city"];
-    const [profile, insights, followerHistoryResult, ...demographicResults] = await Promise.all([
-      metaGet(account.id, token, { fields: "id,username,followers_count" }),
+    const [profile, insights, followerHistoryResult, performanceHistoryResult, ...demographicResults] = await Promise.all([
+      metaGet(account.id, token, { fields: "id,username,followers_count,media_count" }),
       metaGet(`${account.id}/insights`, token, {
         metric: "reach,views,accounts_engaged,total_interactions",
         period: "day",
@@ -790,6 +790,13 @@ app.get("/api/analytics/unified", async (req, res) => {
       }),
       metaGet(`${account.id}/insights`, token, {
         metric: "active_follower_count",
+        period: "day",
+        metric_type: "time_series",
+        since: String(Math.floor(startDate.getTime() / 1000)),
+        until: String(Math.floor(endDate.getTime() / 1000))
+      }).catch(error => ({ __historyError: error.message })),
+      metaGet(`${account.id}/insights`, token, {
+        metric: "views",
         period: "day",
         metric_type: "time_series",
         since: String(Math.floor(startDate.getTime() / 1000)),
@@ -823,6 +830,15 @@ app.get("/api/analytics/unified", async (req, res) => {
       .map(point => ({
         date: point.end_time.slice(0, 10),
         followers: Number(point.value)
+      }));
+
+    const viewsHistoryMetric = (performanceHistoryResult.data || [])
+      .find(metric => metric.name === "views");
+    const performanceDaily = (viewsHistoryMetric?.values || [])
+      .filter(point => point?.end_time && Number.isFinite(Number(point.value)))
+      .map(point => ({
+        date: point.end_time.slice(0, 10),
+        views: Number(point.value)
       }));
 
     const demographics = {};
@@ -869,6 +885,10 @@ app.get("/api/analytics/unified", async (req, res) => {
       dailyNote: followerGrowth.length
         ? null
         : (followerHistoryResult.__historyError || "Meta did not return daily follower history for this account and period."),
+      performanceDaily,
+      performanceDailyNote: performanceDaily.length
+        ? null
+        : (performanceHistoryResult.__historyError || "Meta did not return daily views for this account and period."),
       demographics: {
         timeframe: "this_month",
         note: "Follower demographics are based on Meta's this_month reporting window and may not sum to the current follower count.",
