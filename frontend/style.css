@@ -2288,3 +2288,35 @@ nav button:hover, nav button.active {
   .ai-prompt-card { min-height: 43px; }
   .ai-messages { height: 52vh; min-height: 320px; }
 }
+
+
+/* Creator AI refinement: remove oversized hero, move live pulse to header pill */
+.ai-header { align-items:center; margin-bottom:22px; }
+.ai-header .ai-eyebrow { margin-bottom:8px; }
+.ai-live-dot { display:none; }
+.ai-powered-pill {
+  margin-left:auto;
+  padding:11px 16px;
+  border-color:rgba(112,206,218,.25);
+  background:linear-gradient(120deg,rgba(38,53,91,.76),rgba(23,55,72,.7));
+  box-shadow:0 0 22px rgba(76,173,193,.08),inset 0 1px 0 rgba(255,255,255,.09);
+}
+.ai-powered-pill i {
+  width:8px;height:8px;
+  animation:aiHeaderLive 1.8s ease-in-out infinite;
+}
+@keyframes aiHeaderLive {
+  0%,100% { opacity:.65; box-shadow:0 0 0 0 rgba(99,217,208,.35),0 0 8px #63d9d0; }
+  50% { opacity:1; box-shadow:0 0 0 6px rgba(99,217,208,0),0 0 15px #63d9d0; }
+}
+.ai-prompt-section { margin:0 0 14px; }
+.ai-chat-container { margin-top:0; }
+.ai-messages {
+  height:clamp(500px,64vh,760px);
+  min-height:440px;
+}
+@media(max-width:760px) {
+  .ai-header { align-items:flex-start; }
+  .ai-powered-pill { padding:8px 10px; font-size:9px; }
+  .ai-messages { height:58vh; min-height:360px; }
+}
