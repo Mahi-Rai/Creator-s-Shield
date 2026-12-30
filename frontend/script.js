@@ -1135,18 +1135,82 @@ if (themeSelect) {
     setText("#audienceCountLabel", audienceLabel);
 
     ["views", "engagement", "followers", "likes", "comments", "shares"].forEach(metric => {
-      setText(`[data-metric="${metric}"]`, displayNumber(metricFor(platform, metric)));
+      const value = metricFor(platform, metric);
+      const isCrossPlatformMetric = platform === "all" &&
+        ["views", "engagement", "followers"].includes(metric);
+
+      setText(
+        `[data-metric="${metric}"]`,
+        isCrossPlatformMetric
+          ? "Compare below"
+          : displayNumber(value)
+      );
 
       const change = analyticsPage.querySelector(`[data-change="${metric}"]`);
       if (change) {
-        change.textContent = metricFor(platform, metric) === null
-          ? "Not available from connected API"
-          : "Connected platform data";
+        change.textContent = isCrossPlatformMetric
+          ? "YouTube and Instagram shown separately"
+          : value === null
+            ? "Not available from connected API"
+            : "Connected platform data";
       }
     });
 
     ["likes", "comments", "shares"].forEach(metric => {
       setText(`[data-breakdown="${metric}"]`, "Not available");
+    });
+  }
+
+  function renderCrossPlatformComparison() {
+    const body = document.getElementById("crossPlatformComparisonTable");
+    if (!body) return;
+
+    const youtube = window.unifiedAnalyticsData?.platforms?.youtube;
+    const instagram = window.unifiedAnalyticsData?.platforms?.instagram;
+    const value = (platform, field) => {
+      if (platform?.status !== "connected") return "Not connected";
+      const result = field(platform);
+      return result === null || result === undefined
+        ? "Not available"
+        : displayNumber(result);
+    };
+
+    const rows = [
+      {
+        metric: "Views · selected period",
+        youtube: value(youtube, item => numberOrNull(item.totals?.views)),
+        instagram: value(instagram, item => numberOrNull(item.totals?.views)),
+        note: "Platform view definitions may differ."
+      },
+      {
+        metric: "Current audience",
+        youtube: value(youtube, item => numberOrNull(item.currentAudience?.value)),
+        instagram: value(instagram, item => numberOrNull(item.currentAudience?.value)),
+        note: "YouTube subscribers vs Instagram followers; not period growth."
+      },
+      {
+        metric: "Interactions · selected period",
+        youtube: value(youtube, () => null),
+        instagram: value(instagram, item => numberOrNull(item.totals?.interactions)),
+        note: "Instagram total interactions are available; YouTube interactions are not returned by the current API."
+      },
+      {
+        metric: "Reach · selected period",
+        youtube: value(youtube, () => null),
+        instagram: value(instagram, item => numberOrNull(item.totals?.reach)),
+        note: "Reach is not currently returned by the YouTube API integration."
+      }
+    ];
+
+    body.innerHTML = "";
+    rows.forEach(row => {
+      const tr = document.createElement("tr");
+      [row.metric, row.youtube, row.instagram, row.note].forEach(text => {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
     });
   }
 
@@ -1481,6 +1545,7 @@ if (themeSelect) {
 
   function renderAll() {
     renderMetricCards();
+    renderCrossPlatformComparison();
     renderPlatformStatus();
     renderPerformanceChart();
     renderContentView();
