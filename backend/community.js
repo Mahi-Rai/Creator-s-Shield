@@ -1,7 +1,6 @@
 
 const express = require("express");
 const mongoose = require("mongoose");
-const nodemailer = require("nodemailer");
 const crypto = require("crypto");
 
 const router = express.Router();
@@ -21,7 +20,13 @@ const ALLOWED_PERMISSIONS = [
 
 const memberSchema = new mongoose.Schema(
   {
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true
+    },
     name: { type: String, default: "" },
     role: {
       type: String,
@@ -55,14 +60,6 @@ const Invitation =
   mongoose.models.CommunityInvitation ||
   mongoose.model("CommunityInvitation", invitationSchema);
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD
-  }
-});
-
 function requireLogin(req, res, next) {
   if (!req.isAuthenticated || !req.isAuthenticated()) {
     return res.status(401).json({
@@ -78,7 +75,6 @@ async function getCurrentMember(req) {
 
   if (!email) return null;
 
-  // Only the configured Google account can become Owner.
   if (OWNER_EMAIL && email === OWNER_EMAIL) {
     return Member.findOneAndUpdate(
       { email: OWNER_EMAIL },
@@ -123,6 +119,41 @@ function validEmail(email) {
     typeof email === "string" &&
     /^[^\s@]+@gmail\.com$/i.test(email.trim())
   );
+}
+
+// Send OTP through Resend HTTPS API
+async function sendOtpEmail(email, otp) {
+  if (!process.env.RESEND_API_KEY) {
+    throw new Error("Resend API key is not configured.");
+  }
+
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: "Creator's Shield <onboarding@resend.dev>",
+      to: [email],
+      subject: "Your Creator's Shield verification code",
+      text:
+        `Your verification code is ${otp}.\n\n` +
+        "It expires in 10 minutes. Do not share this code with anyone."
+    }),
+    signal: AbortSignal.timeout(15000)
+  });
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    console.error("Resend API error:", response.status, result);
+    throw new Error(
+      result.message || `Resend request failed (${response.status}).`
+    );
+  }
+
+  return result;
 }
 
 // Get community members
@@ -176,22 +207,9 @@ router.post("/send-otp", requireLogin, requireManager, async (req, res) => {
       });
     }
 
-    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-      return res.status(503).json({
-        error: "Email service is not configured."
-      });
-    }
-
     const otp = String(crypto.randomInt(100000, 1000000));
 
-    await transporter.sendMail({
-      from: `"Creator's Shield" <${process.env.GMAIL_USER}>`,
-      to: email,
-      subject: "Your Creator's Shield verification code",
-      text:
-        `Your verification code is ${otp}.\n\n` +
-        "It expires in 10 minutes. Do not share this code with anyone."
-    });
+    await sendOtpEmail(email, otp);
 
     await Invitation.findOneAndUpdate(
       { email },
@@ -403,7 +421,9 @@ router.patch("/members/:id", requireLogin, requireManager, async (req, res) => {
         !Array.isArray(permissions) ||
         permissions.some(permission => !ALLOWED_PERMISSIONS.includes(permission))
       ) {
-        return res.status(400).json({ error: "Invalid permissions." });
+        return res.status(400).json({
+          error: "Invalid permissions."
+        });
       }
 
       member.permissions = permissions;
