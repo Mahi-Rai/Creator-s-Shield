@@ -579,10 +579,83 @@ app.get("/api/analytics/unified", async (req, res) => {
       sort: "day"
     });
 
+    const [demographicReport, countryReport, cityReport] = await Promise.all([
+      analytics.reports.query({
+        ids: "channel==MINE",
+        startDate: period.startDate,
+        endDate: period.endDate,
+        dimensions: "ageGroup,gender",
+        metrics: "viewerPercentage",
+        sort: "ageGroup,gender"
+      }).catch(error => ({ __error: error.message })),
+      analytics.reports.query({
+        ids: "channel==MINE",
+        startDate: period.startDate,
+        endDate: period.endDate,
+        dimensions: "country",
+        metrics: "views",
+        sort: "-views",
+        maxResults: 10
+      }).catch(error => ({ __error: error.message })),
+      analytics.reports.query({
+        ids: "channel==MINE",
+        startDate: period.startDate,
+        endDate: period.endDate,
+        dimensions: "city",
+        metrics: "views",
+        sort: "-views",
+        maxResults: 10
+      }).catch(error => ({ __error: error.message }))
+    ]);
+
+    const aggregateDimension = (rows, index) => {
+      const totals = new Map();
+      (rows || []).forEach(row => {
+        const label = String(row[index] ?? "Unknown");
+        const value = Number(row[2] ?? 0);
+        if (label !== "Unknown" && Number.isFinite(value)) {
+          totals.set(label, (totals.get(label) || 0) + value);
+        }
+      });
+      return [...totals.entries()]
+        .map(([label, value]) => ({ label, value: Number(value.toFixed(2)) }))
+        .sort((a, b) => b.value - a.value);
+    };
+
+    const ageGenderRows = demographicReport.rows || [];
+    const youtubeDemographics = {
+      timeframe: "selected_period",
+      age: {
+        available: ageGenderRows.length > 0,
+        unit: "percentage",
+        results: aggregateDimension(ageGenderRows, 0),
+        note: demographicReport.__error || (ageGenderRows.length ? null : "YouTube has not returned enough eligible viewer data for age demographics in this period.")
+      },
+      gender: {
+        available: ageGenderRows.length > 0,
+        unit: "percentage",
+        results: aggregateDimension(ageGenderRows, 1),
+        note: demographicReport.__error || (ageGenderRows.length ? null : "YouTube has not returned enough eligible viewer data for gender demographics in this period.")
+      },
+      country: {
+        available: Boolean(countryReport.rows?.length),
+        unit: "views",
+        results: (countryReport.rows || []).map(row => ({ label: String(row[0]), value: Number(row[1] || 0) })),
+        note: countryReport.__error || (countryReport.rows?.length ? null : "YouTube has not returned geographic viewer data for this period.")
+      },
+      city: {
+        available: Boolean(cityReport.rows?.length),
+        unit: "views",
+        results: (cityReport.rows || []).map(row => ({ label: String(row[0]), value: Number(row[1] || 0) })),
+        note: cityReport.__error || (cityReport.rows?.length ? null : "YouTube has not returned city-level viewer data for this period.")
+      }
+    };
+
     const rows = report.data.rows || [];
     result.platforms.youtube = {
       status: "connected",
       period,
+      demographics: youtubeDemographics,
       currentAudience: {
         value: Number(channel.statistics.subscriberCount || 0),
         label: "subscribers",
