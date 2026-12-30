@@ -779,28 +779,31 @@ app.get("/api/analytics/unified", async (req, res) => {
     const token = instagramConnection.token;
     const account = instagramConnection.account;
     const demographicBreakdowns = ["age", "gender", "country", "city"];
+    const insightsSince = String(Math.floor(startDate.getTime() / 1000));
+    // Meta's until parameter is exclusive; advance one day to include period.endDate.
+    const insightsUntil = String(Math.floor((endDate.getTime() + 86400000) / 1000));
     const [profile, insights, followerHistoryResult, performanceHistoryResult, ...demographicResults] = await Promise.all([
       metaGet(account.id, token, { fields: "id,username,followers_count,media_count" }),
       metaGet(`${account.id}/insights`, token, {
         metric: "reach,views,accounts_engaged,total_interactions",
         period: "day",
         metric_type: "total_value",
-        since: String(Math.floor(startDate.getTime() / 1000)),
-        until: String(Math.floor(endDate.getTime() / 1000))
+        since: insightsSince,
+        until: insightsUntil
       }),
       metaGet(`${account.id}/insights`, token, {
         metric: "active_follower_count",
         period: "day",
         metric_type: "time_series",
-        since: String(Math.floor(startDate.getTime() / 1000)),
-        until: String(Math.floor(endDate.getTime() / 1000))
+        since: insightsSince,
+        until: insightsUntil
       }).catch(error => ({ __historyError: error.message })),
       metaGet(`${account.id}/insights`, token, {
         metric: "views",
         period: "day",
         metric_type: "time_series",
-        since: String(Math.floor(startDate.getTime() / 1000)),
-        until: String(Math.floor(endDate.getTime() / 1000))
+        since: insightsSince,
+        until: insightsUntil
       }).catch(error => ({ __historyError: error.message })),
       ...demographicBreakdowns.map(async breakdown => {
         try {
