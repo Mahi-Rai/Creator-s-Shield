@@ -1088,13 +1088,8 @@ if (themeSelect) {
 
     if (platform === "facebook" || platform === "x") return null;
 
-    const values = [
-      metricFor("youtube", metric),
-      metricFor("instagram", metric)
-    ].filter(value => value !== null);
-
-    if (!values.length) return null;
-    return values.reduce((total, value) => total + value, 0);
+    // Platform metrics have different definitions and must not be added together.
+    return null;
   }
 
   function renderMetricCards() {
@@ -1368,7 +1363,14 @@ if (themeSelect) {
   });
 
   platformFilter?.addEventListener("change", renderAll);
-  dateFilter?.addEventListener("change", renderAll);
+  dateFilter?.addEventListener("change", async () => {
+    try {
+      await loadUnifiedAnalytics(selectedDays());
+    } catch (error) {
+      console.error("Could not refresh analytics period:", error);
+      showToast("Could not update analytics period");
+    }
+  });
 
   window.addEventListener("creator-shield:data-updated", renderAll);
 
