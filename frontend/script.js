@@ -1,3 +1,4 @@
+// Cache the toast notification element and keep shared dashboard state/API configuration.
 const toast = document.getElementById("toast");
 
 let timer;
@@ -5,6 +6,7 @@ let dashboardData = null;
 
 const API_BASE_URL = "https://creators-shield-backend.onrender.com";
 
+// Display a short status message to the user, then automatically hide it after a few seconds.
 function showToast(message) {
   if (!toast) return;
   toast.textContent = message;
@@ -17,6 +19,7 @@ function showToast(message) {
   }, 2500);
 }
 
+// Dashboard section references used to show or hide the dashboard when navigation changes.
 // DASHBOARD SECTIONS
 const dashboardSections = [
   document.querySelector(".heading"),
@@ -26,6 +29,7 @@ const dashboardSections = [
   document.querySelector("footer")
 ];
 
+// Main page navigation: switch between Dashboard, Analytics, Community, Settings, and Creator's AI.
 // PAGE NAVIGATION
 function openPage(page) {
   document.querySelectorAll("nav button").forEach(button => {
@@ -106,6 +110,7 @@ function openPage(page) {
   }
 }
 
+// Switch between the panels inside Settings and keep the selected tab visually active.
 // SETTINGS TAB SWITCHING
 document.querySelectorAll(".settings-tab").forEach(button => {
   button.addEventListener("click", () => {
@@ -125,6 +130,7 @@ document.querySelectorAll(".settings-tab").forEach(button => {
   });
 });
 
+// Attach click handlers to sidebar buttons and open the page named by each button's data-page value.
 // NAVIGATION BUTTONS
 document.querySelectorAll("[data-page]").forEach(button => {
   button.addEventListener("click", () => {
@@ -147,6 +153,7 @@ document.querySelectorAll("[data-page]").forEach(button => {
   });
 });
 
+// Filter the visible platform cards as the user types in the search field.
 // SEARCH
 const searchInput = document.getElementById("search");
 
@@ -161,6 +168,7 @@ if (searchInput) {
   });
 }
 
+// Show the selected dashboard date range in a toast notification.
 // DATE FILTER
 const periodSelect = document.getElementById("period");
 
@@ -172,6 +180,7 @@ if (periodSelect) {
   });
 }
 
+// Handle the notification button click and show the current notification status message.
 // NOTIFICATIONS
 const notifyButton = document.getElementById("notify");
 
@@ -181,6 +190,8 @@ if (notifyButton) {
   });
 }
 
+// BACKEND CONNECTION: fetch the combined analytics response from the deployed backend,
+// then map the platform data into frontend objects used by the dashboard and analytics views.
 // BACKEND CONNECTION
 async function loadUnifiedAnalytics(days = 30) {
   const response = await fetch(
@@ -244,6 +255,8 @@ async function loadUnifiedAnalytics(days = 30) {
   return data;
 }
 
+// Load dashboard analytics, update platform summary cards, and draw the dashboard performance chart.
+// If the API request fails, show unavailable states rather than displaying stale data.
 async function loadDashboard() {
   const formatCount = value =>
     new Intl.NumberFormat("en", {
@@ -348,9 +361,11 @@ async function loadDashboard() {
   }
 }
 
+// Trigger the initial dashboard data request when this JavaScript file is loaded.
 // Load dashboard data
 loadDashboard();
 
+// COMMUNITY PAGE FUNCTIONS: show or hide the Community page through the main navigation.
 // COMMUNITY PAGE FUNCTIONS
 function showCommunityPage() {
   openPage("Community");
@@ -362,6 +377,8 @@ function hideCommunityPage() {
 }
 
 
+// COMMUNITY FUNCTIONALITY: connect the Community interface to the protected backend routes.
+// This section manages member listing, invitations, OTP verification, roles, and permissions.
 // COMMUNITY FUNCTIONALITY
 const communityPage = document.getElementById("communityPage");
 
@@ -400,7 +417,9 @@ let editingMemberId = null;
     });
   }
 
-  async function communityRequest(path, options = {}) {
+  // Send an authenticated request to the Community API, parse its JSON response,
+// and convert unsuccessful HTTP responses into readable errors for the interface.
+async function communityRequest(path, options = {}) {
     const response = await fetch(`${communityApi}${path}`, {
       credentials: "include",
       ...options,
@@ -420,6 +439,8 @@ let editingMemberId = null;
   }
 
   
+// Build one Community member row using DOM elements and the member data returned by the backend.
+// Non-owner members receive Edit and Remove controls.
 function createMemberElement(member) {
   const wrapper = document.createElement("div");
   wrapper.className = "community-member";
@@ -527,7 +548,8 @@ saveEditMember.addEventListener("click", async () => {
   }
 });
 
-  async function loadCommunityMembers() {
+  // Retrieve the current member list from the backend and redraw the Community member list.
+async function loadCommunityMembers() {
     if (!usersList) return;
 
     usersList.textContent = "Loading members...";
@@ -737,6 +759,8 @@ saveEditMember.addEventListener("click", async () => {
   loadCommunityMembers();
 }
 
+// CREATOR'S AI: handle the chat interface, display user/assistant messages, and send prompts
+// to the authenticated backend endpoint that connects to Dify.
 // CREATOR'S AI
 let aiConversationId = null;
 
@@ -745,6 +769,8 @@ const aiUserInput = document.getElementById("aiUserInput");
 const aiMessages = document.getElementById("aiMessages");
 const aiStatus = document.getElementById("aiStatus");
 
+// Add a chat message to the conversation and style it according to whether it came from
+// the user or the AI assistant.
 function addAIMessage(message, sender) {
   if (!aiMessages) return;
 
@@ -755,6 +781,8 @@ function addAIMessage(message, sender) {
   aiMessages.scrollTop = aiMessages.scrollHeight;
 }
 
+// Validate and send the user's chat prompt, show the waiting state, then display the AI response.
+// Conversation IDs are retained so follow-up messages can continue the same chat.
 async function sendAIMessage() {
   const query = aiUserInput?.value.trim();
 
@@ -843,6 +871,8 @@ if (aiSendBtn && aiUserInput) {
   });
 }
 
+// ACCOUNT AND GOOGLE AUTHENTICATION: check the current session and update the account menu,
+// allow users to sign in/out, and display the authenticated profile information.
 // CREATOR'S SHIELD ACCOUNT MENU
 const accountBtn = document.getElementById("accountBtn");
 const accountMenu = document.getElementById("accountMenu");
@@ -851,6 +881,7 @@ const accountEmail = document.getElementById("accountEmail");
 const accountLoginBtn = document.getElementById("accountLoginBtn");
 const accountLogoutBtn = document.getElementById("accountLogoutBtn");
 
+// Ask the backend whether the browser has a valid Google login session.
 async function checkAuthStatus() {
   try {
     const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
@@ -876,6 +907,7 @@ async function checkAuthStatus() {
   }
 }
 
+// Update the account menu to show the signed-in user's name/email and logout option.
 function showLoggedInState(user) {
   if (accountBtn) {
     accountBtn.textContent = (user.name || "Account").trim().charAt(0).toUpperCase();
@@ -902,6 +934,7 @@ function showLoggedInState(user) {
   }
 }
 
+// Reset the account menu to its logged-out appearance and show the Google login option.
 function showLoggedOutState() {
   if (accountBtn) {
     accountBtn.textContent = "Login";
@@ -985,6 +1018,7 @@ document.addEventListener("click", event => {
 });
 
 
+// Refresh the Instagram connection status from the backend and update the Settings interface.
 async function refreshInstagramConnectionStatus() {
   const status = document.getElementById("instagramConnectionStatus");
   const button = document.getElementById("instagramConnectBtn");
@@ -1009,10 +1043,12 @@ if (instagramConnectBtn) {
   });
 }
 
+// Check the Google login session and Instagram connection when the page first loads.
 // Check login status when the page loads
 checkAuthStatus();
 refreshInstagramConnectionStatus();
 
+// THEME SETTINGS: read and apply the user's selected appearance across the interface.
 // CREATOR'S SHIELD THEME SETTINGS
 const themeSelect = document.getElementById("themeSelect");
 
@@ -1075,7 +1111,8 @@ if (themeSelect) {
     ]
   };
 
-  function selectedPlatform() {
+  // ANALYTICS HELPERS: read selected filters, format values, and access cached platform data.
+function selectedPlatform() {
     return platformFilter?.value || "all";
   }
 
@@ -1132,7 +1169,9 @@ if (themeSelect) {
     return numberOrNull(instagramData()?.interactions);
   }
 
-  function metricFor(platform, metric) {
+  // Return the requested metric for the selected platform. Platform-specific values are kept
+// separate because views, reach, and engagement can have different definitions across services.
+function metricFor(platform, metric) {
     if (platform === "youtube") {
       const totals = youtubeData()?.totals || {};
       if (metric === "views") return youtubeViews();
@@ -1170,7 +1209,8 @@ if (themeSelect) {
     return null;
   }
 
-  function renderMetricCards() {
+  // Render the analytics overview cards using the selected platform and reporting period.
+function renderMetricCards() {
     const platform = selectedPlatform();
     const audienceLabel = platform === "youtube"
       ? "Total Subscribers"
@@ -1263,7 +1303,8 @@ if (themeSelect) {
     }
   }
 
-  function renderCrossPlatformComparison() {
+  // Build the comparison table with side-by-side platform values and explanations of each metric.
+function renderCrossPlatformComparison() {
     const panel = document.getElementById("crossPlatformComparison");
     if (panel) panel.hidden = selectedPlatform() !== "all";
     const body = document.getElementById("crossPlatformComparisonTable");
@@ -1324,7 +1365,8 @@ if (themeSelect) {
     });
   }
 
-  function renderPlatformStatus() {
+  // Show whether each platform is connected and whether its analytics data is available.
+function renderPlatformStatus() {
     const statuses = {
       youtube: youtubeData() ? "Connected" : "Unavailable",
       instagram: instagramData() ? "Connected" : "Unavailable",
@@ -1346,7 +1388,8 @@ if (themeSelect) {
     });
   }
 
-  function filteredYouTubeRows() {
+  // Return YouTube daily analytics rows filtered and ordered for the currently selected date range.
+function filteredYouTubeRows() {
     const rows = [...(youtubeData()?.analytics?.rows || [])]
       .filter(row => Array.isArray(row) && row.length >= 2)
       .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
@@ -1372,7 +1415,9 @@ if (themeSelect) {
     });
   }
 
-  function renderPerformanceChart() {
+  // Draw the performance trend chart for the selected platform(s), including a clear zero line
+// when a connected YouTube channel has no recorded activity in the selected period.
+function renderPerformanceChart() {
     const container = document.getElementById("analyticsPerformanceChart");
     if (!container) return;
 
@@ -1575,11 +1620,14 @@ if (themeSelect) {
     });
   }
 
-  function renderTopContentUnavailable() {
+  // Placeholder for the top-content area; content ranking is currently rendered in the Content tab.
+function renderTopContentUnavailable() {
     // Content ranking is rendered in the Content tab below.
   }
 
-  function renderContentView() {
+  // Render the Content tab: combine available platform media, calculate summary figures,
+// and populate the content ranking table with links and available engagement values.
+function renderContentView() {
     const platform = selectedPlatform();
     const youtubeItems = (youtubeData()?.content || []).map(item => ({
       title: item.title || "YouTube video", platform: "YouTube", link: item.url || null,
@@ -1640,7 +1688,9 @@ if (themeSelect) {
         ? "Average likes + comments + shares across returned YouTube videos."
         : "Not combined because platform interaction definitions differ.";
   }
-  function renderAudienceView() {
+  // Render the Audience tab with current audience totals, available follower history,
+// and demographic breakdowns returned by the connected platform APIs.
+function renderAudienceView() {
     const platform = selectedPlatform();
     setText(
       "#audienceCountLabel",
@@ -1777,7 +1827,8 @@ if (themeSelect) {
     });
   }
 
-  function renderAll() {
+  // Refresh all analytics panels together whenever data or a filter changes.
+function renderAll() {
     renderMetricCards();
     renderCrossPlatformComparison();
     renderPlatformStatus();
@@ -1786,7 +1837,8 @@ if (themeSelect) {
     renderAudienceView();
   }
 
-  function switchTab(tabName) {
+  // Show the requested Analytics tab, update the active tab styling, and change its heading text.
+function switchTab(tabName) {
     if (!Object.prototype.hasOwnProperty.call(views, tabName)) return;
 
     Object.entries(views).forEach(([name, view]) => {
