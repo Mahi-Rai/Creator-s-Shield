@@ -233,6 +233,8 @@ async function loadUnifiedAnalytics(days = 30) {
     accountsEngaged: instagram.totals?.accountsEngaged ?? null,
     daily: instagram.daily || [],
     dailyNote: instagram.dailyNote || null,
+    performanceDaily: instagram.performanceDaily || [],
+    performanceDailyNote: instagram.performanceDailyNote || null,
     demographics: instagram.demographics || null
   } : null;
 
@@ -1128,9 +1130,16 @@ if (themeSelect) {
     if (platform === "instagram") {
       if (metric === "views") return instagramViews();
       if (metric === "followers") return instagramFollowers();
-      if (metric === "reach") return instagramReach();
+      if (metric === "reach" || metric === "likes") return instagramReach();
       if (metric === "engagement" || metric === "interactions") return instagramInteractions();
-      if (metric === "accountsEngaged") return numberOrNull(instagramData()?.accountsEngaged);
+      if (metric === "accountsEngaged" || metric === "comments") return numberOrNull(instagramData()?.accountsEngaged);
+      if (metric === "shares") {
+        const reach = instagramReach();
+        const interactions = instagramInteractions();
+        return reach !== null && reach > 0 && interactions !== null
+          ? Number((interactions / reach * 100).toFixed(2))
+          : null;
+      }
       return null;
     }
 
@@ -1149,6 +1158,14 @@ if (themeSelect) {
         : "Subscribers / Followers";
     setText("#audienceCountLabel", audienceLabel);
 
+    const overviewLabels = platform === "instagram"
+      ? { likes: "Reach", comments: "Accounts Engaged", shares: "Engagement Rate" }
+      : { likes: "Likes", comments: "Comments", shares: "Shares" };
+    Object.entries(overviewLabels).forEach(([metric, label]) => {
+      const span = analyticsPage.querySelector(`[data-metric="${metric}"]`)?.closest(".analytics-card")?.querySelector("span");
+      if (span) span.textContent = label;
+    });
+
     ["views", "engagement", "followers", "likes", "comments", "shares"].forEach(metric => {
       const value = metricFor(platform, metric);
       const isCrossPlatformMetric = platform === "all" &&
@@ -1163,11 +1180,19 @@ if (themeSelect) {
 
       const change = analyticsPage.querySelector(`[data-change="${metric}"]`);
       if (change) {
-        change.textContent = isCrossPlatformMetric
-          ? "YouTube and Instagram shown separately"
-          : value === null
+        if (isCrossPlatformMetric) {
+          change.textContent = "YouTube and Instagram shown separately";
+        } else if (platform === "instagram" && metric === "likes") {
+          change.textContent = "Accounts reached in selected period";
+        } else if (platform === "instagram" && metric === "comments") {
+          change.textContent = "Unique accounts engaged in selected period";
+        } else if (platform === "instagram" && metric === "shares") {
+          change.textContent = "Interactions ÷ reach · calculated rate";
+        } else {
+          change.textContent = value === null
             ? "Not available from connected API"
             : "Connected platform data";
+        }
       }
     });
 
@@ -1316,8 +1341,42 @@ if (themeSelect) {
     const platform = selectedPlatform();
 
     if (platform === "instagram") {
-      container.textContent =
-        "Historical Instagram performance data is not available from the current API response.";
+      const history = instagramData()?.performanceDaily || [];
+      if (!history.length) {
+        container.textContent = instagramData()?.performanceDailyNote ||
+          "Daily Instagram views are not available for this period.";
+        return;
+      }
+      if (typeof Chart === "undefined") {
+        container.textContent = "Chart library is not available.";
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.id = "analyticsPerformanceCanvas";
+      container.appendChild(canvas);
+      window.creatorShieldPerformanceChart = new Chart(canvas, {
+        type: "line",
+        data: {
+          labels: history.map(point => new Date(`${point.date}T00:00:00`).toLocaleDateString("en-IN", {
+            day: "numeric", month: "short"
+          })),
+          datasets: [{
+            label: "Instagram views",
+            data: history.map(point => Number(point.views || 0)),
+            borderColor: "#8b7cf6",
+            backgroundColor: "rgba(139, 124, 246, 0.16)",
+            borderWidth: 3,
+            fill: true,
+            tension: 0.3,
+            pointRadius: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
       return;
     }
 
