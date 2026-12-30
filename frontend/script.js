@@ -5,6 +5,61 @@ let timer;
 let dashboardData = null;
 
 const API_BASE_URL = "https://creators-shield-backend.onrender.com";
+ 
+// Store and render only events confirmed by this dashboard during the current browser's use.
+const RECENT_ACTIVITY_KEY = "creatorShieldRecentActivity";
+function readRecentActivity() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECENT_ACTIVITY_KEY) || "[]");
+    return Array.isArray(saved) ? saved.slice(0, 8) : [];
+  } catch {
+    return [];
+  }
+}
+
+function addRecentActivity(title, detail) {
+  const entries = readRecentActivity();
+  entries.unshift({ title, detail, timestamp: new Date().toISOString() });
+  try {
+    localStorage.setItem(RECENT_ACTIVITY_KEY, JSON.stringify(entries.slice(0, 8)));
+  } catch (error) {
+    console.warn("Could not save recent activity in this browser:", error);
+  }
+  renderRecentActivity();
+}
+
+function renderRecentActivity() {
+  const list = document.getElementById("recentActivityList");
+  if (!list) return;
+  const entries = readRecentActivity();
+  list.replaceChildren();
+
+  if (!entries.length) {
+    const empty = document.createElement("p");
+    empty.className = "activity-empty";
+    empty.textContent = "No activity recorded yet. Activity will appear after a successful dashboard sync.";
+    list.appendChild(empty);
+    return;
+  }
+
+  entries.forEach(entry => {
+    const item = document.createElement("div");
+    item.className = "activity-item";
+    const title = document.createElement("p");
+    title.textContent = entry.title;
+    const detail = document.createElement("small");
+    const date = new Date(entry.timestamp);
+    const time = Number.isNaN(date.getTime())
+      ? "Time unavailable"
+      : date.toLocaleString();
+    detail.textContent = entry.detail + " · " + time;
+    item.append(title, detail);
+    list.appendChild(item);
+  });
+}
+
+renderRecentActivity();
+
 
 // Display a short status message to the user, then automatically hide it after a few seconds.
 function showToast(message) {
@@ -279,6 +334,17 @@ async function loadDashboard() {
     const youtube = data.platforms?.youtube;
     const instagram = data.platforms?.instagram;
 
+    const connectedNames = [
+      youtube?.status === "connected" ? "YouTube" : null,
+      instagram?.status === "connected" ? "Instagram" : null
+    ].filter(Boolean);
+    addRecentActivity(
+      "Analytics synced",
+      connectedNames.length
+        ? "Updated data from " + connectedNames.join(" and ")
+        : "Dashboard sync completed; no social platforms are connected"
+    );
+
     const youtubeCard = document.querySelector('.card[data-platform="youtube"]');
     if (youtube?.status === "connected") {
       setCardState(
@@ -399,6 +465,7 @@ async function loadDashboard() {
     window.dispatchEvent(new Event("creator-shield:data-updated"));
   } catch (error) {
     console.error("Unified dashboard analytics error:", error);
+    addRecentActivity("Analytics sync failed", error.message || "Could not retrieve dashboard data");
     setCardState(document.querySelector('.card[data-platform="youtube"]'), "--", "Analytics unavailable", "Check login and try again");
     setCardState(document.querySelector('.card[data-platform="instagram"]'), "--", "Analytics unavailable", "Check account connection");
     window.unifiedAnalyticsData = null;
