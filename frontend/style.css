@@ -2320,3 +2320,33 @@ nav button:hover, nav button.active {
   .ai-powered-pill { padding:8px 10px; font-size:9px; }
   .ai-messages { height:58vh; min-height:360px; }
 }
+
+
+/* Quick-start greeting sits directly above the main chat composer */
+.ai-quick-start {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:0 20px 14px;
+  padding:15px 18px;
+  border-radius:14px;
+  background:linear-gradient(110deg,rgba(39,58,96,.58),rgba(25,54,74,.48));
+  border:1px solid rgba(129,171,220,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+}
+.ai-quick-icon {
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  border-radius:11px;color:#e8f6ff;font-size:19px;
+  background:linear-gradient(145deg,rgba(119,132,223,.52),rgba(48,151,177,.34));
+  border:1px solid rgba(190,218,255,.27);
+  box-shadow:0 0 16px rgba(96,137,221,.18);
+}
+.ai-quick-start strong { display:block;color:#edf4ff;font-size:12px;margin-bottom:4px; }
+.ai-quick-start p { margin:0;color:#b7c7e0;font-size:13px; }
+.ai-quick-hint { margin-left:auto;color:#7f9ab8;font-size:10px;white-space:nowrap; }
+.ai-messages { height:clamp(500px,64vh,760px); }
+@media(max-width:760px) {
+ .ai-quick-start { margin:0 10px 10px;padding:12px;gap:10px;align-items:flex-start; }
+ .ai-quick-hint { display:none; }
+ .ai-quick-start p { font-size:12px;line-height:1.45; }
+}
