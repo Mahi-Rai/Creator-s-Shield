@@ -153,18 +153,54 @@ document.querySelectorAll("[data-page]").forEach(button => {
   });
 });
 
-// Filter the visible platform cards as the user types in the search field.
+// Search the content on the current page and allow direct navigation to app sections.
 // SEARCH
 const searchInput = document.getElementById("search");
 
 if (searchInput) {
-  searchInput.addEventListener("input", event => {
-    const query = event.target.value.toLowerCase();
+  const searchableSelector = [
+    ".card[data-platform]",
+    ".panel",
+    ".analytics-card",
+    ".analytics-panel",
+    ".community-card",
+    ".community-step",
+    ".settings-panel"
+  ].join(", ");
 
-    document.querySelectorAll(".card[data-platform]").forEach(card => {
-      card.style.display =
-        card.dataset.platform.includes(query) ? "" : "none";
+  const resetSearchResults = () => {
+    document.querySelectorAll(searchableSelector).forEach(item => {
+      item.style.display = "";
     });
+  };
+
+  searchInput.addEventListener("input", event => {
+    const query = event.target.value.trim().toLowerCase();
+    resetSearchResults();
+
+    if (!query) return;
+
+    document.querySelectorAll(searchableSelector).forEach(item => {
+      if (item.closest("[hidden]")) return;
+      const matches = item.textContent.toLowerCase().includes(query);
+      item.style.display = matches ? "" : "none";
+    });
+  });
+
+  searchInput.addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+
+    const query = searchInput.value.trim().toLowerCase();
+    if (!query) return;
+
+    const pageButton = Array.from(document.querySelectorAll("nav button[data-page]"))
+      .find(button => button.dataset.page.toLowerCase().includes(query));
+
+    if (pageButton) {
+      pageButton.click();
+      searchInput.value = "";
+      resetSearchResults();
+    }
   });
 }
 
