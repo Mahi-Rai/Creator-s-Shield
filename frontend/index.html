@@ -637,11 +637,39 @@
         </div>
 
         <div class="community-card">
-          <h2>Team Members</h2>
-          <div id="usersList">
-            <p>No users added yet.</p>
-          </div>
-        </div>
+  <h2>Team Members</h2>
+  <div id="usersList">
+    <p>No users added yet.</p>
+  </div>
+</div>
+
+<!-- EDIT COMMUNITY MEMBER -->
+<div id="editMemberPanel" class="community-step" hidden>
+  <h2>Edit Team Member</h2>
+
+  <p id="editMemberEmail"></p>
+
+  <label for="editMemberRole">Role</label>
+  <select id="editMemberRole">
+    <option value="Admin">Admin</option>
+    <option value="Editor">Editor</option>
+    <option value="Moderator">Moderator</option>
+    <option value="Viewer">Viewer</option>
+  </select>
+
+  <h3>Permissions</h3>
+
+  <label><input type="checkbox" value="dashboard" class="editPermission"> Dashboard</label>
+  <label><input type="checkbox" value="analytics" class="editPermission"> Analytics</label>
+  <label><input type="checkbox" value="content" class="editPermission"> Content</label>
+  <label><input type="checkbox" value="community" class="editPermission"> Community</label>
+  <label><input type="checkbox" value="protection" class="editPermission"> Protection</label>
+  <label><input type="checkbox" value="verification" class="editPermission"> Verification</label>
+  <label><input type="checkbox" value="settings" class="editPermission"> Settings</label>
+
+  <button type="button" id="cancelEditMember">Cancel</button>
+  <button type="button" id="saveEditMember">Save Changes</button>
+</div>
 
         <!-- STEP 1: GMAIL -->
         <div id="communityStep1" class="community-step" hidden>
