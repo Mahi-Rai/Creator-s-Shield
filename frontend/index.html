@@ -25,12 +25,27 @@
         <span>Creator's Shield</span>
       </h3>
 
-      <nav>
-        <button class="active" data-page="Dashboard">⌂ Dashboard</button>
-        <button data-page="Analytics">▥ Analytics</button>
-        <button data-page="Community">◉ Community</button> 
-        <button data-page="Settings">⚙ Settings</button>
-        <button data-page="AI Assistant">✦ AI Assistant</button>
+      <nav aria-label="Main navigation">
+        <button class="active" data-page="Dashboard">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span>
+          <span class="nav-label">Dashboard</span><span class="nav-arrow" aria-hidden="true">›</span>
+        </button>
+        <button data-page="Analytics">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 14l4-4 3 3 6-7"/><path d="M16 6h4v4"/></svg></span>
+          <span class="nav-label">Analytics</span><span class="nav-arrow" aria-hidden="true">›</span>
+        </button>
+        <button data-page="Community">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span class="nav-label">Community</span><span class="nav-arrow" aria-hidden="true">›</span>
+        </button>
+        <button data-page="Settings">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8z"/></svg></span>
+          <span class="nav-label">Settings</span><span class="nav-arrow" aria-hidden="true">›</span>
+        </button>
+        <button data-page="AI Assistant">
+          <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z"/><path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+          <span class="nav-label">AI Assistant</span><span class="nav-arrow" aria-hidden="true">›</span>
+        </button>
       </nav>
 
     </aside>
