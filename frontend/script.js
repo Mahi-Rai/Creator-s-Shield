@@ -235,6 +235,9 @@ async function loadUnifiedAnalytics(days = 30) {
     dailyNote: instagram.dailyNote || null,
     performanceDaily: instagram.performanceDaily || [],
     performanceDailyNote: instagram.performanceDailyNote || null,
+    content: instagram.content || [],
+    contentNote: instagram.contentNote || null,
+    contentLimit: instagram.contentLimit || 50,
     demographics: instagram.demographics || null
   } : null;
 
@@ -1608,27 +1611,117 @@ if (themeSelect) {
     }
 
     if (rankingTable) {
-      rankingTable.innerHTML =
-        '<tr><td colspan="6">Content-level analytics are not provided by the current API response.</td></tr>';
-    }
-  }
+      rankingTable.  function renderContentView() {
+    const platform = selectedPlatform();
+    const youtubeItems = (youtubeData()?.content || []).map(item => ({
+      ...item, platform: "YouTube", type: "Video",
+      title: item.title || "YouTube video",
+      link: item.url || null
+    }));
+    const instagramItems = (instagramData()?.content || []).map(item => ({
+      ...item, platform: "Instagram",
+      type: String(item.type || item.mediaType || "OTHER").toUpperCase(),
+      link: item.permalink || null
+    }));
+    let items = platform === "youtube" ? youtubeItems
+      : platform === "instagram" ? instagramItems
+      : [...youtubeItems, ...instagramItems];
 
-  function renderContentView() {
-    ["posts", "views", "engagement", "bestContent"].forEach(metric => {
-      setText(`[data-content-metric="${metric}"]`, "Not available");
+    const postsValue = items.length;
+    const viewsValue = platform === "youtube"
+      ? youtubeItems.reduce((sum, item) => sum + Number(item.views || 0), 0)
+      : null;
+    const engagementValue = platform === "youtube"
+      ? youtubeItems.reduce((sum, item) => sum + Number(item.likes || 0) + Number(item.comments || 0) + Number(item.shares || 0), 0)
+      : platform === "instagram"
+        ? instagramItems.reduce((sum, item) => sum + Number(item.likes || 0) + Number(item.comments || 0), 0)
+        : null;
+    const bestItem = platform === "instagram"
+      ? instagramItems.slice().sort((a, b) => (Number(b.likes || 0) + Number(b.comments || 0)) - (Number(a.likes || 0) + Number(a.comments || 0)))[0]
+      : youtubeItems.slice().sort((a, b) => Number(b.views || 0) - Number(a.views || 0))[0];
+
+    setText('[data-content-metric="posts"]', displayNumber(postsValue));
+    setText('[data-content-metric="views"]', viewsValue === null ? "Not available" : displayNumber(viewsValue));
+    setText('[data-content-metric="engagement"]', engagementValue === null ? "Not comparable" : displayNumber(engagementValue));
+    setText('[data-content-metric="bestContent"]', bestItem ? (bestItem.title || "Available") : "Not available");
+
+    const metricNotes = {
+      posts: platform === "all" ? "Items returned by connected APIs; not lifetime totals." : "Items returned by the platform API; not lifetime totals.",
+      views: platform === "instagram" ? "Media-level views are not included in the current Instagram response." : platform === "all" ? "YouTube video views only; Instagram media views are unavailable." : "Views across the returned top YouTube videos.",
+      engagement: platform === "instagram" ? "Likes + comments across returned Instagram media." : platform === "youtube" ? "Likes + comments + shares across returned YouTube videos." : "Platform definitions differ; use the table for separate metrics.",
+      bestContent: platform === "instagram" ? "Highest likes + comments among returned media." : "Highest views among returned YouTube videos."
+    };
+    Object.entries(metricNotes).forEach(([key, note]) => {
+      const value = analyticsPage.querySelector('[data-content-metric="' + key + '"]');
+      const small = value?.closest(".analytics-card")?.querySelector("small");
+      if (small) small.textContent = note;
     });
 
-    const contentType = document.getElementById("contentTypeBreakdown");
-
-    if (contentType) {
-      contentType.querySelectorAll("b").forEach(item => {
-        item.textContent = "Not available";
+    const typeCounts = { videos: 0, reels: 0, images: 0 };
+    items.forEach(item => {
+      const type = String(item.type || item.mediaType || "").toUpperCase();
+      if (item.platform === "YouTube") typeCounts.videos += 1;
+      else if (type.includes("REEL")) typeCounts.reels += 1;
+      else if (type.includes("VIDEO")) typeCounts.videos += 1;
+      else if (type.includes("IMAGE") || type.includes("CAROUSEL")) typeCounts.images += 1;
+    });
+    const typeBox = document.getElementById("contentTypeBreakdown");
+    if (typeBox) {
+      const values = [typeCounts.videos, typeCounts.reels, typeCounts.images];
+      typeBox.querySelectorAll("b").forEach((node, index) => {
+        node.textContent = displayNumber(values[index] || 0);
       });
     }
 
-    setText("#audienceRetention", "Not available");
+    const ranking = document.getElementById("contentRankingTable");
+    if (ranking) {
+      ranking.innerHTML = "";
+      items.sort((a, b) => {
+        const scoreA = a.platform === "YouTube" ? Number(a.views || 0) : Number(a.likes || 0) + Number(a.comments || 0);
+        const scoreB = b.platform === "YouTube" ? Number(b.views || 0) : Number(b.likes || 0) + Number(b.comments || 0);
+        return scoreB - scoreA;
+      });
+      if (!items.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 6;
+        cell.textContent = youtubeData()?.contentNote || instagramData()?.contentNote || "No content-level data was returned for this selection.";
+        row.appendChild(cell);
+        ranking.appendChild(row);
+      } else {
+        items.forEach(item => {
+          const row = document.createElement("tr");
+          const titleCell = document.createElement("td");
+          if (item.link) {
+            const link = document.createElement("a");
+            link.href = item.link;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = item.title || "Untitled content";
+            titleCell.appendChild(link);
+          } else titleCell.textContent = item.title || "Untitled content";
+          [titleCell, item.platform,
+            item.views === null || item.views === undefined ? "Not available" : displayNumber(item.views),
+            item.likes === null || item.likes === undefined ? "Not available" : displayNumber(item.likes),
+            item.comments === null || item.comments === undefined ? "Not available" : displayNumber(item.comments),
+            item.shares === null || item.shares === undefined ? "Not available" : displayNumber(item.shares)
+          ].forEach(value => {
+            const cell = value instanceof HTMLElement ? value : document.createElement("td");
+            if (!(value instanceof HTMLElement)) cell.textContent = value;
+            row.appendChild(cell);
+          });
+          ranking.appendChild(row);
+        });
+      }
+    }
 
+    setText("#audienceRetention", "Not available");
     const retentionProgress = document.getElementById("retentionProgress");
+    if (retentionProgress) retentionProgress.style.width = "0%";
+    const retentionText = document.querySelector("#audienceRetention")?.closest(".analytics-panel")?.querySelector("p");
+    if (retentionText) retentionText.textContent = "Audience retention is not provided by the current connected API response.";
+  }
+nProgress");
 
     if (retentionProgress) {
       retentionProgress.style.width = "0%";
