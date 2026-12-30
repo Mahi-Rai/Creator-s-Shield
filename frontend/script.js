@@ -552,6 +552,40 @@ function createMemberElement(member) {
 }
 
 
+cancelEditMember.addEventListener("click", () => {
+  editingMemberId = null;
+  editMemberPanel.hidden = true;
+  usersList.hidden = false;
+});
+
+saveEditMember.addEventListener("click", async () => {
+  if (!editingMemberId) return;
+
+  const selectedPermissions = Array.from(editPermissionInputs)
+    .filter(input => input.checked)
+    .map(input => input.value);
+
+  try {
+    await communityRequest(`/members/${editingMemberId}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        role: editMemberRole.value,
+        permissions: selectedPermissions
+      })
+    });
+
+    showToast("Member updated successfully");
+
+    editingMemberId = null;
+    editMemberPanel.hidden = true;
+    usersList.hidden = false;
+
+    await loadCommunityMembers();
+  } catch (error) {
+    showToast(error.message);
+  }
+});
+
   async function loadCommunityMembers() {
     if (!usersList) return;
 
