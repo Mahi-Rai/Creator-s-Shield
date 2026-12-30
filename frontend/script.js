@@ -906,7 +906,7 @@ const settingsLogout = document.getElementById("settingsLogout");
 
 if (settingsLogout) {
   settingsLogout.addEventListener("click", () => {
-    const returnTo = encodeURIComponent(window.location.origin);
+    const returnTo = encodeURIComponent(`${window.location.origin}/Creator-s-Shield/`);
     window.location.href = `${API_BASE_URL}/auth/logout?returnTo=${returnTo}`;
   });
 }
@@ -943,14 +943,14 @@ if (accountBtn && accountMenu) {
 
 if (accountLoginBtn) {
   accountLoginBtn.addEventListener("click", () => {
-    const returnTo = encodeURIComponent(window.location.origin);
+    const returnTo = encodeURIComponent(`${window.location.origin}/Creator-s-Shield/`);
     window.location.href = `${API_BASE_URL}/auth/google?returnTo=${returnTo}`;
   });
 }
 
 if (accountLogoutBtn) {
   accountLogoutBtn.addEventListener("click", () => {
-    const returnTo = encodeURIComponent(window.location.origin);
+    const returnTo = encodeURIComponent(`${window.location.origin}/Creator-s-Shield/`);
     window.location.href = `${API_BASE_URL}/auth/logout?returnTo=${returnTo}`;
   });
 }
