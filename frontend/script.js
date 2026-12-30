@@ -1196,14 +1196,22 @@ if (themeSelect) {
       }
     });
 
+    const breakdownLabels = platform === "instagram"
+      ? { likes: "Reach", comments: "Accounts Engaged", shares: "Engagement Rate" }
+      : { likes: "Likes", comments: "Comments", shares: "Shares" };
     ["likes", "comments", "shares"].forEach(metric => {
-      const value = platform === "youtube"
-        ? metricFor("youtube", metric)
-        : null;
-      setText(
-        `[data-breakdown="${metric}"]`,
-        displayNumber(value)
-      );
+      const value = platform === "all"
+        ? null
+        : metricFor(platform, metric);
+      const item = analyticsPage.querySelector(`[data-breakdown="${metric}"]`);
+      if (item) {
+        const label = item.parentElement?.querySelector("span");
+        if (label) label.textContent = breakdownLabels[metric];
+        item.textContent = platform === "all" ? "See comparison" :
+          (platform === "instagram" && metric === "shares"
+            ? (value === null ? "Not available" : `${displayNumber(value)}%`)
+            : displayNumber(value));
+      }
     });
 
     analyticsPage.querySelectorAll("[data-extra-platform]").forEach(card => {
@@ -1255,9 +1263,14 @@ if (themeSelect) {
       },
       {
         metric: "Interactions · selected period",
-        youtube: value(youtube, () => null),
+        youtube: value(youtube, item => {
+          const totals = item.totals || {};
+          return ["likes", "comments", "shares"].every(key => Number.isFinite(Number(totals[key])))
+            ? Number(totals.likes) + Number(totals.comments) + Number(totals.shares)
+            : null;
+        }),
         instagram: value(instagram, item => numberOrNull(item.totals?.interactions)),
-        note: "Instagram total interactions are available; YouTube interactions are not returned by the current API."
+        note: "YouTube = likes + comments + shares. Instagram = Meta-reported total interactions; definitions may differ."
       },
       {
         metric: "Reach · selected period",
