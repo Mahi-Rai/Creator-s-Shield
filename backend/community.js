@@ -156,6 +156,32 @@ async function sendOtpEmail(email, otp) {
   return result;
 }
 
+router.post("/test-email", requireLogin, requireManager, async (req, res) => {
+  try {
+    if (req.communityMember.role !== "Owner") {
+      return res.status(403).json({
+        error: "Only the Owner can run this test."
+      });
+    }
+
+    const result = await sendOtpEmail(
+      OWNER_EMAIL,
+      String(crypto.randomInt(100000, 1000000))
+    );
+
+    res.json({
+      success: true,
+      message: "Test email accepted by Resend.",
+      emailId: result.id
+    });
+  } catch (error) {
+    console.error("Email test error:", error.message);
+    res.status(500).json({
+      error: error.message
+    });
+  }
+});
+
 // Get community members
 router.get("/members", requireLogin, requireManager, async (req, res) => {
   try {
