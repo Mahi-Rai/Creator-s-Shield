@@ -610,11 +610,11 @@
 
         </article>
 
-        <!-- Compare current audience counts returned by connected social platforms. -->
+        <!-- Show the latest available daily view counts and refresh them periodically. -->
         <article class="panel live-views">
 
-          <h3>Followers &amp; Subscribers</h3>
-          <p>Current audience size across connected platforms</p>
+          <h3>Live Views</h3>
+          <p>Latest available platform data · refreshes periodically</p>
 
           <div class="legend" id="liveViewsLegend"></div>
 
@@ -646,8 +646,18 @@
 
           <h3>Recent Activity</h3>
 
-          <div id="recentActivityList" aria-live="polite">
-            <p class="activity-empty">Loading recent activity...</p>
+          <div class="activity-item" data-action="activity" role="button" tabindex="0">
+
+            <p>🟢 Analytics synced</p>
+            <small>Performance summary updated</small>
+
+          </div>
+
+          <div class="activity-item" data-action="activity" role="button" tabindex="0">
+
+            <p>🟣 Protection is ready</p>
+            <small>Register original content to start</small>
+
           </div>
 
         </article>
