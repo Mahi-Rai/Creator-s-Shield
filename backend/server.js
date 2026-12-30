@@ -182,9 +182,11 @@ app.get("/api/dashboard/performance", (req, res) => {
 // Start Google login. Only redirect back to explicitly allowed frontend origins.
 app.get("/auth/google", (req, res, next) => {
   const requestedReturnTo = req.query.returnTo;
-  req.session.authReturnTo = FRONTEND_ORIGINS.includes(requestedReturnTo)
-    ? requestedReturnTo
-    : FRONTEND_RETURN_URL
+  req.session.authReturnTo =
+    requestedReturnTo === FRONTEND_RETURN_URL ||
+    requestedReturnTo === "http://localhost:5500/"
+      ? requestedReturnTo
+      : FRONTEND_RETURN_URL;
   req.session.save(error => {
     if (error) return next(error);
     passport.authenticate("google", {
@@ -322,9 +324,11 @@ app.get("/auth/logout", (req, res, next) => {
       return next(err);
     }
 
-    const returnTo = FRONTEND_ORIGINS.includes(req.query.returnTo)
-      ? req.query.returnTo
-      : FRONTEND_RETURN_URL
+    const returnTo =
+      req.query.returnTo === FRONTEND_RETURN_URL ||
+      req.query.returnTo === "http://localhost:5500/"
+        ? req.query.returnTo
+        : FRONTEND_RETURN_URL;
     req.session.destroy(() => {
       res.redirect(returnTo);
     });
