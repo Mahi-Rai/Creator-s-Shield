@@ -910,7 +910,17 @@
     <div class="ai-chat-container">
       <div class="ai-chat-topline"><div><span class="ai-chat-avatar">✦</span><strong>Chat with Creator's AI</strong></div><span class="ai-online"><i></i> Ready to help</span></div>
       <div id="aiMessages" class="ai-messages">
-        <div class="ai-message bot">Hello! I am Creator's AI, your creative assistant from Creator's Shield.</div>
+        <div class="ai-message bot ai-welcome-message">
+  <p>Hello! 👋 I am <strong>Creator's AI</strong>, your creative assistant from Creator's Shield.</p>
+  <p>How may I help you today?</p>
+  <p><strong>You can ask me:</strong></p>
+  <div class="ai-starter-questions">
+    <button type="button" class="ai-starter-question" data-ai-prompt="What should I create next?">💡 What should I create next?</button>
+    <button type="button" class="ai-starter-question" data-ai-prompt="How can I grow my audience?">📈 How can I grow my audience?</button>
+    <button type="button" class="ai-starter-question" data-ai-prompt="Can you help me write a script?">✍️ Can you help me write a script?</button>
+  </div>
+  <p>Let's create something amazing together! 🚀</p>
+</div>
       </div>
       <div class="ai-input-area">
         <textarea id="aiUserInput" placeholder="Message Creator's AI..." rows="2"></textarea>
