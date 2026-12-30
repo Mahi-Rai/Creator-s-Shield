@@ -633,15 +633,23 @@ app.get("/api/analytics/unified", async (req, res) => {
         since: String(Math.floor(startDate.getTime() / 1000)),
         until: String(Math.floor(endDate.getTime() / 1000))
       }).catch(error => ({ __historyError: error.message })),
-      ...demographicBreakdowns.map(breakdown =>
-        metaGet(`${account.id}/insights`, token, {
-          metric: "follower_demographics",
-          period: "lifetime",
-          metric_type: "total_value",
-          timeframe: "this_month",
-          breakdown
-        }).catch(error => ({ __demographicError: error.message }))
-      )
+      ...demographicBreakdowns.map(async breakdown => {
+        try {
+          const response = await metaGet(`${account.id}/insights`, token, {
+            metric: "follower_demographics",
+            period: "lifetime",
+            metric_type: "total_value",
+            timeframe: "this_month",
+            breakdown
+          });
+          const metric = (response.data || []).find(item => item.name === "follower_demographics");
+          console.log(`[Instagram demographics] ${breakdown}: request succeeded; metricFound=${Boolean(metric)}; totalValueKeys=${Object.keys(metric?.total_value || {}).join(",")}; breakdownGroups=${metric?.total_value?.breakdowns?.length || 0}`);
+          return response;
+        } catch (error) {
+          console.error(`[Instagram demographics] ${breakdown}: Meta request failed; status=${error.status || "unknown"}; message=${error.message}`);
+          return { __demographicError: error.message };
+        }
+      })
     ]);
 
     // active_follower_count is a daily follower snapshot, distinct from follows gained.
