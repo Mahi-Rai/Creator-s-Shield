@@ -2392,3 +2392,26 @@ nav button:hover, nav button.active {
   outline:none;
   transform:translateX(3px);
 }
+
+
+/* Creator's AI welcome bubble: remove preserved HTML indentation whitespace */
+.ai-welcome-message {
+  white-space: normal;
+  line-height: 1.4;
+  padding: 13px 16px;
+}
+.ai-welcome-message p {
+  margin: 0 0 5px;
+  line-height: 1.4;
+}
+.ai-welcome-message p:last-child {
+  margin: 6px 0 0;
+}
+.ai-welcome-message .ai-starter-questions {
+  gap: 2px;
+  margin: 1px 0 0;
+}
+.ai-welcome-message .ai-starter-question {
+  padding: 2px 6px;
+  line-height: 1.3;
+}
