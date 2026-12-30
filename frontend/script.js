@@ -173,21 +173,10 @@ if (searchInput) {
 const periodSelect = document.getElementById("period");
 
 if (periodSelect) {
-  periodSelect.addEventListener("change", async event => {
-    const selectedDays = {
-      today: 7,
-      "7days": 7,
-      "20days": 30,
-      "30days": 30,
-      year: 365
-    }[event.target.value] || 30;
-    showToast(event.target.options[event.target.selectedIndex].text + " selected");
-    try {
-      await loadDashboard(selectedDays);
-    } catch (error) {
-      console.error("Could not refresh dashboard period:", error);
-      showToast("Could not update dashboard data");
-    }
+  periodSelect.addEventListener("change", event => {
+    showToast(
+      event.target.options[event.target.selectedIndex].text + " selected"
+    );
   });
 }
 
@@ -268,7 +257,7 @@ async function loadUnifiedAnalytics(days = 30) {
 
 // Load dashboard analytics, update platform summary cards, and draw the dashboard performance chart.
 // If the API request fails, show unavailable states rather than displaying stale data.
-async function loadDashboard(days = 30) {
+async function loadDashboard() {
   const formatCount = value =>
     new Intl.NumberFormat("en", {
       notation: "compact",
@@ -286,7 +275,7 @@ async function loadDashboard(days = 30) {
   };
 
   try {
-    const data = await loadUnifiedAnalytics(days);
+    const data = await loadUnifiedAnalytics(30);
     const youtube = data.platforms?.youtube;
     const instagram = data.platforms?.instagram;
 
@@ -295,7 +284,7 @@ async function loadDashboard(days = 30) {
       setCardState(
         youtubeCard,
         formatCount(youtube.totals?.views),
-        `YouTube views (${days}-day period)`,
+        "YouTube views (last 30 days)",
         `${formatCount(youtube.currentAudience?.value)} subscribers`
       );
     } else {
@@ -308,7 +297,7 @@ async function loadDashboard(days = 30) {
         instagramCard,
         formatCount(instagram.currentAudience?.value),
         "Instagram followers",
-        `${days}-day views: ${formatCount(instagram.totals?.views)}`
+        `30-day views: ${formatCount(instagram.totals?.views)}`
       );
       let extra = instagramCard?.querySelector(".instagram-extra");
       if (instagramCard && !extra) {
@@ -317,7 +306,7 @@ async function loadDashboard(days = 30) {
         instagramCard.appendChild(extra);
       }
       if (extra) {
-        extra.textContent = `${days}-day reach: ${instagram.totals?.reach ?? "Not available"} · Interactions: ${instagram.totals?.interactions ?? "Not available"}`;
+        extra.textContent = `30-day reach: ${instagram.totals?.reach ?? "Not available"} · Interactions: ${instagram.totals?.interactions ?? "Not available"}`;
       }
     } else {
       setCardState(instagramCard, "--", "Instagram unavailable", "Check account connection");
@@ -354,11 +343,11 @@ async function loadDashboard(days = 30) {
     const dateLabel = date => new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
       day: "numeric", month: "short"
     });
-    const makeDataset = platform => {
+    const makeDataset = (platform, dates) => {
       const values = new Map(platform.rows.map(row => [row.date, row.views]));
       return {
         label: platform.label,
-        data: allDates.map(date => values.has(date) ? values.get(date) : null),
+        data: dates.map(date => values.has(date) ? values.get(date) : null),
         borderColor: platform.color,
         backgroundColor: platform.color + "22",
         borderWidth: 3,
@@ -388,7 +377,7 @@ async function loadDashboard(days = 30) {
         type: "line",
         data: {
           labels: dates.map(dateLabel),
-          datasets: platforms.map(makeDataset)
+          datasets: platforms.map(platform => makeDataset(platform, dates))
         },
         options: chartOptions
       });
