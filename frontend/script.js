@@ -1291,6 +1291,14 @@ if (themeSelect) {
 
   function renderAudienceView() {
     const platform = selectedPlatform();
+    setText("#audienceCountLabel", platform === "youtube" ? "Total Subscribers" : "Total Followers");
+
+    const growthDescription = document.querySelector("#audienceGrowthChart")?.parentElement?.querySelector("p");
+    if (growthDescription) {
+      growthDescription.textContent = platform === "youtube"
+        ? "Daily subscriber history during the selected period."
+        : "Daily Instagram follower count during the selected period.";
+    }
 
     ["followers", "reach", "views", "accountsEngaged", "interactions"].forEach(metric => {
       setText(
