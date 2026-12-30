@@ -19,6 +19,8 @@ const FRONTEND_ORIGINS = [
   "https://creator-s-shield.onrender.com"
 ];
 
+const FRONTEND_RETURN_URL = "https://mansaxena01.github.io/Creator-s-Shield/";
+
 app.use(cors({
   origin: FRONTEND_ORIGINS,
   credentials: true
@@ -182,7 +184,7 @@ app.get("/auth/google", (req, res, next) => {
   const requestedReturnTo = req.query.returnTo;
   req.session.authReturnTo = FRONTEND_ORIGINS.includes(requestedReturnTo)
     ? requestedReturnTo
-    : "https://mansaxena01.github.io";
+    : FRONTEND_RETURN_URL
   req.session.save(error => {
     if (error) return next(error);
     passport.authenticate("google", {
@@ -204,7 +206,7 @@ app.get(
     failureRedirect: "/auth/login-failed"
   }),
   (req, res) => {
-    const returnTo = req.session.authReturnTo || "https://mansaxena01.github.io";
+    const returnTo = req.session.authReturnTo || FRONTEND_RETURN_URL
     delete req.session.authReturnTo;
     res.redirect(returnTo);
   }
@@ -322,7 +324,7 @@ app.get("/auth/logout", (req, res, next) => {
 
     const returnTo = FRONTEND_ORIGINS.includes(req.query.returnTo)
       ? req.query.returnTo
-      : "https://mansaxena01.github.io";
+      : FRONTEND_RETURN_URL
     req.session.destroy(() => {
       res.redirect(returnTo);
     });
