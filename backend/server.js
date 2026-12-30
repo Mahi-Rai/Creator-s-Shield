@@ -631,7 +631,7 @@ app.get("/api/analytics/unified", async (req, res) => {
       }).catch(error => ({ __error: error.message, rows: [] }))
     ]);
 
-    const topVideoRows = topVideosReport.rows || [];
+    const topVideoRows = topVideosReport.data?.rows || topVideosReport.rows || [];
     const videoIds = topVideoRows.map(row => String(row[0])).filter(Boolean);
     const videoDetails = videoIds.length
       ? await youtube.videos.list({
