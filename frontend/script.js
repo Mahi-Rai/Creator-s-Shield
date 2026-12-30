@@ -1576,11 +1576,14 @@ if (themeSelect) {
     const total = (arr, keys) => arr.reduce((sum, item) => sum + keys.reduce((n, key) => n + (Number(item[key]) || 0), 0), 0);
     setText('[data-content-metric="posts"]', displayNumber(items.length));
     setText('[data-content-metric="views"]', platform === "instagram" ? "Not available" : platform === "all" ? "See table" : displayNumber(total(youtubeItems, ["views"])));
-    setText('[data-content-metric="engagement"]', platform === "all" ? "See table" : displayNumber(total(items, platform === "instagram" ? ["likes", "comments"] : ["likes", "comments", "shares"])));
+    const interactionKeys = platform === "instagram" ? ["likes", "comments"] : ["likes", "comments", "shares"];
+    const engagementTotal = total(items, interactionKeys);
+    const engagementAverage = items.length ? engagementTotal / items.length : null;
+    setText('[data-content-metric="engagement"]', platform === "all" ? "Not comparable" : engagementAverage === null ? "Not available" : displayNumber(Math.round(engagementAverage)));
     const best = platform === "instagram"
       ? instagramItems.slice().sort((a,b) => total([b],["likes","comments"]) - total([a],["likes","comments"]))[0]
       : youtubeItems.slice().sort((a,b) => Number(b.views || 0) - Number(a.views || 0))[0];
-    setText('[data-content-metric="bestContent"]', best?.title || "Not available");
+    setText('[data-content-metric="bestContent"]', platform === "all" ? "Choose a platform" : best?.title || "Not available");
     const typeCounts = { videos: 0, reels: 0, images: 0 };
     items.forEach(item => {
       if (item.platform === "YouTube" || item.type.includes("VIDEO")) typeCounts.videos++;
@@ -1609,6 +1612,15 @@ if (themeSelect) {
     const progress=document.getElementById("retentionProgress"); if(progress) progress.style.width="0%";
     const note=document.querySelector("#audienceRetention")?.closest(".analytics-panel")?.querySelector("p");
     if(note) note.textContent="Audience retention is not provided by the current connected API response.";
+    const engagementCard = analyticsPage.querySelector('[data-content-metric="engagement"]')?.closest(".analytics-card");
+    const engagementLabel = engagementCard?.querySelector("span");
+    const engagementHelp = engagementCard?.querySelector("small");
+    if (engagementLabel) engagementLabel.textContent = "Average Interactions per Item";
+    if (engagementHelp) engagementHelp.textContent = platform === "instagram"
+      ? "Average likes + comments across returned Instagram media."
+      : platform === "youtube"
+        ? "Average likes + comments + shares across returned YouTube videos."
+        : "Not combined because platform interaction definitions differ.";
   }
   function renderAudienceView() {
     const platform = selectedPlatform();
