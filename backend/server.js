@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 const session = require("express-session");
@@ -70,6 +71,7 @@ passport.use(
 app.get("/", (req, res) => {
   res.send("Creators Shield Backend is running!");
 });
+
 // Dashboard Overview API
 app.get("/api/dashboard/overview", async (req, res) => {
   try {
@@ -239,11 +241,16 @@ app.get("/api/youtube/analytics", async (req, res) => {
       auth: oauth2Client
     });
 
+    // Fetch a supported reporting window for analytics date filters.
+    const allowedRanges = [7, 30, 90, 365];
+    const requestedDays = Number.parseInt(req.query.days, 10);
+    const days = allowedRanges.includes(requestedDays) ? requestedDays : 365;
+
     const endDate = new Date();
     endDate.setDate(endDate.getDate() - 2);
 
     const startDate = new Date(endDate);
-    startDate.setDate(startDate.getDate() - 27);
+    startDate.setDate(startDate.getDate() - (days - 1));
 
     const formatDate = (date) =>
       date.toISOString().split("T")[0];
@@ -275,6 +282,7 @@ app.get("/api/youtube/analytics", async (req, res) => {
     });
   }
 });
+
 // Authentication status
 app.get("/api/auth/me", (req, res) => {
   if (!req.isAuthenticated || !req.isAuthenticated()) {
@@ -486,6 +494,7 @@ function sendInstagramError(res, error) {
     error: error.message || "Instagram request failed"
   });
 }
+
 // ==========================================
 // INSTAGRAM ACCOUNT API
 // ==========================================
@@ -844,11 +853,10 @@ async function startServer() {
 
     await mongoose.connect(process.env.MONGODB_URI);
     console.log("MongoDB connected successfully.");
-    app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on port ${PORT}`);
-});
 
-  
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server running on port ${PORT}`);
+    });
   } catch (error) {
     console.error("Server startup failed:", error.message);
     process.exit(1);
