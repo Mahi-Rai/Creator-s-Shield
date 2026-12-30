@@ -521,14 +521,128 @@ async function loadDashboard() {
       `<span style="color:${platform.color}">● ${platform.label}</span>`
     ).join("");
     const performanceLegend = document.getElementById("performanceLegend");
-    const liveViewsLegend = document.getElementById("liveViewsLegend");
     if (performanceLegend) performanceLegend.innerHTML = legendMarkup || "No connected platforms";
-    if (liveViewsLegend) liveViewsLegend.innerHTML = legendMarkup || "No connected platforms";
 
     renderLineChart("performanceChart", "performanceChartInstance", allDates, connectedSeries);
 
-    const recentDates = allDates.slice(-7);
-    renderLineChart("liveViewsChart", "liveViewsChartInstance", recentDates, connectedSeries);
+    // Compare current audience totals from the same unified API response.
+    // Keep a real zero; omit platforms that are disconnected or unavailable.
+    const audiencePlatforms = [
+      {
+        label: "YouTube",
+        audienceLabel: "Subscribers",
+        value: youtube?.status === "connected" ? youtube.currentAudience?.value : null,
+        color: "#ff3030",
+        connected: youtube?.status === "connected"
+      },
+      {
+        label: "Instagram",
+        audienceLabel: "Followers",
+        value: instagram?.status === "connected" ? instagram.currentAudience?.value : null,
+        color: "#d66be8",
+        connected: instagram?.status === "connected"
+      }
+    ];
+    const audienceData = audiencePlatforms.filter(platform =>
+      platform.connected &&
+      platform.value !== null &&
+      platform.value !== undefined &&
+      Number.isFinite(Number(platform.value))
+    );
+    const audienceCanvas = document.getElementById("audienceComparisonChart");
+    const audienceLegend = document.getElementById("audienceComparisonLegend");
+
+    if (window.audienceComparisonChartInstance) {
+      window.audienceComparisonChartInstance.destroy();
+      window.audienceComparisonChartInstance = null;
+    }
+
+    if (audienceLegend) {
+      audienceLegend.innerHTML = audienceData.map(platform =>
+        `<span style="color:${platform.color}">● ${platform.label} ${platform.audienceLabel}</span>`
+      ).join("") || "No connected audience data";
+    }
+
+    if (audienceCanvas && typeof Chart !== "undefined") {
+      if (audienceData.length) {
+        window.audienceComparisonChartInstance = new Chart(audienceCanvas, {
+          type: "bar",
+          data: {
+            labels: audienceData.map(platform => platform.label),
+            datasets: [{
+              data: audienceData.map(platform => Number(platform.value)),
+              backgroundColor: audienceData.map(platform => platform.color + "cc"),
+              borderColor: audienceData.map(platform => platform.color),
+              borderWidth: 1.5,
+              borderRadius: 9,
+              borderSkipped: false,
+              barThickness: 28
+            }]
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: { duration: 650 },
+            layout: { padding: { right: 24 } },
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: {
+                  color: "#8da4b8",
+                  precision: 0,
+                  callback: value => new Intl.NumberFormat("en", {
+                    notation: "compact",
+                    maximumFractionDigits: 1
+                  }).format(value)
+                },
+                grid: { color: "rgba(141,164,184,0.15)" }
+              },
+              y: {
+                ticks: { color: "#ffffff", font: { weight: "600" } },
+                grid: { display: false }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: context => {
+                    const platform = audienceData[context.dataIndex];
+                    return ` ${new Intl.NumberFormat("en-IN").format(context.parsed.x)} ${platform.audienceLabel.toLowerCase()}`;
+                  }
+                }
+              }
+            }
+          },
+          plugins: [{
+            id: "audienceValueLabels",
+            afterDatasetsDraw(chart) {
+              const { ctx } = chart;
+              ctx.save();
+              ctx.font = "600 11px sans-serif";
+              ctx.fillStyle = "#ffffff";
+              ctx.textBaseline = "middle";
+              chart.getDatasetMeta(0).data.forEach((bar, index) => {
+                const label = new Intl.NumberFormat("en-IN").format(Number(audienceData[index].value));
+                const x = Math.min(bar.x + 8, chart.width - ctx.measureText(label).width - 4);
+                ctx.fillText(label, x, bar.y);
+              });
+              ctx.restore();
+            }
+          }]
+        });
+      } else {
+        const hasConnectedPlatform = audiencePlatforms.some(platform => platform.connected);
+        const message = hasConnectedPlatform
+          ? "Audience count is not available from the connected platform API."
+          : "Connect YouTube or Instagram to compare your audience.";
+        const chartContainer = audienceCanvas.closest(".chart");
+        if (chartContainer) {
+          chartContainer.innerHTML = `<div class="analytics-empty">${message}</div>`;
+        }
+      }
+    }
 
     window.dispatchEvent(new Event("creator-shield:data-updated"));
   } catch (error) {
